@@ -124,6 +124,33 @@ COMMIT;
 -- Emails the invoice PDFs were received through (Invoice Details > PDF preview > Email)
 \ir seed_source_emails.sql
 
+-- Reports tab: public reports by the admin and one private report per app user (demo). definition: see app.reports
+INSERT INTO app.reports (module_id, name, description, is_public, report_type, definition, created_by, created_at)
+SELECT m.id, x.name, x.description, x.is_public, x.report_type, x.definition::jsonb, u.id, now() - (x.days_ago || ' days')::interval
+FROM (VALUES
+    ('GP', 'admin', 'Pending invoices', 'Invoices waiting for review.', true, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","team_name","assigned_user_name","status"],"filters":[{"field":"status","operator":"equals","value":"Pending"}],"show":"all","dateField":"reception_date","range":"all-time","groupBy":null,"sortBy":"reception_date","sortDir":"desc"}', 2),
+    ('GP', 'admin', 'Approved this month', 'Invoices approved and ready for payment.', true, 'INVOICES',
+     '{"columns":["invoice_code","vendor_name","amount","currency_code","approval_date","status"],"filters":[{"field":"status","operator":"equals","value":"Approved"}],"show":"all","dateField":"updated_at","range":"this-month","groupBy":null}', 12),
+    ('GP', 'admin', 'Invoices by stage', 'Every invoice of General Payments, grouped by stage.', true, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","assigned_user_name","status"],"filters":[],"show":"all","dateField":null,"range":"all-time","groupBy":"team_name"}', 45),
+    ('GP', 'admin', 'Status changes (last 90 days)', 'Who changed the status of which invoice, and when.', true, 'INVOICE_HISTORY',
+     '{"columns":["invoice_code","edited_by","vendor_name","edit_date","field_event","old_value","new_value","team_name"],"filters":[{"field":"field_event","operator":"equals","value":"Status"}],"show":"all","dateField":"edit_date","range":"last-90-days","groupBy":null,"sortBy":"edit_date","sortDir":"desc"}', 1),
+    ('GP', 'GP', 'My rejected invoices', 'Rejected invoices to follow up.', false, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","reject_reason","status"],"filters":[{"field":"status","operator":"equals","value":"Rejected"}],"show":"all","dateField":null,"range":"all-time","groupBy":null}', 5),
+    ('sjo', 'admin', 'SJO pending invoices', 'SJO invoices waiting for review.', true, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","status"],"filters":[{"field":"status","operator":"equals","value":"Pending"}],"show":"all","dateField":null,"range":"all-time","groupBy":null}', 3),
+    ('sjo', 'sjo', 'SJO processed', 'SJO invoices posted for payment.', false, 'INVOICES',
+     '{"columns":["invoice_code","vendor_name","amount","status"],"filters":[{"field":"status","operator":"equals","value":"Processed"}],"show":"all","dateField":null,"range":"all-time","groupBy":null}', 20),
+    ('rospbu', 'admin', 'ROSPBU pending invoices', 'ROSPBU invoices waiting for review.', true, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","status"],"filters":[{"field":"status","operator":"equals","value":"Pending"}],"show":"all","dateField":null,"range":"all-time","groupBy":null}', 4),
+    ('rospbu', 'rospbu', 'ROSPBU all invoices', 'Every ROSPBU invoice, grouped by status.', false, 'INVOICES',
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","status"],"filters":[],"show":"all","dateField":null,"range":"all-time","groupBy":"status"}', 40)
+) AS x (module_slug, username, name, description, is_public, report_type, definition, days_ago)
+JOIN app.app_modules m   ON m.slug = x.module_slug
+JOIN app_auth.users u    ON u.username = x.username
+ON CONFLICT DO NOTHING;
+
 SELECT 'applications' AS tbl, count(*) AS row_count FROM app.applications
 UNION ALL SELECT 'app_modules', count(*) FROM app.app_modules
 UNION ALL SELECT 'users', count(*) FROM app_auth.users
@@ -136,4 +163,5 @@ UNION ALL SELECT 'invoice_source_emails (all apps)', (SELECT count(*) FROM gpp.i
 UNION ALL SELECT 'countries / states / cities', (SELECT count(*) FROM app.countries) + (SELECT count(*) FROM app.states) + (SELECT count(*) FROM app.cities)
 UNION ALL SELECT 'business_units', count(*) FROM app.business_units
 UNION ALL SELECT 'statuses', count(*) FROM app.statuses
-UNION ALL SELECT 'processes', count(*) FROM app.processes;
+UNION ALL SELECT 'processes', count(*) FROM app.processes
+UNION ALL SELECT 'reports', count(*) FROM app.reports;

@@ -26,6 +26,96 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-08 — Report builder deployed to Supabase by hand (Feature: reports)
+**Agent:** database-agent · **Status:** Done (user-approved one-off apply, one transaction) · **Handoffs:** none
+
+### What changed
+- Supabase (`app` schema), from the repo files of the "Report builder objects" entry: `app.reports` + `report_type` (default INVOICES, `ck_reports_type`) and `definition jsonb` (table had 0 rows); dropped the old `usp_report_create(uuid, uuid, text, text, boolean, text)`, `usp_report_list / _get / _subscribe`, `ufn_report_row` and the types `udt_report_result` / `udt_report_list_result` (no CASCADE), then created the 4 types and 12 functions of the new version; EXECUTE revoked from PUBLIC on all 12.
+- Dry run first on PGlite: old Reports deploy → this migration → seed → `tests/test_reports.sql`: passed.
+
+### Why
+User approved ("Yes, redeploy") after the report builder change.
+
+### Cross-repo impact
+- backend: the report builder API can now run against Supabase (deploy the backend build that has it).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Verified read-only after the apply: field list and a run per module and type (gpp / sjo / rospbu) work. `app.invoice_audit_log` is empty on Supabase, so Invoice History reports show no rows until invoices are edited.
+- `status_code` is still on `app.reports` (legacy, unused); dropping it needs approval.
+
+---
+
+## 2026-12-08 — Report builder objects (Feature: reports)
+**Agent:** database-agent · **Status:** Done (PGlite: `tests/test_reports.sql` passes; deployed to Supabase 2026-12-08, see the next entry) · **Handoffs:** none (backend + frontend in the same change)
+
+### What changed
+- `common/reports/tables/47_reports.sql` — `report_type` (INVOICES | INVOICE_HISTORY, check `ck_reports_type`) and `definition jsonb`. `status_code` is kept but legacy (no longer written); dropping it needs approval.
+- Types: `udt_report_result` / `udt_report_list_result` changed (report_type, definition; status_* removed); new `udt_report_field_result`, `udt_report_run_result`.
+- New `ufn_report_catalog` (fields per report type: history data, shared invoice fields from `vw_invoice_summary`, app table columns), `ufn_report_condition` (operator → SQL, values as literals only), `ufn_report_build` (validates a definition and builds the query; identifiers only from the catalog).
+- `usp_report_create` — new signature `(p_module_id, p_user_id, p_name, p_description, p_is_public, p_report_type, p_definition)`; old one with `p_status_code` is replaced. New `usp_report_update`, `usp_report_delete` (creator only, CA409), `usp_report_field_list`, `usp_report_run` (page, groups ≤ 1000).
+- `objects.sql`, `seed.sql` (9 demo reports with definitions), `tests/test_reports.sql` (rewritten: definitions, injection, grouping, history, update / delete).
+
+### Why
+User request: Salesforce-style report builder with report types, any-field filters, grouping and column choice.
+
+### Cross-repo impact
+- backend: new / changed function signatures (same change).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Index naming `uq_` was used for the reports unique keys; `uq_` vs `ux_` is still undecided.
+
+---
+
+## 2026-12-08 — Reports deployed to Supabase by hand (Feature: reports)
+**Agent:** database-agent · **Status:** Done (user-approved one-off apply) · **Handoffs:** none
+
+### What changed (database, not files)
+- Supabase (db `postgres`, PostgreSQL 17.11): applied `app.reports`, `app.report_views`, `app.report_subscriptions` (+ indexes),
+  `app.udt_report_result`, `app.udt_report_list_result`, `app.ufn_report_row` and `app.usp_report_list|get|create|subscribe` in ONE transaction,
+  definitions generated from the repo files (types guarded, EXECUTE revoked from PUBLIC). No seed data.
+- Rehearsed first on PGlite: base schema without the reports objects, apply, re-apply (idempotent), seed, `tests/test_reports.sql`.
+- Before: read-only check (dependencies `app.app_modules`, `app.statuses(code)`, `app_auth.users`, `app.ufn_like_contains` present; no report objects).
+- After: `tests/test_reports.sql` passed on Supabase inside a rolled-back transaction; verify: all objects present, 0 functions executable by PUBLIC,
+  0 report rows, invoice / user / module counts unchanged (77 / 54 / 36, 15 users, 9 modules).
+
+### Why
+User asked to deploy the Reports feature to Supabase (the Vela pipeline still cannot run).
+
+### Still to do / known issues
+- The first pipeline run must plan no change for these objects (drift check).
+- The API needs the new backend build (`common/reports`) before the Reports tab works; the deployed backend / Docker images are not rebuilt yet.
+- Rollback (if ever needed): drop the 5 functions, the 2 types and the 3 tables (reports, views and subscriptions are lost).
+
+---
+
+## 2026-12-08 — Reports tables and procedures (Feature: reports)
+**Agent:** database-agent · **Status:** Done (PGlite: `tests/test_reports.sql` passes; deployed to Supabase the same day, see the entry above) · **Handoffs:** none
+
+### What changed
+- `common/reports/tables/47_reports.sql`, `48_report_views.sql`, `49_report_subscriptions.sql` (new) — reports per app module (name unique per module, case-insensitive),
+  last view per user, subscriptions.
+- `common/reports/types/udt_report_result.sql`, `udt_report_list_result.sql`; `functions/ufn_report_row.sql`;
+  `procedures/usp_report_list.sql` (ownership ALL|MINE|PUBLIC, type ALL|RECENTLY_VIEWED|RECENTLY_CREATED|SUBSCRIBED, 30-day window), `usp_report_get.sql` (upserts the view),
+  `usp_report_create.sql` (CA400 / CA404 / CA409), `usp_report_subscribe.sql`.
+- `objects.sql` — the new objects; `seed.sql` — 8 demo reports; `tests/test_reports.sql` (new).
+
+### Why
+Reports tab of every app (list, filters, details, subscribe).
+
+### Cross-repo impact
+- backend `common/reports` calls these procedures.
+
+### Still to do / known issues
+- Index names use `uq_` like the existing tables; the `uq_` vs `ux_` convention is still open.
+
+---
+
 ## 2026-11-24 — Invoice Audit History deployed to Supabase by hand (Feature: invoice-audit-history)
 **Agent:** database-agent · **Status:** Done (user-approved one-off apply) · **Handoffs:** none
 

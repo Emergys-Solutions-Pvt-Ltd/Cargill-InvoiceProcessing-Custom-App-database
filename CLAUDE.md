@@ -15,7 +15,7 @@ Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gp
 - `postgres/<module>/{tables,types,functions,procedures,views,triggers}`, one object per file; `postgres/objects.sql` manifest;
   `postgres/predeploy/` (schemas, privileges), `postgres/postdeploy/` (idempotent reference data);
   `ManualMigrations/{Schema,Data}` (renames, backfills - run by hand); `Build/`, `config/`, `tests/deploy/`, `Docker/`.
-  Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations}`, `gpp/`, `sjo/`, `rospbu/`.
+  Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations,reports}`, `gpp/`, `sjo/`, `rospbu/`.
 - `common/invoices/templates/*.sql.tpl` → generated into `<app>/invoices/**`. **Edit templates only.**
 - `tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
 - `tools/generate-app-invoice-sql.cjs` — the generator.
