@@ -1,0 +1,43 @@
+# pgschema 1.x ignore file (read from the current directory: run Build/*.sh from the repository root, as the
+# tool image does). Objects matched here are never planned, created or dropped by pgschema.
+#
+# Schema "LATAM_V2" is shared: this project manages only its Reports tab and invoice list view objects there
+# (postgres/latam_v2/). The tables below belong to another data model that already lived in LATAM_V2 on Supabase
+# (found 2026-12-10). They are listed by name, schema-qualified, so they are never touched; a table added to
+# LATAM_V2 by someone else later shows up in the plan as a destructive change (blocked without ALLOW_DESTRUCTIVE):
+# add its name here.
+# Note: pgschema 2.x replaces this file by an [ignore] table in pgschema.toml (same patterns).
+
+[tables]
+patterns = [
+  "LATAM_V2.app_config",
+  "LATAM_V2.app_user",
+  "LATAM_V2.application_master",
+  "LATAM_V2.business_unit_master",
+  "LATAM_V2.country_business_unit_mapping",
+  "LATAM_V2.country_currency_mapping",
+  "LATAM_V2.country_erp_mapping",
+  "LATAM_V2.country_master",
+  "LATAM_V2.currency_master",
+  "LATAM_V2.erp_master",
+  "LATAM_V2.gp_ccpp",
+  "LATAM_V2.gp_code_of_imputation",
+  "LATAM_V2.gp_country_station_branch_plant",
+  "LATAM_V2.gp_invoice",
+  "LATAM_V2.gp_pending_matrix",
+  "LATAM_V2.gp_po_entry_imputation_table",
+  "LATAM_V2.gp_po_number",
+  "LATAM_V2.gp_rejected_invoice",
+  "LATAM_V2.picklist_master",
+  "LATAM_V2.picklist_value_master",
+  "LATAM_V2.rospbu_code_table",
+  "LATAM_V2.rospbu_configuration_data",
+  "LATAM_V2.rospbu_cuit",
+  "LATAM_V2.rospbu_invoice",
+  "LATAM_V2.sjo_code_table",
+  "LATAM_V2.sjo_configuration_data",
+  "LATAM_V2.sjo_cuit",
+  "LATAM_V2.sjo_invoice",
+  "LATAM_V2.team_master",
+  "LATAM_V2.team_user_mapping",
+]

@@ -23,3 +23,4 @@ Typical rename (no data loss):
 | File | Status |
 |---|---|
 | `Schema/2026-11-12_ids_to_uuid.sql` | integer keys -> uuid. Applied to the existing (Supabase DEV) database on 2026-11-12; no-op on converted or empty databases. Kept for databases restored from older backups. |
+| `Schema/2026-12-10_move_reports_to_LATAM_V2.sql` | app.reports / report_views / report_subscriptions -> "LATAM_V2" (rows kept, old report functions and types in app dropped). Run before the deployment that manages "LATAM_V2". Applied to Supabase DEV on 2026-12-10. |

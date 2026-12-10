@@ -146,8 +146,10 @@ def objects_in(text):
 
 def references_in(text, schemas):
     refs = set()
-    for m in re.finditer(r'\b(%s)\.([A-Za-z_][A-Za-z_0-9]*)\b' % '|'.join(map(re.escape, schemas)), text, re.I):
-        refs.add((m.group(1).lower(), m.group(2).lower()))
+    # unquoted names fold to lower case; a schema with upper-case letters is written quoted ("LATAM_V2")
+    alts = '|'.join(('"%s"' % re.escape(s)) if s != s.lower() else re.escape(s) for s in schemas)
+    for m in re.finditer(r'(?<![\w"])(%s)\.(%s)' % (alts, IDENT), text, re.I):
+        refs.add((unquote(m.group(1)), unquote(m.group(2))))
     return refs
 
 

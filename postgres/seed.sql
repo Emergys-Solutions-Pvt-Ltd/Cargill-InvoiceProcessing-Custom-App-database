@@ -124,8 +124,8 @@ COMMIT;
 -- Emails the invoice PDFs were received through (Invoice Details > PDF preview > Email)
 \ir seed_source_emails.sql
 
--- Reports tab: public reports by the admin and one private report per app user (demo). definition: see app.reports
-INSERT INTO app.reports (module_id, name, description, is_public, report_type, definition, created_by, created_at)
+-- Reports tab: public reports by the admin and one private report per app user (demo). definition: see "LATAM_V2".reports
+INSERT INTO "LATAM_V2".reports (module_id, name, description, is_public, report_type, definition, created_by, created_at)
 SELECT m.id, x.name, x.description, x.is_public, x.report_type, x.definition::jsonb, u.id, now() - (x.days_ago || ' days')::interval
 FROM (VALUES
     ('GP', 'admin', 'Pending invoices', 'Invoices waiting for review.', true, 'INVOICES',
@@ -151,6 +151,23 @@ JOIN app.app_modules m   ON m.slug = x.module_slug
 JOIN app_auth.users u    ON u.username = x.username
 ON CONFLICT DO NOTHING;
 
+-- Invoice list views ("View" filter): a public one by the admin and a private one per app user (demo). definition: see "LATAM_V2".invoice_views
+INSERT INTO "LATAM_V2".invoice_views (module_id, name, is_public, definition, created_by)
+SELECT m.id, x.name, x.is_public, x.definition::jsonb, u.id
+FROM (VALUES
+    ('GP', 'admin', 'Pending invoices', true,
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","team_name","assigned_user_name","status"],"filters":[{"field":"status","operator":"equals","value":"Pending"}],"show":"all","sortBy":"reception_date","sortDir":"desc"}'),
+    ('GP', 'GP', 'My open invoices', false,
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","status"],"filters":[{"field":"status","operator":"not-equals","value":"Processed,Rejected"}],"show":"mine","sortBy":"reception_date","sortDir":"desc"}'),
+    ('sjo', 'admin', 'Urgent invoices', true,
+     '{"columns":["invoice_code","reception_date","ab_name","urgent_invoice","assigned_user_name","status"],"filters":[{"field":"urgent_invoice","operator":"equals","value":"true"}],"show":"all"}'),
+    ('rospbu', 'admin', 'Pending invoices', true,
+     '{"columns":["invoice_code","reception_date","vendor_name","amount","status"],"filters":[{"field":"status","operator":"equals","value":"Pending"}],"show":"all"}')
+) AS x (module_slug, username, name, is_public, definition)
+JOIN app.app_modules m   ON m.slug = x.module_slug
+JOIN app_auth.users u    ON u.username = x.username
+ON CONFLICT DO NOTHING;
+
 SELECT 'applications' AS tbl, count(*) AS row_count FROM app.applications
 UNION ALL SELECT 'app_modules', count(*) FROM app.app_modules
 UNION ALL SELECT 'users', count(*) FROM app_auth.users
@@ -164,4 +181,5 @@ UNION ALL SELECT 'countries / states / cities', (SELECT count(*) FROM app.countr
 UNION ALL SELECT 'business_units', count(*) FROM app.business_units
 UNION ALL SELECT 'statuses', count(*) FROM app.statuses
 UNION ALL SELECT 'processes', count(*) FROM app.processes
-UNION ALL SELECT 'reports', count(*) FROM app.reports;
+UNION ALL SELECT 'reports', count(*) FROM "LATAM_V2".reports
+UNION ALL SELECT 'invoice views', count(*) FROM "LATAM_V2".invoice_views;

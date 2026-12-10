@@ -9,13 +9,13 @@ Object files are **declarative**; `postgres/objects.sql` lists them in dependenc
 pgschema model and generates reviewed per-schema diffs; `.vela.yml` deploys DEV / UAT / PROD.
 `postgres/deploy_schema.sql` is only the LOCAL / docker bootstrap (it drops and recreates programmability).
 
-Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`.
+Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`, `"LATAM_V2"` (upper case, always quoted; Reports tab + invoice list views; shares the schema with tables this project does not manage, excluded by `.pgschemaignore`).
 
 ## Folder layout
 - `postgres/<module>/{tables,types,functions,procedures,views,triggers}`, one object per file; `postgres/objects.sql` manifest;
   `postgres/predeploy/` (schemas, privileges), `postgres/postdeploy/` (idempotent reference data);
   `ManualMigrations/{Schema,Data}` (renames, backfills - run by hand); `Build/`, `config/`, `tests/deploy/`, `Docker/`.
-  Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations,reports}`, `gpp/`, `sjo/`, `rospbu/`.
+  Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations}`, `latam_v2/{reports,invoice_views}`, `gpp/`, `sjo/`, `rospbu/`.
 - `common/invoices/templates/*.sql.tpl` → generated into `<app>/invoices/**`. **Edit templates only.**
 - `tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
 - `tools/generate-app-invoice-sql.cjs` — the generator.

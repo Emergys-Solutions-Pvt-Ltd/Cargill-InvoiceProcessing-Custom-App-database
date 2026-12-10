@@ -26,6 +26,58 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-10 — Reports tab + invoice views moved to schema "LATAM_V2" (Feature: invoice-views)
+**Agent:** database-agent · **Status:** Done (applied to Supabase DEV) · **Handoffs:** None
+
+### What changed
+- `postgres/common/reports/` and `postgres/common/invoice_views/` -> `postgres/latam_v2/{reports,invoice_views}/`; every object is now `"LATAM_V2".<name>` (quoted: upper case): tables reports, report_views, report_subscriptions, invoice_views; 5 result types; 20 functions. `objects.sql`, `seed.sql`, `tests/test_reports.sql`, `tests/test_invoice_views.sql` and the `auth/tables/01_users.sql` header follow.
+- `postgres/predeploy/00_schemas.sql` — `CREATE SCHEMA IF NOT EXISTS "LATAM_V2"` + default privileges; `config/project.conf` — `MANAGED_SCHEMAS` gets `LATAM_V2` (last).
+- `.pgschemaignore` (new, repository root) — the 30 tables of the other data model that already live in "LATAM_V2" on Supabase (gp_invoice, app_user, picklist_master, ...) are excluded from pgschema, so plans never drop or change them.
+- `Build/lib/dbproject.py` — the dependency check also reads quoted schema references (`"LATAM_V2".reports`).
+- `ManualMigrations/Schema/2026-12-10_move_reports_to_LATAM_V2.sql` (new, listed in its README) — drops the old report functions / types in app and moves the 3 report tables with `ALTER TABLE ... SET SCHEMA` (rows, indexes, constraints kept).
+- `tests/deploy/scenarios.sh` — table counts: 42 in the five other schemas, 4 in "LATAM_V2".
+- Supabase DEV (2026-12-10, one transaction): the manual migration, `app_auth.users.preferences` + `ck_users_preferences`, the "LATAM_V2" types, `"LATAM_V2".invoice_views`, the 20 "LATAM_V2" functions and the 2 preference procedures, EXECUTE revoked from PUBLIC. Dry-run first on PGlite from the pre-move state: rows kept, a stand-in table of the other model untouched, every SQL test green.
+
+### Why
+User request: "shift all tables of reports and view to LATAM_v2 on supabase". Decisions: the existing upper-case schema "LATAM_V2" on Supabase (not a new lower-case one); tables, types and functions all move; existing rows move and nothing is left in app.
+Before the move "LATAM_V2" held 30 tables, no functions, no grants for anon / authenticated / service_role and no default privileges, so the moved tables are not exposed to the Supabase API (same as app).
+
+### Cross-repo impact
+- backend: calls `LATAM_V2.usp_*` (quoted by `functionCall`); must be deployed with this change, the old `app.usp_report_*` functions are gone.
+
+### New env vars / dependencies / commands for the user
+- None. Other environments: run the manual migration before the deployment that manages "LATAM_V2".
+
+### Still to do / known issues
+- The pipeline path (`Build/validate-schema.sh` / `deploy.sh plan`) with the upper-case schema and `.pgschemaignore` is not run yet (needs the tool image and a build database); the first plan must show no destructive change for "LATAM_V2". pgschema 2.x replaces `.pgschemaignore` by `pgschema.toml` [ignore].
+- Index prefix `uq_` still undecided (`uq_` vs `ux_`).
+
+## 2026-12-10 — Invoice list views + user preferences (Feature: invoice-views)
+**Agent:** database-agent · **Status:** Done (not deployed to Supabase) · **Handoffs:** None
+
+### What changed
+- `common/invoice_views/tables/50_invoice_views.sql` — new table `app.invoice_views` (module, name, is_public, definition jsonb, creator); unique name per owner and module (`uq_invoice_views_owner_name`).
+- `common/invoice_views/types/udt_invoice_view_result.sql`, `functions/ufn_invoice_view_default.sql` (built-in "All Invoices" per app: SJO columns for sjo, the usual GP columns otherwise), `ufn_invoice_view_row.sql`, `ufn_invoice_view_check.sql` (name rules, no grouping, invoice_code forced first, definition validated by `ufn_report_build`).
+- `common/invoice_views/procedures/usp_invoice_view_list|create|update|delete|run.sql` — list (built-in first, own, public of others), creator-only update / delete (delete also clears the view from every user's preferences), run = one page through the report engine (`usp_report_run`, type INVOICES) with search, sort override and paging (≤200).
+- `common/reports/functions/ufn_report_build.sql` — new definition key `search` (≤200 chars): invoice_code or any shown text column contains the text (ILIKE, LIKE characters escaped).
+- `auth/tables/01_users.sql` — new column `preferences jsonb NOT NULL DEFAULT '{}'` + `ck_users_preferences` (object): `{ language: en|es, defaultViews: { <app module slug>: viewId } }`.
+- `auth/types/udt_user_preferences_result.sql`, `auth/procedures/usp_user_preferences_get.sql`, `usp_user_preferences_update.sql` (merge; unknown key / module, bad language or id → CA400; null forgets a module's view).
+- `objects.sql` — the new objects; `seed.sql` — 4 demo views (GP public + private, sjo, rospbu).
+- `tests/test_invoice_views.sql` — new; passes on PGlite with `test_reports.sql` and every other test.
+
+### Why
+User request: "On Invoice List page, 1. instead of Status filter, add View filter where user can create own view based on own preferences. 2. View contains columns selection and filter conditions 3. User table should have column default_view storing last selected view, along with preferred_language storing language selected for localization". The user chose one preferences JSON column in the users table (instead of two columns), private or public views, and all three apps.
+A view is a saved report definition of type INVOICES without grouping, so any catalog field can be a column or a filter. `defaultViews` is keyed by the app module slug (the URL `:appId`), not the application code, because views belong to a module and GP has several modules.
+
+### Cross-repo impact
+- backend: new functions called by `/api/apps/:appId/invoice-views` and `/api/auth/me/preferences`.
+
+### New env vars / dependencies / commands for the user
+- Supabase deploy needed (approval required): new table, new `app_auth.users.preferences` column, new types / functions, updated `ufn_report_build`.
+
+### Still to do / known issues
+- Index prefix `uq_` used again; the `uq_` vs `ux_` naming is still undecided.
+
 ## 2026-12-08 — Report builder deployed to Supabase by hand (Feature: reports)
 **Agent:** database-agent · **Status:** Done (user-approved one-off apply, one transaction) · **Handoffs:** none
 

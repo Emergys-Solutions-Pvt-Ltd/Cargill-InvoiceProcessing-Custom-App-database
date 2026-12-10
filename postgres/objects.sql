@@ -58,9 +58,12 @@
 \ir common/invoices/tables/46_invoice_audit_log.sql
 
 -- ---- Reports (app > Reports tab) ----
-\ir common/reports/tables/47_reports.sql
-\ir common/reports/tables/48_report_views.sql
-\ir common/reports/tables/49_report_subscriptions.sql
+\ir latam_v2/reports/tables/47_reports.sql
+\ir latam_v2/reports/tables/48_report_views.sql
+\ir latam_v2/reports/tables/49_report_subscriptions.sql
+
+-- ---- Invoice list views (app > Invoices, "View" filter) ----
+\ir latam_v2/invoice_views/tables/50_invoice_views.sql
 
 -- ---- Mailbox inbox (background email reading, Inbox page) ----
 \ir tables/29_mailboxes.sql
@@ -80,16 +83,18 @@
 \ir auth/types/udt_user_result.sql
 \ir auth/types/udt_user_login_result.sql
 \ir auth/types/udt_user_list_result.sql
+\ir auth/types/udt_user_preferences_result.sql
 \ir common/invoices/types/udt_invoice_result.sql
 \ir common/attachments/types/udt_attachment_result.sql
 \ir common/invoices/types/udt_line_item_result.sql
 \ir gpp/types/udt_ccpp_result.sql
 \ir common/invoices/types/udt_invoice_email_result.sql
 \ir common/invoices/types/udt_invoice_audit_result.sql
-\ir common/reports/types/udt_report_result.sql
-\ir common/reports/types/udt_report_list_result.sql
-\ir common/reports/types/udt_report_field_result.sql
-\ir common/reports/types/udt_report_run_result.sql
+\ir latam_v2/reports/types/udt_report_result.sql
+\ir latam_v2/reports/types/udt_report_list_result.sql
+\ir latam_v2/reports/types/udt_report_field_result.sql
+\ir latam_v2/reports/types/udt_report_run_result.sql
+\ir latam_v2/invoice_views/types/udt_invoice_view_result.sql
 \ir gpp/types/udt_invoice_sf_fields_result.sql
 \ir sjo/types/udt_invoice_sjo_fields_result.sql
 \ir gpp/invoices/types/udt_invoice_input.sql
@@ -140,10 +145,13 @@
 \ir functions/ufn_mailbox_row.sql
 \ir common/invoices/functions/ufn_invoice_audit_label.sql
 \ir common/invoices/functions/ufn_invoice_audit_trigger.sql
-\ir common/reports/functions/ufn_report_row.sql
-\ir common/reports/functions/ufn_report_catalog.sql
-\ir common/reports/functions/ufn_report_condition.sql
-\ir common/reports/functions/ufn_report_build.sql
+\ir latam_v2/reports/functions/ufn_report_row.sql
+\ir latam_v2/reports/functions/ufn_report_catalog.sql
+\ir latam_v2/reports/functions/ufn_report_condition.sql
+\ir latam_v2/reports/functions/ufn_report_build.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_default.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_row.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_check.sql
 \ir auth/views/vw_user_summary.sql
 \ir gpp/invoices/views/vw_invoice_summary.sql
 \ir sjo/invoices/views/vw_invoice_summary.sql
@@ -161,6 +169,8 @@
 \ir auth/procedures/usp_user_create.sql
 \ir auth/procedures/usp_user_update.sql
 \ir auth/procedures/usp_user_delete.sql
+\ir auth/procedures/usp_user_preferences_get.sql
+\ir auth/procedures/usp_user_preferences_update.sql
 
 \ir gpp/invoices/procedures/usp_invoice_list.sql
 \ir gpp/invoices/procedures/usp_invoice_get_by_code.sql
@@ -207,14 +217,19 @@
 
 \ir common/lookups/procedures/usp_lookup_get_all.sql
 
-\ir common/reports/procedures/usp_report_list.sql
-\ir common/reports/procedures/usp_report_get.sql
-\ir common/reports/procedures/usp_report_create.sql
-\ir common/reports/procedures/usp_report_subscribe.sql
-\ir common/reports/procedures/usp_report_update.sql
-\ir common/reports/procedures/usp_report_delete.sql
-\ir common/reports/procedures/usp_report_field_list.sql
-\ir common/reports/procedures/usp_report_run.sql
+\ir latam_v2/reports/procedures/usp_report_list.sql
+\ir latam_v2/reports/procedures/usp_report_get.sql
+\ir latam_v2/reports/procedures/usp_report_create.sql
+\ir latam_v2/reports/procedures/usp_report_subscribe.sql
+\ir latam_v2/reports/procedures/usp_report_update.sql
+\ir latam_v2/reports/procedures/usp_report_delete.sql
+\ir latam_v2/reports/procedures/usp_report_field_list.sql
+\ir latam_v2/reports/procedures/usp_report_run.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_list.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_create.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_update.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_delete.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_run.sql
 
 \ir common/integrations/procedures/usp_integration_list.sql
 \ir common/integrations/procedures/usp_integration_get.sql

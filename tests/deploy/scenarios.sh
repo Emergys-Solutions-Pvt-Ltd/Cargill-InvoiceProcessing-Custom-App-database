@@ -80,7 +80,8 @@ s01_initial() {           # 1. initial deployment to an empty database (bootstra
   plan t_initial
   expect "$(summary 'd["mode"]')" bootstrap "plan mode"
   apply 0 t_initial
-  expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname IN ('app','app_auth','gpp','sjo','rospbu')")" 41 "tables"
+  expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname IN ('app','app_auth','gpp','sjo','rospbu')")" 42 "tables"
+  expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'LATAM_V2'")" 4 "LATAM_V2 tables"
   expect "$(sql t_initial -c "SELECT count(*) FROM app.statuses")" 4 "reference data"
   grep -q '"status": "succeeded"' "$P/Artifacts/verify-report.json" || fail "verification did not succeed"
   dropdb_ base_target

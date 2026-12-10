@@ -11,7 +11,7 @@ database/
     objects.sql             ordered manifest of the object files (the "project file")
     predeploy/              schemas, default privileges - things pgschema does not manage
     postdeploy/             idempotent reference data (statuses, master-data registry, ...)
-    auth/ common/ gpp/ sjo/ rospbu/ tables/ types/ procedures/ functions/   one object per file, by module
+    auth/ common/ latam_v2/ gpp/ sjo/ rospbu/ tables/ types/ procedures/ functions/   one object per file, by module
     common/invoices/templates/   per-app invoice SQL templates -> generated into <app>/invoices/**
     tests/                  SQL tests (ASSERT blocks, rolled back)
     deploy_schema.sql       LOCAL / docker bootstrap only (not used for DEV / UAT / PROD)
