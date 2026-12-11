@@ -5,6 +5,7 @@
 -- The assigned user is cleared, since the invoice now belongs to another queue.
 -- Request:  p_invoice_code
 -- Response: app.udt_master_data_option_result - the team the invoice is now in
+-- DEPRECATED (phase 1, D3): walks the global team order. Use app.usp_invoice_transition (action PREVIOUS_TEAM).
 -- Errors:   CA404 invoice not found
 --           CA409 invoice has no team yet, or is already with the first team
 -- =====================================================================
@@ -37,7 +38,8 @@ BEGIN
     END IF;
 
     UPDATE {{S}}.{{T}}
-       SET team_id = v_previous.id, assigned_user_id = NULL, updated_at = now()
+       SET team_id = v_previous.id, assigned_user_id = NULL, updated_at = now(),
+           row_version = row_version + 1
      WHERE id = v_invoice_id;
 
     RETURN ROW(v_previous.id, v_previous.code, v_previous.name, NULL, NULL)::app.udt_master_data_option_result;

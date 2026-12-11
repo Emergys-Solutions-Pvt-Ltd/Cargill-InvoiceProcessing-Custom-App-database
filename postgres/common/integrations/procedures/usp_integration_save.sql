@@ -57,6 +57,12 @@ BEGIN
     TRUNCATE tmp_profile_input;
     INSERT INTO tmp_profile_input
     SELECT * FROM jsonb_populate_recordset(NULL::app.udt_integration_profile_input, coalesce(p_profiles, '[]'::jsonb));
+    -- No default status given (H-BE-DB-002): store the target application's starting status; 'Pending' only for an app without one.
+    -- Sync ignores it for apps with a starting status (new invoices start there, D-DB-007).
+    UPDATE tmp_profile_input t
+    SET default_status = coalesce(app.ufn_workflow_initial_status(m.application_id, NULL), 'Pending')
+    FROM app.app_modules m
+    WHERE m.id = t.module_id AND nullif(btrim(t.default_status), '') IS NULL;
 
     IF EXISTS (SELECT 1 FROM tmp_profile_input WHERE nullif(btrim(name), '') IS NULL
                   OR module_id IS NULL OR nullif(btrim(invoice_code_template), '') IS NULL) THEN

@@ -20,7 +20,8 @@
 --            per-profile stats, errors and the profile watermark are written in the same
 --            transaction, so a crash can only replay this page, and replaying is harmless.
 --            Cancellation in the source: status becomes cancellation_rule.setStatus (default
---            Rejected) only while the invoice status is in onlyWhenStatusIn (default Pending);
+--            Rejected) only while the invoice status is in onlyWhenStatusIn; empty / missing = the application's
+--            starting status (app.ufn_workflow_initial_status; 'Pending' only for an app without one; H-BE-DB-002);
 --            otherwise a 'review' error is recorded and the status is left alone.
 -- Errors:   CA404 profile not found for the job, CA409 job not running for this worker
 -- =====================================================================
@@ -76,7 +77,8 @@ BEGIN
     v_cancel_status := coalesce(v_profile.cancellation_rule ->> 'setStatus', 'Rejected');
     v_cancellable := ARRAY(SELECT jsonb_array_elements_text(coalesce(v_profile.cancellation_rule -> 'onlyWhenStatusIn', '[]'::jsonb)));
     IF cardinality(v_cancellable) = 0 THEN
-        v_cancellable := ARRAY['Pending'];
+        v_cancellable := ARRAY[coalesce(app.ufn_workflow_initial_status(
+                                   (SELECT application_id FROM app.app_modules WHERE id = v_profile.module_id), NULL), 'Pending')];
     END IF;
 
     -- Records the backend could not map / validate

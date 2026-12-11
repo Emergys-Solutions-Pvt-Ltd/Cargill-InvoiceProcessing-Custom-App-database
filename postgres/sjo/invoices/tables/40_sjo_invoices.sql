@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS sjo.sjo_invoices (
     process_id                  uuid         NULL CONSTRAINT fk_sjo_invoices_process          REFERENCES app.processes (id),
     origin_city_id              uuid         NULL CONSTRAINT fk_sjo_invoices_origin_city      REFERENCES app.cities (id),
     destination_city_id         uuid         NULL CONSTRAINT fk_sjo_invoices_destination_city REFERENCES app.cities (id),
-    team_id                     uuid         NULL CONSTRAINT fk_sjo_invoices_team             REFERENCES app.teams (id),   -- the "Stage"
+    team_id                     uuid         NULL CONSTRAINT fk_sjo_invoices_team             REFERENCES app.teams (id),   -- owning team (GP Stage is the separate stage column)
     assigned_user_id            uuid         NULL CONSTRAINT fk_sjo_invoices_assigned_user    REFERENCES app_auth.users (id),
     claim_number                numeric(18,2)   NOT NULL DEFAULT 0 CONSTRAINT ck_sjo_invoices_claim_number CHECK (claim_number >= 0),
     additional_info             varchar(1000)   NULL,
@@ -70,4 +70,7 @@ CREATE INDEX IF NOT EXISTS ix_sjo_invoices_assigned_user   ON sjo.sjo_invoices (
 CREATE INDEX IF NOT EXISTS ix_sjo_invoices_id_fiscal       ON sjo.sjo_invoices (id_fiscal);
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
+
+-- Phase 1 workflow engine (app.usp_invoice_transition): optimistic-lock version, every write adds 1
+ALTER TABLE sjo.sjo_invoices ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
 

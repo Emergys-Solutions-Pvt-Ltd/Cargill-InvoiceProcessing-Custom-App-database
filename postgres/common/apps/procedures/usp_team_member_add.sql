@@ -3,7 +3,8 @@
 -- Request:  p_module_id, p_name, p_email, p_alias (NULL/blank = name lower-cased without
 --           spaces), p_team (team name). Links user_id when the email matches a user.
 -- Response: app.udt_team_member_result (the added member)
--- Errors:   CA400 unknown team, CA404 unknown module, CA409 email already on this module
+-- Errors:   CA400 unknown team, CA404 unknown module, CA409 email already in this team on this module
+-- A user may be in several teams of a module (H-OR-DB-002): one row per team; remove = remove that team link.
 -- =====================================================================
 CREATE OR REPLACE FUNCTION app.usp_team_member_add(
     p_module_id uuid,
@@ -26,8 +27,8 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM app.app_modules WHERE id = p_module_id) THEN
         RAISE EXCEPTION 'Application module not found.' USING ERRCODE = 'CA404';
     END IF;
-    IF EXISTS (SELECT 1 FROM app.app_team_members WHERE module_id = p_module_id AND lower(email) = lower(p_email)) THEN
-        RAISE EXCEPTION '''%'' is already a member of this application', p_email USING ERRCODE = 'CA409';
+    IF EXISTS (SELECT 1 FROM app.app_team_members WHERE module_id = p_module_id AND team_id = v_team_id AND lower(email) = lower(p_email)) THEN
+        RAISE EXCEPTION '''%'' is already in team ''%'' of this application', p_email, p_team USING ERRCODE = 'CA409';
     END IF;
 
     INSERT INTO app.app_team_members (module_id, team_id, user_id, name, email, alias)

@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS {{S}}.{{T}} (
     process_id                  uuid         NULL CONSTRAINT fk_{{T}}_process          REFERENCES app.processes (id),
     origin_city_id              uuid         NULL CONSTRAINT fk_{{T}}_origin_city      REFERENCES app.cities (id),
     destination_city_id         uuid         NULL CONSTRAINT fk_{{T}}_destination_city REFERENCES app.cities (id),
-    team_id                     uuid         NULL CONSTRAINT fk_{{T}}_team             REFERENCES app.teams (id),   -- the "Stage"
+    team_id                     uuid         NULL CONSTRAINT fk_{{T}}_team             REFERENCES app.teams (id),   -- owning team (GP Stage is the separate stage column)
     assigned_user_id            uuid         NULL CONSTRAINT fk_{{T}}_assigned_user    REFERENCES app_auth.users (id),
     claim_number                numeric(18,2)   NOT NULL DEFAULT 0 CONSTRAINT ck_{{T}}_claim_number CHECK (claim_number >= 0),
     additional_info             varchar(1000)   NULL,
@@ -187,4 +187,21 @@ ALTER TABLE {{S}}.{{T}}
     ADD COLUMN IF NOT EXISTS numero_liquidacion varchar(50) NULL,
     ADD COLUMN IF NOT EXISTS branch_plant varchar(100) NULL,
     ADD COLUMN IF NOT EXISTS tipo_operacion varchar(100) NULL;
+{{/rospbu}}
+
+-- Phase 1 workflow engine (app.usp_invoice_transition): optimistic-lock version, every write adds 1
+ALTER TABLE {{S}}.{{T}} ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
+{{#gpp}}
+-- GP Stage (BRD 5.6), set by the workflow engine. varchar(60) after common/workflow/migrations/widen_status_codes.sql
+ALTER TABLE {{S}}.{{T}} ADD COLUMN IF NOT EXISTS stage varchar(60) NULL;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_{{T}}_stage') THEN
+        ALTER TABLE {{S}}.{{T}} ADD CONSTRAINT fk_{{T}}_stage FOREIGN KEY (stage) REFERENCES app.statuses (code) ON UPDATE CASCADE;
+    END IF;
+END $$;
+{{/gpp}}
+{{#rospbu}}
+-- Turn Down path flag (as on SJO); read by the workflow engine
+ALTER TABLE {{S}}.{{T}} ADD COLUMN IF NOT EXISTS flow_turn_down boolean NOT NULL DEFAULT false;
 {{/rospbu}}

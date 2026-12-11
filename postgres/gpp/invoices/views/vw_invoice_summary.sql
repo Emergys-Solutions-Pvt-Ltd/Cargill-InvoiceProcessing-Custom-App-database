@@ -55,6 +55,8 @@ SELECT
     i.updated_by,
     ub.name             AS updated_by_name,
     NOT EXISTS (SELECT 1 FROM gpp.invoice_external_refs r WHERE r.invoice_id = i.id) AS is_manual,
+    i.row_version,                                  -- optimistic lock for app.usp_invoice_transition
+    i.stage AS stage,   -- GP Stage (NULL for other apps)
     -- filter column, not part of udt_invoice_result
     i.module_id
 FROM gpp.gpp_invoices i

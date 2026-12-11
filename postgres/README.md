@@ -99,7 +99,8 @@ psql "<connection>" -f database/postgres/seed.sql
 | `usp_app_settings_get` | `p_module_id` | `udt_app_settings_result` |
 | `usp_app_settings_save` | `p_module_id`, optional settings, `p_updated_by` | `udt_app_settings_result` |
 | `usp_team_member_list` | `p_module_id`, `p_team`, `p_search`, `p_page`, `p_page_size` | `SETOF udt_team_member_list_result` |
-| `usp_team_member_add` | `p_module_id`, `p_name`, `p_email`, `p_alias`, `p_team` | `udt_team_member_result` |
+| `usp_team_member_add` | `p_module_id`, `p_name`, `p_email`, `p_alias`, `p_team` | `udt_team_member_result` (a user may be in several teams; CA409 only for the same team twice) |
+| `usp_app_member_list` | `p_module_id`, `p_team_id`, `p_role_code`, `p_search`, `p_page`, `p_page_size` | `SETOF udt_app_member_list_result` (one row per team link, with team and workflow roles) |
 | `usp_team_member_remove` | `p_module_id`, `p_member_ids integer[]` | `udt_row_count_result` |
 | `usp_lookup_get_all` | – | `udt_lookups_result` (incl. active statuses with colors) |
 | `usp_user_delete` | `p_user_id`, `p_deleted_by` | `udt_row_count_result` |
@@ -134,7 +135,9 @@ its schema.
   `<app>/invoices/` by `node database/postgres/tools/generate-app-invoice-sql.cjs` (`--check` fails
   when the generated files are out of date). Edit the templates, then regenerate and deploy.
 - **Integrations**: `app.usp_sync_page_apply` keeps the job, counters, errors and watermark and calls
-  the profile module's `<app>.usp_sync_invoice_apply` for each row.
+  the profile module's `<app>.usp_sync_invoice_apply` for each row. A new synced invoice starts in the app's initial workflow state
+  (the profile's `default_status` only applies to an app without one). An empty `onlyWhenStatusIn` in the cancellation rule
+  means that starting status.
 - **Mailbox tables**: `app.mailbox_emails.invoice_id` (uuid) has no foreign key, because an email can
   belong to an invoice of any app; the per-app `invoice_source_emails` tables hold the real links.
 
@@ -177,7 +180,7 @@ Country, BU and ERP (FKs to `app.countries`, `app.business_units` and the master
 `sjo.erp_systems` - Configuration > ERP Systems, `30_erp_systems.sql`), ID Fiscal, A.B. Number / A.B.
 Name and the Flow Turn Down / Critical Vendor / Urgent Invoice flags are columns of `sjo.sjo_invoices`
 (formerly the 1:1 table `sjo.invoice_sjo_fields`). Invoice ID is `invoice_code`, Assign To is
-`assigned_user_id`. `sjo.usp_invoice_create_batch` requires country / BU / ERP (code or name) and
+`assigned_user_id`. A new invoice starts in an initial workflow state of its application (`app.workflow_states.is_initial`; GP `None`, SJO / ROSPBU `Indexing`); no status = that state, another status = CA400. `sjo.usp_invoice_create_batch` requires country / BU / ERP (code or name) and
 `id_fiscal` (vendor / CUIT / amount optional); `sjo.usp_invoice_list` (column `sjo_fields`, searchable
 by ID Fiscal / A.B.) and `sjo.usp_invoice_get_by_code` return them via `sjo.ufn_invoice_sjo_fields`;
 `sjo.usp_invoice_sjo_fields_save` is the Invoice Details "Save". `seed_master_data.sql` adds the
@@ -216,6 +219,50 @@ invoice per source document) and the audit log. Functions under `common/integrat
 | `usp_integration_invoices_without_attachment` | ECM providers (OnBase): which invoices still need their source document attached |
 
 `tests/test_integrations.sql` exercises them inside a rolled-back transaction.
+
+### Workflow configuration and status engine (phase 1)
+
+Module `common/workflow/`: every status move of every app (GP, SJO, ROSPBU) is decided by configuration rows and
+enforced by one function, `app.usp_invoice_transition`. `app.teams` / `app.statuses` / `app.processes` stay the global
+vocabulary; per-application tables (`50` … `60`) add the workflow:
+
+| Table | Holds |
+|---|---|
+| `workflow_settings` | per app: `access_version` (config cache key, bumped by trigger on any config change), `always_offer_current_status` |
+| `application_teams`, `application_processes` | which global teams / processes (GP processes, SJO-ROSPBU invoice types) an app uses |
+| `workflow_roles` | TEAM (team members), ASSIGNEE (invoice's assigned user or `invoice_assignees`), SUPER_USER, ANY_USER, SYSTEM; `precedence` |
+| `workflow_states` | statuses (kind STATUS = `invoices.status`) and GP stages (kind STAGE = `gpp_invoices.stage`) enabled per app |
+| `workflow_guards` | conditions (`CODING_COMPLETE`, `VIP_CONTROL_DONE`, `DOCUMENT_NUMBER`, ...): payload key or invoice column |
+| `workflow_transitions` | role x from status x process x path x country x owner team -> to status (+ stage), action, guards, next team, assignee required / cleared, flags, `source_ref` |
+| `field_access_rules` | app x screen x field x role x status -> EDITABLE / READ_ONLY / HIDDEN |
+| `invoice_assignees` | per-invoice Coding User / Approval User / Usuario de la BU |
+| `invoice_status_history` | one row per move (from / to status, stage, team, transition, role, actor, comment) |
+| `workflow_config_audit` | every insert / update / delete on the config tables (actor from `SET LOCAL app.user_id`) |
+
+Every invoice table has `row_version` (optimistic lock; every write adds 1); `gpp_invoices` has `stage`; `rospbu_invoices`
+has `flow_turn_down`. Status codes are `varchar(60)` (`common/workflow/migrations/widen_status_codes.sql`).
+`p_app` is an application code (case-insensitive) or an active module slug (exact).
+
+| Function | Purpose |
+|---|---|
+| `usp_workflow_options_get(p_app, p_invoice_id, p_user_id)` | Status options of a user on an invoice (first role by precedence with matching rows; current status always offered) |
+| `usp_invoice_transition(p_app, p_invoice_id, p_transition_id, p_to_status, p_user_id, p_payload, p_expected_version)` | The engine. CA400 not allowed / guard or assignee missing / invoice closed (closed statuses are final, except rules with `reopens_closed`: ROSPBU Super User Rejected / Completed -> Pending VIP), CA404 not found, CA409 stale version |
+| `usp_field_access_get(p_app, p_invoice_id, p_user_id, p_screen)` | Field access (most specific rule wins; unlisted fields = READ_ONLY) |
+| `usp_invoice_status_history_list(p_app, p_invoice_id)` | Status history, oldest first |
+| `usp_invoice_assignee_set(p_app, p_invoice_id, p_role_code, p_assignee_user_id, p_user_id)` | Set / clear a per-invoice assignee. Actor must be an Admin or hold a non-ANY_USER role with a current option on the invoice (else CA400) |
+| `usp_workflow_settings_get(p_app)` | `access_version` for caching |
+| `usp_application_team_list` / `_save`, `usp_application_process_list` / `_save` | Teams / processes of an app (processes return `udt_application_process_result`, with `is_active`) |
+| `usp_workflow_role_list` / `_save`, `usp_workflow_state_list` / `_save` | Roles, statuses / stages |
+| `usp_workflow_transition_list` / `_save`, `usp_field_access_rule_list` / `_save` | Transitions, field access (paged lists) |
+| `usp_workflow_config_set_active(p_app, p_entity, p_id, p_is_active, p_user_id)` | Soft delete (team, process, role, state, transition, field_access). For `process`, `p_id` = the process id from `usp_application_process_list` |
+| `usp_workflow_config_audit_list(p_app, p_page, p_page_size)` | Config change log |
+
+Save functions take a `jsonb` matching the `udt_*_input` type; `id` NULL = create, keys left out keep their value.
+Reference data (`common/workflow/reference/workflow_reference_{gp,sjo,rospbu}.sql`, from the BRD sections 5.3 / 5.4.7 / 5.6)
+is insert-only and runs in every deploy; it is skipped for an application that does not exist yet (on a fresh database run
+the deploy again after `seed.sql`). `{gpp,sjo,rospbu}.usp_invoice_update_status` and `usp_invoice_send_to_previous_team`
+are **deprecated** (no role / team check): use `app.usp_invoice_transition`. `tests/test_workflow_engine.sql` covers it.
+Local test users and invoices for every workflow step: `dev/workflow_test_data.sql` (LOCAL ONLY; it refuses a non-local server).
 
 ## Changing the schema
 

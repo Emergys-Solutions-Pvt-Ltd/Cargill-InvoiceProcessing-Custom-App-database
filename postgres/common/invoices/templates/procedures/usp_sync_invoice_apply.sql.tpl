@@ -6,6 +6,8 @@
 --           p_row (app.udt_external_invoice_input, validated by the caller)
 -- Response: app.udt_sync_invoice_apply_result (outcome created | updated | unchanged | skipped,
 --           invoice code, message, needs_review = cancelled after processing started)
+-- Status:   a new invoice starts in the application's initial workflow state (app.ufn_workflow_initial_status;
+--           H-OR-DB-002, decided by the user). p_default_status is used only when the application has no initial state.
 -- Errors:   CA409 the invoice id is already used by another {{APP}} invoice (caller records 'rejected')
 -- =====================================================================
 CREATE OR REPLACE FUNCTION {{S}}.usp_sync_invoice_apply(
@@ -29,6 +31,8 @@ DECLARE
     v_invoice_id    uuid;
     v_msg           text;
     v_review        boolean := false;
+    v_app_id        uuid;
+    v_status        text := p_default_status;
 BEGIN
     SELECT ref.id, ref.invoice_id, ref.payload_hash, ref.source_state, i.status, i.invoice_code
     INTO v_ref
@@ -48,6 +52,11 @@ BEGIN
         INSERT INTO app.vendors (legal_name, cuit) VALUES (r.vendor_name, r.cuit) ON CONFLICT (cuit) DO NOTHING;
         SELECT id INTO v_vendor_id FROM app.vendors WHERE cuit = r.cuit;
 
+        SELECT application_id INTO v_app_id FROM app.app_modules WHERE id = p_module_id;
+        IF app.ufn_workflow_has_initial_status(v_app_id) THEN
+            v_status := app.ufn_workflow_initial_status(v_app_id, NULL);
+        END IF;
+
         INSERT INTO {{S}}.{{T}}
             (invoice_code, module_id, vendor_id, invoice_1a, invoice_2a, first_invoice_number,
              second_invoice_number, invoice_date, currency_code, amount, invoice_subtotal,
@@ -56,7 +65,7 @@ BEGIN
             (r.invoice_code, p_module_id, v_vendor_id, r.invoice_1a, r.invoice_2a, r.first_invoice_number,
              r.second_invoice_number, r.invoice_date, coalesce(r.currency_code, 'ARS'), r.amount,
              coalesce(r.invoice_subtotal, r.amount), r.invoice_subtotal_with_tax, coalesce(r.credit_note, false),
-             p_default_status, r.reception_date, NULL)
+             v_status, r.reception_date, NULL)
         RETURNING id INTO v_invoice_id;
 
         INSERT INTO {{S}}.invoice_external_refs
@@ -79,6 +88,7 @@ BEGIN
 
     -- Source-owned fields only: status, team, assignee, process, claim ... stay as they are
     UPDATE {{S}}.{{T}} SET
+        row_version               = row_version + 1,
         vendor_id                 = v_vendor_id,
         invoice_1a                = r.invoice_1a,
         invoice_2a                = r.invoice_2a,
@@ -96,7 +106,7 @@ BEGIN
 
     IF coalesce(r.cancelled, false) AND v_ref.source_state = 'active' THEN
         IF v_ref.status = ANY (p_cancellable) THEN
-            UPDATE {{S}}.{{T}} SET status = p_cancel_status WHERE id = v_ref.invoice_id;
+            UPDATE {{S}}.{{T}} SET status = p_cancel_status, row_version = row_version + 1 WHERE id = v_ref.invoice_id;
             v_msg := 'Cancelled in the source: status set to ' || p_cancel_status;
         ELSE
             v_msg := 'Cancelled in the source after processing started (status ' || v_ref.status

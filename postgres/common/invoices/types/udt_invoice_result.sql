@@ -30,7 +30,7 @@ CREATE TYPE app.udt_invoice_result AS (
     amount                       numeric(18,2),
     invoice_subtotal             numeric(18,2),
     invoice_subtotal_with_tax    numeric(18,2),
-    status                       varchar(20),
+    status                       varchar(60),
     reception_date               date,
     email_reception_date         timestamptz(0),
     vendor_name                  varchar(255),
@@ -57,5 +57,7 @@ CREATE TYPE app.udt_invoice_result AS (
     created_by_name              varchar(200),
     updated_by                   uuid,
     updated_by_name              varchar(200),
-    is_manual                    boolean
+    is_manual                    boolean,
+    row_version                  integer,       -- optimistic lock: send as p_expected_version to app.usp_invoice_transition
+    stage                        varchar(60)    -- GP Stage; NULL for SJO / ROSPBU
 );

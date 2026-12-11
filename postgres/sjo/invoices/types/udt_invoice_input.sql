@@ -19,7 +19,7 @@ CREATE TYPE sjo.udt_invoice_input AS (
     invoice_1a              varchar(30),
     invoice_2a              varchar(30),
     amount                  numeric(18,2),
-    status                  varchar(20),
+    status                  varchar(60),
     reception_date          date,
     email_reception_date    timestamptz(0),
     assigned_user_id        uuid,             -- "Assign To"

@@ -26,6 +26,156 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-11 — Sync cancellation / profile default follow the starting status (Feature: integrations)
+**Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-BE-DB-002, H-DB-BE-006
+
+### What changed
+- `common/integrations/procedures/usp_sync_page_apply.sql` — empty `onlyWhenStatusIn` = the app's starting status (was `Pending`).
+- `common/integrations/procedures/usp_integration_save.sql` — no `default_status` = store the starting status.
+- `common/integrations/migrations/cancel_rule_starting_status.sql` (new) — stored `["Pending"]` rules -> `[]`, audited.
+- `tests/test_integrations.sql` (profile with no default and an empty cancel list; same cancel / keep assertions), `deploy_schema.sql`,
+  `postgres/README.md`, `DECISIONS.md` D-DB-009.
+
+### Why
+B2 / O2: the backend templates no longer name `Pending` (user decision "Starting status").
+
+### Cross-repo impact
+- backend: send `onlyWhenStatusIn: []` and no `defaultStatus`; both now mean the starting status (H-DB-BE-006).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The migration changes the deployed database's profiles only when the schema is deployed there.
+
+## 2026-12-11 — ROSPBU Super User reopen: exception to closed-is-final (Feature: workflow-engine)
+**Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-OR-DB-003, H-DB-BE-005
+
+### What changed
+- `common/workflow/tables/56_workflow_transitions.sql` (UPGRADES) — new column `reopens_closed boolean NOT NULL DEFAULT false`.
+- `udt_workflow_transition_input` / `_result`, `vw_workflow_transitions`, `usp_workflow_transition_list` / `_save` — carry the flag (added last).
+- `ufn_workflow_options`, `usp_invoice_transition` — a closed invoice offers / accepts only rules with the flag.
+- `common/workflow/migrations/rospbu_super_user_reopen.sql` (new) — flags ROSPBU Super User Rejected / Completed -> Pending VIP.
+- `tests/test_workflow_engine.sql` block 17, `deploy_schema.sql`, reference comment, `postgres/README.md`, `DECISIONS.md` D-DB-008.
+
+### Why
+User decision in the O2 chat from rules R0146 / R0152 / R0153 (brief H-OR-DB-003).
+
+### Cross-repo impact
+- backend: transition rows have a new field `reopens_closed` (H-DB-BE-005); options on closed ROSPBU invoices may show Pending VIP for the Super User.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+## 2026-12-11 — Open items: several teams, members list, ROSPBU Indexing, closed final, sync start (Feature: workflow-engine)
+**Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-OR-DB-002, H-DB-BE-004
+
+### What changed
+- `common/apps/tables/07_app_team_members.sql` (UPGRADES) — unique (module, team, e-mail); `usp_team_member_add` CA409 only for the same team.
+- `common/apps/procedures/usp_app_member_list.sql`, `types/udt_app_member_list_result.sql` (new) — members with team and workflow roles.
+- `common/workflow/reference/workflow_reference_rospbu.sql` — "any user -> Indexing" replaced by owning-team rows per team role;
+  `common/workflow/migrations/rospbu_any_user_indexing_off.sql` (new) deactivates the old ANY_USER row.
+- `ufn_workflow_options`, `usp_invoice_transition`, `usp_workflow_transition_save` — closed statuses are final.
+- `templates/procedures/usp_sync_invoice_apply.sql.tpl` (+3 generated) — new synced invoices start in the initial workflow state.
+- `tests/test_workflow_engine.sql` block 16, `tests/test_integrations.sql` (expected start status and cancellation rule follow GP's initial state),
+  `dev/workflow_test_data.sql` (membership per team), `deploy_schema.sql`, `postgres/README.md`, `DECISIONS.md` D-DB-004..007.
+
+### Why
+The user's four decisions (O2 chat, brief H-OR-DB-002) and F2's members tab.
+
+### Cross-repo impact
+- backend: members API on `usp_app_member_list` + existing add / remove; CA400 texts for closed invoices; sync ignores `default_status` (H-DB-BE-004).
+- frontend: Configuration > Statuses must stay: `app.statuses` is the status vocabulary (FKs from invoices and workflow states).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Marking a state closed does not deactivate rules that start from it (they are simply never offered).
+
+## 2026-12-11 — Process list returns is_active (Feature: workflow-engine)
+**Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-BE-DB-001, H-DB-BE-003
+
+### What changed
+- `postgres/common/workflow/types/udt_application_process_result.sql` (new) — the five columns of `udt_master_data_option_result` + `is_active`.
+- `usp_application_process_list`, `usp_application_process_save` — return the new type; `is_active` = process and link both active.
+- `deploy_schema.sql`, `tests/test_workflow_engine.sql` (block 15c; block 14 "every reference row has a source" now ignores rows made in the admin screens, which have a creator), `postgres/README.md`.
+
+### Why
+B2 / F2: with `p_include_inactive = true` the Processes tab could not tell inactive rows from active ones.
+
+### Cross-repo impact
+- backend: map `is_active` to `isActive` on processes (H-DB-BE-003). Existing columns unchanged.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+## 2026-12-11 — Phase 1 fixes: assignee actor check, initial-state create, process id (Feature: workflow-engine)
+**Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-OR-DB-001, H-DB-BE-002
+
+### What changed
+- `postgres/common/workflow/procedures/usp_invoice_assignee_set.sql` — refuses (CA400) unless the actor is an active Admin or holds a non-ANY_USER role with a current workflow option on the invoice.
+- `postgres/common/workflow/functions/ufn_workflow_initial_status.sql`, `ufn_workflow_has_initial_status.sql` (new) — initial status of an application.
+- `postgres/common/invoices/templates/procedures/usp_invoice_create_batch.sql.tpl` — a new invoice starts in an initial workflow state; no status = the first one; other statuses CA400. Apps without initial states keep `Pending`.
+- `postgres/common/workflow/procedures/usp_workflow_config_set_active.sql` — `process` accepts the process id shown by `usp_application_process_list` (link id still accepted).
+- Generated `<app>/invoices/procedures/usp_invoice_create_batch.sql`; `deploy_schema.sql`; `tests/test_workflow_engine.sql` block 15; `postgres/README.md`.
+
+### Why
+B2 REQUESTs 1-3 (H-OR-DB-001): assigning users must not be open to anyone (security); create must not bypass the workflow's start state; process deactivation used an id the API never shows.
+
+### Cross-repo impact
+- backend: create must stop sending the constant `Pending` (now CA400 for GP / SJO / ROSPBU); send no status. Assignee route may leave admin-only. Process DELETE can use the listed id. (H-DB-BE-002)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- B2 REQUESTs 4 (one team per module) and 5 (get-by-id) not done; await the user.
+- Integration sync still creates invoices in the profile's `default_status` (default `Pending`, not a GP initial state); whether profile save should require an initial state is a user decision.
+
+## 2026-12-11 — Workflow configuration core and status engine (Feature: phase1-workflow-engine)
+**Agent:** Database-2 (database-agent) · **Status:** Done, verified on LOCAL scratch databases only (deploy x2 + tests); not applied to cargill_dev or the deployed DB · **Handoffs:** INFO to Backend-2 (via the user)
+
+### What changed
+- `postgres/common/workflow/tables/50_…60_*.sql` — new tables: workflow_settings, application_teams, application_processes,
+  workflow_roles, workflow_states, workflow_guards (+ 14 system guard rows), workflow_transitions, field_access_rules,
+  invoice_assignees, invoice_status_history, workflow_config_audit.
+- `postgres/common/workflow/{types,functions,views,procedures,triggers}/` — 18 udt types, 6 ufn helpers (incl. audit trigger
+  function), 2 views, 20 `app.usp_*` functions (engine, options, field access, history, config CRUD, audit list, assignee set).
+- `postgres/common/workflow/migrations/widen_status_codes.sql` — status codes varchar(20) -> varchar(60), run after the view drop.
+- `postgres/common/workflow/reference/` — insert-only GP / SJO / ROSPBU reference data from the BRDs (5.3, 5.4.7, 5.6), each row with `source_ref`.
+- Invoice templates: `row_version` (all apps), `stage` (GP), `flow_turn_down` (ROSPBU) in UPGRADES; `row_version` bumped by every
+  invoice write; `row_version` + `stage` added to `vw_invoice_summary` and `app.udt_invoice_result`; `udt_invoice_input.status` varchar(60);
+  `usp_invoice_update_status` / `usp_invoice_send_to_previous_team` marked deprecated. Regenerated; `--check` clean.
+- `postgres/deploy_schema.sql` — includes all of the above. `postgres/tests/test_workflow_engine.sql` — new.
+- `postgres/README.md`, `CLAUDE.md` — workflow section; PK line fixed to uuid.
+- Reference data aligned with the sandbox picklists / queue labels: `Pending OF Creation` / `Pending OF Approval` codes, app-prefixed ROSPBU / SJO teams, all 25 ROSPBU Estado values.
+- `postgres/common/shared/migrations/repoint_legacy_fks.sql` — new: repoints 6 keys that still referenced the legacy `app.users` to `app_auth.users` and drops `fk_mailbox_emails_invoice` (fixes Add Member, integration and mailbox writes on pre-split databases); in `deploy_schema.sql` after the tables.
+- `postgres/dev/workflow_test_data.sql` — new, LOCAL ONLY: 34 test users + 63 workflow test invoices built from the sandbox picklists and BRD flows (refuses a non-local server).
+- `postgres/tools/generate-app-invoice-sql.cjs` — section text inserted with a replacer function (`$$` inside a `{{#app}}` section was turned into `$`).
+
+### Why
+Phase 1 brief (`shared/handoffs/phase1-database-2.md`): every status change decided by configuration rows and enforced by one DB function.
+Design approved by the user 2026-12-11 (D1–D5 as recommended), see `shared/project-details/database-2-continuity.md`.
+
+### Cross-repo impact
+- backend: new `app.usp_*` functions; invoice results carry `row_version` and `stage` (new keys only); old status functions deprecated.
+
+### New env vars / dependencies / commands for the user
+- None. Run deploy twice + `tests/test_workflow_engine.sql` on a disposable local PostgreSQL.
+
+### Still to do / known issues
+- Legacy tables (`app.users`, `app.invoices`, ...) still exist on pre-split databases; removing them needs approval. Field access reference rows not seeded (model + functions only). Unmapped BRD rows listed in the continuity file.
+- `app_team_members` unique (module, e-mail) still limits a user to one team per module.
+
+---
+
 ## 2026-11-25 — User team assignment (Feature: users-team)
 **Agent:** database-agent · **Status:** Done (not deployed; nothing executed against any DB) · **Handoffs:** none (BE + FE changed in the same task, user-requested)
 

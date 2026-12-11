@@ -5,6 +5,7 @@
 -- Request:  p_invoice_code, p_status
 -- Response: app.udt_row_count_result
 -- Errors:   CA400 unknown / inactive status, CA404 invoice not found
+-- DEPRECATED (phase 1, D3): no role / team / transition check. Use app.usp_invoice_transition.
 -- =====================================================================
 CREATE OR REPLACE FUNCTION gpp.usp_invoice_update_status(p_invoice_code text, p_status text)
 RETURNS app.udt_row_count_result
@@ -21,7 +22,7 @@ BEGIN
             USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE gpp.gpp_invoices SET status = v_status, updated_at = now() WHERE invoice_code = p_invoice_code;
+    UPDATE gpp.gpp_invoices SET status = v_status, updated_at = now(), row_version = row_version + 1 WHERE invoice_code = p_invoice_code;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 0 THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';

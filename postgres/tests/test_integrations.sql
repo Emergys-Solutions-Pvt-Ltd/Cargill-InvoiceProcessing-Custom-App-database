@@ -20,8 +20,11 @@ DECLARE
     v_module    uuid    := (SELECT id FROM app.app_modules WHERE slug = 'GP');
     v_admin     uuid    := (SELECT id FROM app_auth.users WHERE username = 'admin');
     v_int       app.udt_integration_result;
+    -- A synced invoice starts in GP's initial workflow state (H-OR-DB-002); 'Pending' only when GP has none
+    v_start     text    := coalesce(app.ufn_workflow_initial_status((SELECT application_id FROM app.app_modules WHERE slug = 'GP'), NULL), 'Pending');
 BEGIN
     ASSERT v_module IS NOT NULL, 'GP module missing (run seed.sql first)';
+    INSERT INTO t_ctx VALUES ('start', v_start);
 
     -- invalid status in profile -> CA400
     BEGIN
@@ -41,11 +44,14 @@ BEGIN
             'settings', '{"entitySet": "A_SupplierInvoice"}'::jsonb,
             'key_fields', '["CompanyCode","FiscalYear","SupplierInvoice"]'::jsonb,
             'invoice_code_template', 'INV-{prefix}-SAP-{SupplierInvoice}-{FiscalYear}',
-            'field_mapping', '{}'::jsonb, 'default_status', 'Pending',
-            'cancellation_rule', '{"field": "ReverseDocument", "operator": "notEmpty", "setStatus": "Rejected", "onlyWhenStatusIn": ["Pending"]}'::jsonb)),
+            'field_mapping', '{}'::jsonb,       -- no default status: stored as the starting status (H-BE-DB-002)
+            -- empty onlyWhenStatusIn = only invoices still in the app's starting status (what the backend templates send)
+            'cancellation_rule', '{"field": "ReverseDocument", "operator": "notEmpty", "setStatus": "Rejected", "onlyWhenStatusIn": []}'::jsonb)),
         v_admin);
     ASSERT v_int.version = 1 AND jsonb_array_length(v_int.profiles) = 1, 'integration + profile created';
     ASSERT v_int.secret_configured = false, 'no secret yet';
+    ASSERT (SELECT default_status FROM app.integration_profiles WHERE integration_id = v_int.id) = v_start,
+        'no default status given: the starting status is stored';
 
     -- duplicate name -> CA409
     BEGIN
@@ -140,7 +146,8 @@ BEGIN
         'counters after page 1: ' || row_to_json(v_job_row)::text;
     ASSERT v_job_row.error_count = 3, 'three errors recorded (pre-reject, missing cuit, collision)';
     ASSERT (SELECT watermark FROM app.integration_profiles WHERE id = v_profile) = '2026-07-01T11:00:00Z', 'watermark advanced';
-    ASSERT (SELECT status FROM gpp.gpp_invoices WHERE invoice_code = 'INV-GP-SAP-ZZA-2026') = 'Pending', 'default status';
+    ASSERT (SELECT status FROM gpp.gpp_invoices WHERE invoice_code = 'INV-GP-SAP-ZZA-2026') = (SELECT v FROM t_ctx WHERE k = 'start'),
+        'synced invoice starts in the initial workflow state';
     ASSERT (SELECT created_by IS NULL FROM gpp.gpp_invoices WHERE invoice_code = 'INV-GP-SAP-ZZA-2026'), 'system-created invoice';
 
     -- Replay the same page: nothing new, nothing duplicated
@@ -159,7 +166,7 @@ DECLARE
     v_profile   uuid    := (SELECT v::uuid FROM t_ctx WHERE k = 'profile');
     v_outcomes  text;
 BEGIN
-    -- A is being processed (Approved, assigned to a team); B still Pending
+    -- A is being processed (Approved, assigned to a team); B still in the starting status
     UPDATE gpp.gpp_invoices SET status = 'Approved', team_id = (SELECT id FROM app.teams ORDER BY sort_order, name LIMIT 1)
     WHERE invoice_code = 'INV-GP-SAP-ZZA-2026';
 
@@ -180,7 +187,7 @@ BEGIN
     ASSERT EXISTS (SELECT 1 FROM app.integration_sync_errors WHERE job_id = v_job AND stage = 'review'
                    AND external_key = '1010/2026/A'), 'review error for cancellation after processing started';
     ASSERT (SELECT status FROM gpp.gpp_invoices WHERE invoice_code = 'INV-GP-SAP-ZZB-2026') = 'Rejected',
-        'pending invoice cancelled in source becomes Rejected';
+        'invoice still in the starting status, cancelled in source, becomes Rejected';
     ASSERT (SELECT source_state FROM gpp.invoice_external_refs WHERE external_key = '1010/2026/B'
             AND source_system = 'ZZTEST-100') = 'cancelled', 'ref marked cancelled';
 END $$;

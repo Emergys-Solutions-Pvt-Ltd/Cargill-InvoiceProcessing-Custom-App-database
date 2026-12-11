@@ -11,7 +11,10 @@
 --           Vendor name, CUIT and amount are required.
 
 --           assigned_user_id ("Assign To") must be an active user with access to the application.
--- Errors:   CA400 empty request, missing fields, status not an active app.statuses code,
+-- Status:   (H-OR-DB-001) when the application has initial workflow states (app.workflow_states.is_initial),
+--           a new invoice must start in one of them; no status = the first initial state (GP None, SJO / ROSPBU
+--           Indexing). An application without initial states keeps the old rule: 'Pending' or any active status.
+-- Errors:   CA400 empty request, missing fields, status not an initial workflow state / not an active app.statuses code,
 --                 duplicate codes in the request, invalid assignee,
 --                 module of another app
 --           CA404 unknown module
@@ -38,7 +41,6 @@ BEGIN
     TRUNCATE tmp_gpp_invoice_input;
     INSERT INTO tmp_gpp_invoice_input
     SELECT * FROM jsonb_populate_recordset(NULL::gpp.udt_invoice_input, coalesce(p_invoices, '[]'::jsonb));
-    UPDATE tmp_gpp_invoice_input SET status = coalesce(status, 'Pending');
 
     SELECT count(*) INTO v_count FROM tmp_gpp_invoice_input;
     IF v_count = 0 THEN
@@ -61,6 +63,22 @@ BEGIN
        OR amount IS NULL OR reception_date IS NULL;
     IF v_msg IS NOT NULL THEN
         RAISE EXCEPTION 'Missing required invoice fields (%).', v_msg USING ERRCODE = 'CA400';
+    END IF;
+
+    -- Workflow: a new invoice starts in an initial state of the application (H-OR-DB-001)
+    IF app.ufn_workflow_has_initial_status(v_app_id) THEN
+        SELECT string_agg('row ' || row_no || ': ' || status, ', ') INTO v_msg
+        FROM tmp_gpp_invoice_input r
+        WHERE r.status IS NOT NULL AND app.ufn_workflow_initial_status(v_app_id, r.status) IS NULL;
+        IF v_msg IS NOT NULL THEN
+            RAISE EXCEPTION 'A new invoice must start in % (%).',
+                (SELECT string_agg(s.status_code, ' or ' ORDER BY s.sort_order) FROM app.workflow_states s
+                 WHERE s.application_id = v_app_id AND s.kind = 'STATUS' AND s.is_initial AND s.is_active), v_msg
+                USING ERRCODE = 'CA400';
+        END IF;
+        UPDATE tmp_gpp_invoice_input SET status = app.ufn_workflow_initial_status(v_app_id, status);
+    ELSE
+        UPDATE tmp_gpp_invoice_input SET status = coalesce(status, 'Pending');
     END IF;
 
     -- Statuses come from Settings > Configuration (app.statuses); match codes case-insensitively

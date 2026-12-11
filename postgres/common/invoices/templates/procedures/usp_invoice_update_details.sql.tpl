@@ -56,7 +56,8 @@ BEGIN
     END IF;
 
     UPDATE {{S}}.{{T}}
-       SET process_id          = p_process_id,
+       SET row_version         = row_version + 1,
+           process_id          = p_process_id,
            origin_city_id      = p_origin_city_id,
            destination_city_id = p_destination_city_id,
            claim_number        = coalesce(p_claim_number, 0),

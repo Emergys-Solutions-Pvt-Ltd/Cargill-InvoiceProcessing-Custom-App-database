@@ -35,7 +35,7 @@ const render = (text, app) => {
   const SECTION = /\{\{([#^])(gpp|sjo|rospbu)\}\}([\s\S]*?)\{\{\/\2\}\}/;
   for (let m = out.match(SECTION); m; m = out.match(SECTION)) {
     const keep = m[1] === '#' ? app.S === m[2] : app.S !== m[2];
-    out = out.replace(m[0], keep ? m[3] : '');
+    out = out.replace(m[0], () => (keep ? m[3] : '')); // function: no $$ / $& expansion in section text
   }
   out = out.replace(/\{\{(S|T|APP|CODE)\}\}/g, (_, k) => app[k]);
   if (/\{\{/.test(out)) throw new Error(`unresolved placeholder: ${out.match(/\{\{[^}]*\}\}/)[0]}`);

@@ -18,3 +18,14 @@ CREATE TABLE IF NOT EXISTS app.app_team_members (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_team_members ON app.app_team_members (module_id, lower(email));
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
+
+-- 2026-12-11 (H-OR-DB-002, decided by the user): a user may be in several teams of one application.
+-- Unique was (module, e-mail); now (module, team, e-mail). Re-creates uq_team_members only while it is the old one-team index.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'app' AND indexname = 'uq_team_members'
+               AND indexdef NOT LIKE '%team_id%') THEN
+        DROP INDEX app.uq_team_members;
+        CREATE UNIQUE INDEX uq_team_members ON app.app_team_members (module_id, team_id, lower(email));
+    END IF;
+END $$;

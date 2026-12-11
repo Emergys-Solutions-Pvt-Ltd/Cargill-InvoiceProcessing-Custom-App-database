@@ -94,6 +94,22 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLI
 \ir tables/30_mailbox_emails.sql
 \ir tables/31_mailbox_email_attachments.sql
 
+-- ---- One-time: keys that still point at the legacy app.users / app.invoices (no-op once corrected) ----
+\ir common/shared/migrations/repoint_legacy_fks.sql
+
+-- ---- Workflow configuration and status engine (phase 1) ----
+\ir common/workflow/tables/50_workflow_settings.sql
+\ir common/workflow/tables/51_application_teams.sql
+\ir common/workflow/tables/52_application_processes.sql
+\ir common/workflow/tables/53_workflow_roles.sql
+\ir common/workflow/tables/54_workflow_states.sql
+\ir common/workflow/tables/55_workflow_guards.sql
+\ir common/workflow/tables/56_workflow_transitions.sql
+\ir common/workflow/tables/57_field_access_rules.sql
+\ir common/workflow/tables/58_invoice_assignees.sql
+\ir common/workflow/tables/59_invoice_status_history.sql
+\ir common/workflow/tables/60_workflow_config_audit.sql
+
 
 -- ---- Rebuild programmability: functions, views and composite types ----
 DO $$
@@ -117,10 +133,18 @@ BEGIN
     END LOOP;
 END $$;
 
+-- ---- One-time changes that need the views dropped first ----
+\ir common/workflow/migrations/widen_status_codes.sql
+
 -- ---- Request types ----
 \ir common/integrations/types/udt_integration_profile_input.sql
 \ir common/integrations/types/udt_external_invoice_input.sql
 \ir common/integrations/types/udt_sync_error_input.sql
+\ir common/workflow/types/udt_application_team_input.sql
+\ir common/workflow/types/udt_workflow_role_input.sql
+\ir common/workflow/types/udt_workflow_state_input.sql
+\ir common/workflow/types/udt_workflow_transition_input.sql
+\ir common/workflow/types/udt_field_access_rule_input.sql
 
 -- ---- Response types (nested types first) ----
 \ir common/shared/types/udt_code_result.sql
@@ -149,6 +173,7 @@ END $$;
 \ir common/apps/types/udt_app_settings_result.sql
 \ir common/apps/types/udt_team_member_result.sql
 \ir common/apps/types/udt_team_member_list_result.sql
+\ir common/apps/types/udt_app_member_list_result.sql
 \ir common/lookups/types/udt_lookup_value_result.sql
 \ir common/lookups/types/udt_vendor_result.sql
 \ir common/lookups/types/udt_lookups_result.sql
@@ -173,6 +198,20 @@ END $$;
 \ir types/response/udt_mailbox_email_list_result.sql
 \ir types/response/udt_mailbox_email_detail_result.sql
 \ir types/response/udt_mailbox_option_result.sql
+\ir common/workflow/types/udt_workflow_settings_result.sql
+\ir common/workflow/types/udt_application_team_result.sql
+\ir common/workflow/types/udt_application_process_result.sql
+\ir common/workflow/types/udt_workflow_role_result.sql
+\ir common/workflow/types/udt_workflow_state_result.sql
+\ir common/workflow/types/udt_workflow_transition_result.sql
+\ir common/workflow/types/udt_workflow_transition_list_result.sql
+\ir common/workflow/types/udt_field_access_rule_result.sql
+\ir common/workflow/types/udt_field_access_rule_list_result.sql
+\ir common/workflow/types/udt_workflow_config_audit_list_result.sql
+\ir common/workflow/types/udt_workflow_option_result.sql
+\ir common/workflow/types/udt_invoice_transition_result.sql
+\ir common/workflow/types/udt_field_access_result.sql
+\ir common/workflow/types/udt_invoice_status_history_result.sql
 
 -- ---- Helper functions & views ----
 \ir common/shared/functions/ufn_like_contains.sql
@@ -183,6 +222,16 @@ END $$;
 \ir common/integrations/functions/ufn_sync_job_row.sql
 \ir common/integrations/functions/ufn_external_ref_count.sql
 \ir functions/ufn_mailbox_row.sql
+\ir common/workflow/functions/ufn_workflow_app_resolve.sql
+\ir common/workflow/functions/ufn_workflow_invoice_get.sql
+\ir common/workflow/functions/ufn_workflow_user_roles.sql
+\ir common/workflow/functions/ufn_workflow_guard_check.sql
+\ir common/workflow/functions/ufn_workflow_options.sql
+\ir common/workflow/functions/ufn_workflow_has_initial_status.sql
+\ir common/workflow/functions/ufn_workflow_initial_status.sql
+\ir common/workflow/functions/ufn_workflow_config_audit.sql
+\ir common/workflow/views/vw_workflow_transitions.sql
+\ir common/workflow/views/vw_field_access_rules.sql
 \ir auth/views/vw_user_summary.sql
 \ir gpp/invoices/views/vw_invoice_summary.sql
 \ir sjo/invoices/views/vw_invoice_summary.sql
@@ -233,6 +282,7 @@ END $$;
 \ir common/apps/procedures/usp_app_settings_get.sql
 \ir common/apps/procedures/usp_app_settings_save.sql
 \ir common/apps/procedures/usp_team_member_list.sql
+\ir common/apps/procedures/usp_app_member_list.sql
 \ir common/apps/procedures/usp_team_member_add.sql
 \ir common/apps/procedures/usp_team_member_remove.sql
 
@@ -284,6 +334,37 @@ END $$;
 \ir procedures/mailbox/usp_mailbox_attachment_list.sql
 \ir procedures/mailbox/usp_mailbox_attachment_get_by_id.sql
 \ir procedures/mailbox/usp_mailbox_list_for_application.sql
+
+-- ---- Workflow configuration and status engine (phase 1) ----
+\ir common/workflow/procedures/usp_workflow_settings_get.sql
+\ir common/workflow/procedures/usp_application_team_list.sql
+\ir common/workflow/procedures/usp_application_team_save.sql
+\ir common/workflow/procedures/usp_application_process_list.sql
+\ir common/workflow/procedures/usp_application_process_save.sql
+\ir common/workflow/procedures/usp_workflow_role_list.sql
+\ir common/workflow/procedures/usp_workflow_role_save.sql
+\ir common/workflow/procedures/usp_workflow_state_list.sql
+\ir common/workflow/procedures/usp_workflow_state_save.sql
+\ir common/workflow/procedures/usp_workflow_transition_list.sql
+\ir common/workflow/procedures/usp_workflow_transition_save.sql
+\ir common/workflow/procedures/usp_field_access_rule_list.sql
+\ir common/workflow/procedures/usp_field_access_rule_save.sql
+\ir common/workflow/procedures/usp_workflow_config_set_active.sql
+\ir common/workflow/procedures/usp_workflow_config_audit_list.sql
+\ir common/workflow/procedures/usp_invoice_assignee_set.sql
+\ir common/workflow/procedures/usp_workflow_options_get.sql
+\ir common/workflow/procedures/usp_invoice_transition.sql
+\ir common/workflow/procedures/usp_field_access_get.sql
+\ir common/workflow/procedures/usp_invoice_status_history_list.sql
+
+-- ---- Workflow reference data (insert-only; skipped for an application that does not exist yet) ----
+\ir common/workflow/reference/workflow_reference_gp.sql
+\ir common/workflow/reference/workflow_reference_sjo.sql
+\ir common/workflow/reference/workflow_reference_rospbu.sql
+\ir common/workflow/triggers/trg_workflow_config_audit.sql
+\ir common/workflow/migrations/rospbu_any_user_indexing_off.sql
+\ir common/workflow/migrations/rospbu_super_user_reopen.sql
+\ir common/integrations/migrations/cancel_rule_starting_status.sql
 
 
 

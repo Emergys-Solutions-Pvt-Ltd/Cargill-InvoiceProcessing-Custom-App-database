@@ -32,7 +32,7 @@ AS $$
             v.process_id, v.process_name, v.origin_city_id, v.origin_name, v.destination_city_id,
             v.destination_name, v.team_id, v.team_name, v.assigned_user_id, v.assigned_user_name,
             v.claim_number, v.additional_info, v.filenet_id, v.created_by, v.created_by_name,
-            v.updated_by, v.updated_by_name, v.is_manual
+            v.updated_by, v.updated_by_name, v.is_manual, v.row_version, v.stage
         )::app.udt_invoice_result),
         coalesce((
             SELECT jsonb_agg(to_jsonb(ROW(
