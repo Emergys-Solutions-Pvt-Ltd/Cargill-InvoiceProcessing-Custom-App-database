@@ -109,6 +109,56 @@ ALTER TABLE rospbu.rospbu_invoices
 -- Phase 1 workflow engine (app.usp_invoice_transition): optimistic-lock version, every write adds 1
 ALTER TABLE rospbu.rospbu_invoices ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
 
+-- Fields of the Salesforce ROSPBU invoice that had no column (report fields, shared/handoffs H-PO-PD-005).
+-- Empty for existing rows. Picklists are plain text like retencion / tipo_operacion; user lookups reference app_auth.users.
+ALTER TABLE rospbu.rospbu_invoices
+    ADD COLUMN IF NOT EXISTS urgent boolean NOT NULL DEFAULT false,                 -- Urgente
+    ADD COLUMN IF NOT EXISTS is_exception boolean NOT NULL DEFAULT false,           -- isException
+    ADD COLUMN IF NOT EXISTS is_pending_exception boolean NOT NULL DEFAULT false,   -- is_pending_Exception
+    ADD COLUMN IF NOT EXISTS contains_vat boolean NOT NULL DEFAULT false,           -- Contiene IVA
+    ADD COLUMN IF NOT EXISTS advance_payment boolean NOT NULL DEFAULT false,        -- Anticipo
+    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_rospbu_invoices_coding_user REFERENCES app_auth.users (id),   -- Specific User
+    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_rospbu_invoices_bu_user REFERENCES app_auth.users (id),           -- Usuario BU
+    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_rospbu_invoices_user REFERENCES app_auth.users (id),                 -- User
+    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_rospbu_invoices_approver REFERENCES app_auth.users (id),         -- Approver
+    ADD COLUMN IF NOT EXISTS ab_number varchar(255) NULL,            -- A/B Number
+    ADD COLUMN IF NOT EXISTS cuit_ab_number varchar(255) NULL,       -- CUIT AB Number
+    ADD COLUMN IF NOT EXISTS client_email varchar(255) NULL,
+    ADD COLUMN IF NOT EXISTS email_subject varchar(255) NULL,
+    ADD COLUMN IF NOT EXISTS receiving_company varchar(255) NULL,    -- Empresa Receptora
+    ADD COLUMN IF NOT EXISTS service_request_id varchar(255) NULL,   -- ID solicitud de servicio
+    ADD COLUMN IF NOT EXISTS accounting_account varchar(255) NULL,   -- BMCRF Cuenta contable
+    ADD COLUMN IF NOT EXISTS authorization_code varchar(255) NULL,   -- Cod Autorizacion
+    ADD COLUMN IF NOT EXISTS control_code varchar(255) NULL,         -- Cod Control
+    ADD COLUMN IF NOT EXISTS advance_number varchar(255) NULL,       -- Number Anticipo
+    ADD COLUMN IF NOT EXISTS exempt_amount numeric(18,2) NULL,       -- Importe valor exento
+    ADD COLUMN IF NOT EXISTS discount_amount numeric(18,2) NULL,     -- Importe valor descuento
+    ADD COLUMN IF NOT EXISTS exception_comment text NULL,
+    ADD COLUMN IF NOT EXISTS pending_exception_comment text NULL,
+    ADD COLUMN IF NOT EXISTS approver_comments text NULL,
+    ADD COLUMN IF NOT EXISTS reject_reason text NULL,
+    ADD COLUMN IF NOT EXISTS record_type varchar(100) NULL,          -- Tipo de registro
+    ADD COLUMN IF NOT EXISTS exception_category varchar(100) NULL,   -- Categoria Excepcion
+    ADD COLUMN IF NOT EXISTS rejection_category varchar(100) NULL,   -- Categoria Rechazo
+    ADD COLUMN IF NOT EXISTS document_type varchar(100) NULL,        -- Tipo de documento
+    ADD COLUMN IF NOT EXISTS sub_process varchar(100) NULL;          -- Subproceso
 -- Turn Down path flag (as on SJO); read by the workflow engine
 ALTER TABLE rospbu.rospbu_invoices ADD COLUMN IF NOT EXISTS flow_turn_down boolean NOT NULL DEFAULT false;
+-- Salesforce ROSPBU fields drawn on the invoice details page that had no column (H-PO-PD-010; types from the field metadata).
+-- Empty for existing rows. OF Approver1..10 are user lookups; Benef. Alternativo is a Si / No picklist kept as text.
+ALTER TABLE rospbu.rospbu_invoices
+    ADD COLUMN IF NOT EXISTS of_number numeric(18,0) NULL,           -- N de OF
+    ADD COLUMN IF NOT EXISTS of_approver_1_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_1 REFERENCES app_auth.users (id),   -- OF Approver 1
+    ADD COLUMN IF NOT EXISTS of_approver_2_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_2 REFERENCES app_auth.users (id),   -- OF Approver 2
+    ADD COLUMN IF NOT EXISTS of_approver_3_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_3 REFERENCES app_auth.users (id),   -- OF Approver 3
+    ADD COLUMN IF NOT EXISTS of_approver_4_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_4 REFERENCES app_auth.users (id),   -- OF Approver 4
+    ADD COLUMN IF NOT EXISTS of_approver_5_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_5 REFERENCES app_auth.users (id),   -- OF Approver 5
+    ADD COLUMN IF NOT EXISTS of_approver_6_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_6 REFERENCES app_auth.users (id),   -- OF Approver 6
+    ADD COLUMN IF NOT EXISTS of_approver_7_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_7 REFERENCES app_auth.users (id),   -- OF Approver 7
+    ADD COLUMN IF NOT EXISTS of_approver_8_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_8 REFERENCES app_auth.users (id),   -- OF Approver 8
+    ADD COLUMN IF NOT EXISTS of_approver_9_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_9 REFERENCES app_auth.users (id),   -- OF Approver 9
+    ADD COLUMN IF NOT EXISTS of_approver_10_id uuid NULL CONSTRAINT fk_rospbu_invoices_of_approver_10 REFERENCES app_auth.users (id),   -- OF Approver 10
+    ADD COLUMN IF NOT EXISTS benef_alternativo varchar(100) NULL,    -- Benef. Alternativo (Si / No)
+    ADD COLUMN IF NOT EXISTS benef_alternativo_name text NULL,       -- Benef. Alternativo name
+    ADD COLUMN IF NOT EXISTS payment_term numeric(18,0) NULL;        -- Plazo de Pago
 

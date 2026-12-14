@@ -1,7 +1,20 @@
 -- =====================================================================
--- app.field_access_rules - field access per application x screen x field x role x status
--- role_id / state_id NULL = any. Lookup (app.usp_field_access_get): the most specific row wins
--- (role + status, then role, then status, then neither); ties go to the role with the lowest precedence.
+-- app.field_access_rules - field access per application x screen x field x role x status (+ condition)
+-- role_id / state_id NULL = any. access: EDITABLE, READ_ONLY, HIDDEN, REQUIRED (= editable and must be filled).
+-- condition (jsonb, NULL = always) is evaluated against the invoice; all keys must hold (AND):
+--   {"process":    ["JDE", "PO-ENTRY"],          -- invoice process code or name (app.processes)
+--    "status":     ["Rejected", "Pending"],      -- invoice status code
+--    "ownerTeam":  ["GP Payer Team"],            -- name of the owning team (invoice team_id)
+--    "fieldSet":   "credit_note" | [..],         -- column(s) not null / not '' / not false
+--    "fieldEmpty": "nro_de_o6"   | [..],         -- column(s) null / '' / false
+--    "fieldIn":    {"currency_code": ["USD", "EUR"]},
+--    "not":        { <condition> }}              -- negation of a nested condition
+-- Text compares are case-insensitive. Checked by app.ufn_field_access_condition_check, evaluated by
+-- app.ufn_field_access_condition_match.
+-- Lookup (app.usp_field_access_get): the most specific row wins (role + status, then role, then status,
+-- then neither; within each, a rule with more condition keys first); ties go to the lower role precedence.
+-- source: page_logic | layout | admin; source_ref = BRD rule id; source_note = Salesforce condition text;
+-- is_provisional = taken from Salesforce code, not yet confirmed by Cargill.
 -- A field with no row is not governed here (the API treats it as READ_ONLY).
 -- Depends on: app.applications, app.workflow_roles, app.workflow_states, app_auth.users
 -- Idempotent: creates the table when missing; the UPGRADES section brings
@@ -30,3 +43,38 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_field_access_rules ON app.field_access_rule
     coalesce(state_id, '00000000-0000-0000-0000-000000000000'::uuid));
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
+
+-- 2026-12-14 (H-OR-DB-004): REQUIRED access, condition, source, source_note, is_provisional;
+-- unique key now includes the condition (two rules may differ by condition only).
+ALTER TABLE app.field_access_rules ADD COLUMN IF NOT EXISTS condition      jsonb          NULL;
+ALTER TABLE app.field_access_rules ADD COLUMN IF NOT EXISTS source         varchar(20)    NOT NULL DEFAULT 'admin';
+ALTER TABLE app.field_access_rules ADD COLUMN IF NOT EXISTS source_note    varchar(1000)  NULL;
+ALTER TABLE app.field_access_rules ADD COLUMN IF NOT EXISTS is_provisional boolean        NOT NULL DEFAULT false;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_field_access_rules_access'
+                   AND pg_get_constraintdef(oid) LIKE '%REQUIRED%') THEN
+        ALTER TABLE app.field_access_rules DROP CONSTRAINT IF EXISTS ck_field_access_rules_access;
+        ALTER TABLE app.field_access_rules ADD CONSTRAINT ck_field_access_rules_access
+            CHECK (access IN ('EDITABLE', 'READ_ONLY', 'HIDDEN', 'REQUIRED'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_field_access_rules_source') THEN
+        ALTER TABLE app.field_access_rules ADD CONSTRAINT ck_field_access_rules_source
+            CHECK (source IN ('page_logic', 'layout', 'admin'));
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_field_access_rules_condition') THEN
+        ALTER TABLE app.field_access_rules ADD CONSTRAINT ck_field_access_rules_condition
+            CHECK (condition IS NULL OR jsonb_typeof(condition) = 'object');
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'app' AND indexname = 'uq_field_access_rules'
+               AND indexdef NOT LIKE '%condition%') THEN
+        DROP INDEX app.uq_field_access_rules;
+    END IF;
+END $$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_field_access_rules ON app.field_access_rules (
+    application_id, lower(screen), lower(field_key),
+    coalesce(role_id,  '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(state_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    md5(coalesce(condition::text, '')));

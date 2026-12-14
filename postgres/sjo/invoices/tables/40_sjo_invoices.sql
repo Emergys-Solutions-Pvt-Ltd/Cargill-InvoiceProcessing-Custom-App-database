@@ -74,3 +74,43 @@ CREATE INDEX IF NOT EXISTS ix_sjo_invoices_id_fiscal       ON sjo.sjo_invoices (
 -- Phase 1 workflow engine (app.usp_invoice_transition): optimistic-lock version, every write adds 1
 ALTER TABLE sjo.sjo_invoices ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
 
+-- Fields of the Salesforce SJO invoice that had no column (report fields, H-PO-PD-007). Empty for existing rows.
+-- Picklists are plain text; user lookups reference app_auth.users; the "of the fiscal id" ones are copies of the fiscal-id record's value.
+ALTER TABLE sjo.sjo_invoices
+    ADD COLUMN IF NOT EXISTS record_type varchar(100),   -- Tipo de registro
+    ADD COLUMN IF NOT EXISTS po_number text,   -- PO Number
+    ADD COLUMN IF NOT EXISTS of_number numeric(18,0),   -- N de OF
+    ADD COLUMN IF NOT EXISTS cuit_due_date date,   -- CUIT Fecha de vencimiento de la fact
+    ADD COLUMN IF NOT EXISTS numero_documento varchar(50),   -- N de documento
+    ADD COLUMN IF NOT EXISTS general_comment varchar(1000),   -- General Comments
+    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_sjo_invoices_bu_user REFERENCES app_auth.users (id),   -- Usuario BU
+    ADD COLUMN IF NOT EXISTS exception_comment text,
+    ADD COLUMN IF NOT EXISTS exception_category varchar(100),   -- Categoria Excepcion
+    ADD COLUMN IF NOT EXISTS pending_exception_comment text,
+    ADD COLUMN IF NOT EXISTS onbase_folder varchar(255),   -- Carpeta de OnBase
+    ADD COLUMN IF NOT EXISTS sub_process varchar(100),   -- Subproceso
+    ADD COLUMN IF NOT EXISTS rejection_category varchar(100),   -- Categoria Rechazo
+    ADD COLUMN IF NOT EXISTS payment_instrument_cuit varchar(255),   -- Inst Pago (of the fiscal id)
+    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_sjo_invoices_coding_user REFERENCES app_auth.users (id),   -- Specific User
+    ADD COLUMN IF NOT EXISTS coding_completed boolean NOT NULL DEFAULT false,   -- Coding Completed
+    ADD COLUMN IF NOT EXISTS reject_reason text,
+    ADD COLUMN IF NOT EXISTS rfc_receptor varchar(255),   -- RFC Receptor
+    ADD COLUMN IF NOT EXISTS client_email varchar(255),
+    ADD COLUMN IF NOT EXISTS instruction varchar(100),   -- Instruction
+    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_sjo_invoices_user REFERENCES app_auth.users (id),   -- User
+    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_sjo_invoices_approver REFERENCES app_auth.users (id),   -- Approver
+    ADD COLUMN IF NOT EXISTS document_type varchar(100),   -- Tipo de documento
+    ADD COLUMN IF NOT EXISTS folio varchar(255),   -- Folio
+    ADD COLUMN IF NOT EXISTS approver_comments text,
+    ADD COLUMN IF NOT EXISTS receiving_company varchar(255),   -- Empresa Receptora
+    ADD COLUMN IF NOT EXISTS payment_form numeric(18,2),   -- Forma de Pago
+    ADD COLUMN IF NOT EXISTS payment_method varchar(255),   -- Metodo de Pago
+    ADD COLUMN IF NOT EXISTS status_ap varchar(255),   -- Status AP
+    ADD COLUMN IF NOT EXISTS json_request_body text,   -- JSON Request Body
+    ADD COLUMN IF NOT EXISTS of_approver_id uuid NULL CONSTRAINT fk_sjo_invoices_of_approver REFERENCES app_auth.users (id),   -- OF Approver 1
+    ADD COLUMN IF NOT EXISTS payment_term_cuit numeric(18,2),   -- Plazo de Pago (of the fiscal id)
+    ADD COLUMN IF NOT EXISTS payment_term numeric(18,2),   -- Plazo de Pago
+    ADD COLUMN IF NOT EXISTS po_completed boolean NOT NULL DEFAULT false,   -- PO Completed
+    ADD COLUMN IF NOT EXISTS is_pending_exception boolean NOT NULL DEFAULT false,   -- is_pending_Exception
+    ADD COLUMN IF NOT EXISTS payment_instrument varchar(255);   -- Inst De Pago
+

@@ -31,12 +31,15 @@ CREATE SCHEMA IF NOT EXISTS app_auth;
 CREATE SCHEMA IF NOT EXISTS gpp;
 CREATE SCHEMA IF NOT EXISTS sjo;
 CREATE SCHEMA IF NOT EXISTS rospbu;
+-- "LATAM_V2" (upper case: always quoted) = Reports tab + invoice list views (latam_v2/, from feature/database-devops-pgschema)
+CREATE SCHEMA IF NOT EXISTS "LATAM_V2";
 -- New functions are not executable by everyone by default
 ALTER DEFAULT PRIVILEGES IN SCHEMA app    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA app_auth REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA gpp    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA sjo    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+ALTER DEFAULT PRIVILEGES IN SCHEMA "LATAM_V2" REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 -- ---- One-time conversion of integer keys to uuid (no-op once converted / on fresh databases) ----
 \ir common/shared/migrations/ids_to_uuid.sql
@@ -76,6 +79,8 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLI
 \ir gpp/invoices/tables/42_invoice_source_emails.sql
 \ir gpp/invoices/tables/43_invoice_attachments.sql
 \ir gpp/invoices/tables/44_invoice_external_refs.sql
+\ir gpp/po/tables/45_gpp_po_numbers.sql
+\ir gpp/po/tables/46_gpp_po_imputations.sql
 \ir sjo/invoices/tables/40_sjo_invoices.sql
 \ir sjo/invoices/tables/41_invoice_line_items.sql
 \ir sjo/invoices/tables/42_invoice_source_emails.sql
@@ -87,6 +92,16 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLI
 \ir rospbu/invoices/tables/43_invoice_attachments.sql
 \ir rospbu/invoices/tables/44_invoice_external_refs.sql
 \ir gpp/tables/45_invoice_ccpps.sql
+\ir common/invoices/tables/46_invoice_audit_log.sql
+
+-- ---- Reports tab and invoice list views (schema "LATAM_V2") ----
+\ir latam_v2/reports/tables/47_reports.sql
+\ir latam_v2/reports/tables/48_report_views.sql
+\ir latam_v2/reports/tables/49_report_subscriptions.sql
+\ir latam_v2/invoice_views/tables/50_invoice_views.sql
+\ir latam_v2/reports/tables/51_report_folders.sql
+\ir latam_v2/reports/tables/52_report_entries.sql
+\ir latam_v2/reports/tables/53_report_settings.sql
 
 
 -- ---- Mailbox inbox (background email reading, Inbox page) ----
@@ -109,6 +124,8 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLI
 \ir common/workflow/tables/58_invoice_assignees.sql
 \ir common/workflow/tables/59_invoice_status_history.sql
 \ir common/workflow/tables/60_workflow_config_audit.sql
+\ir common/workflow/tables/61_field_access_screens.sql
+\ir common/workflow/tables/62_field_access_fields.sql
 
 
 -- ---- Rebuild programmability: functions, views and composite types ----
@@ -117,17 +134,17 @@ DECLARE r record;
 BEGIN
     FOR r IN SELECT p.oid::regprocedure AS sig
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu') AND (p.proname LIKE 'usp\_%' OR p.proname LIKE 'ufn\_%')
+             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND (p.proname LIKE 'usp\_%' OR p.proname LIKE 'ufn\_%')
     LOOP
         EXECUTE format('DROP FUNCTION %s CASCADE', r.sig);
     END LOOP;
     FOR r IN SELECT schemaname, viewname FROM pg_views
-             WHERE schemaname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu') AND viewname LIKE 'vw\_%'
+             WHERE schemaname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND viewname LIKE 'vw\_%'
     LOOP
         EXECUTE format('DROP VIEW %I.%I CASCADE', r.schemaname, r.viewname);
     END LOOP;
     FOR r IN SELECT n.nspname, t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
-             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu') AND t.typtype = 'c' AND t.typname LIKE 'udt\_%'
+             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND t.typtype = 'c' AND t.typname LIKE 'udt\_%'
     LOOP
         EXECUTE format('DROP TYPE %I.%I CASCADE', r.nspname, r.typname);
     END LOOP;
@@ -154,6 +171,8 @@ END $$;
 \ir auth/types/udt_user_result.sql
 \ir auth/types/udt_user_login_result.sql
 \ir auth/types/udt_user_list_result.sql
+\ir auth/types/udt_user_preferences_result.sql
+\ir common/invoices/types/udt_invoice_audit_result.sql
 \ir common/invoices/types/udt_invoice_result.sql
 \ir common/attachments/types/udt_attachment_result.sql
 \ir common/invoices/types/udt_line_item_result.sql
@@ -161,6 +180,8 @@ END $$;
 \ir common/invoices/types/udt_invoice_email_result.sql
 \ir gpp/types/udt_invoice_sf_fields_result.sql
 \ir sjo/types/udt_invoice_sjo_fields_result.sql
+\ir sjo/types/udt_invoice_sjo_details_result.sql
+\ir rospbu/types/udt_invoice_rospbu_details_result.sql
 \ir gpp/invoices/types/udt_invoice_input.sql
 \ir gpp/invoices/types/udt_invoice_list_result.sql
 \ir gpp/invoices/types/udt_invoice_detail_result.sql
@@ -215,9 +236,13 @@ END $$;
 
 -- ---- Helper functions & views ----
 \ir common/shared/functions/ufn_like_contains.sql
+\ir common/invoices/functions/ufn_invoice_audit_label.sql
+\ir common/invoices/functions/ufn_invoice_audit_trigger.sql
 \ir common/master-data/functions/ufn_master_data_select_sql.sql
 \ir sjo/functions/ufn_invoice_sjo_fields.sql
+\ir sjo/functions/ufn_invoice_sjo_details.sql
 \ir rospbu/functions/ufn_invoice_rospbu_fields.sql
+\ir rospbu/functions/ufn_invoice_rospbu_details.sql
 \ir common/integrations/functions/ufn_integration_row.sql
 \ir common/integrations/functions/ufn_sync_job_row.sql
 \ir common/integrations/functions/ufn_external_ref_count.sql
@@ -230,6 +255,8 @@ END $$;
 \ir common/workflow/functions/ufn_workflow_has_initial_status.sql
 \ir common/workflow/functions/ufn_workflow_initial_status.sql
 \ir common/workflow/functions/ufn_workflow_config_audit.sql
+\ir common/workflow/functions/ufn_field_access_condition_check.sql
+\ir common/workflow/functions/ufn_field_access_condition_match.sql
 \ir common/workflow/views/vw_workflow_transitions.sql
 \ir common/workflow/views/vw_field_access_rules.sql
 \ir auth/views/vw_user_summary.sql
@@ -249,6 +276,8 @@ END $$;
 \ir auth/procedures/usp_user_create.sql
 \ir auth/procedures/usp_user_update.sql
 \ir auth/procedures/usp_user_delete.sql
+\ir auth/procedures/usp_user_preferences_get.sql
+\ir auth/procedures/usp_user_preferences_update.sql
 
 \ir gpp/invoices/procedures/usp_invoice_list.sql
 \ir gpp/invoices/procedures/usp_invoice_get_by_code.sql
@@ -258,6 +287,7 @@ END $$;
 \ir gpp/invoices/procedures/usp_invoice_send_to_previous_team.sql
 \ir gpp/invoices/procedures/usp_attachment.sql
 \ir gpp/invoices/procedures/usp_sync_invoice_apply.sql
+\ir gpp/invoices/procedures/usp_invoice_audit_list.sql
 \ir sjo/invoices/procedures/usp_invoice_list.sql
 \ir sjo/invoices/procedures/usp_invoice_get_by_code.sql
 \ir sjo/invoices/procedures/usp_invoice_create_batch.sql
@@ -266,6 +296,7 @@ END $$;
 \ir sjo/invoices/procedures/usp_invoice_send_to_previous_team.sql
 \ir sjo/invoices/procedures/usp_attachment.sql
 \ir sjo/invoices/procedures/usp_sync_invoice_apply.sql
+\ir sjo/invoices/procedures/usp_invoice_audit_list.sql
 \ir rospbu/invoices/procedures/usp_invoice_list.sql
 \ir rospbu/invoices/procedures/usp_invoice_get_by_code.sql
 \ir rospbu/invoices/procedures/usp_invoice_create_batch.sql
@@ -274,9 +305,13 @@ END $$;
 \ir rospbu/invoices/procedures/usp_invoice_send_to_previous_team.sql
 \ir rospbu/invoices/procedures/usp_attachment.sql
 \ir rospbu/invoices/procedures/usp_sync_invoice_apply.sql
+\ir rospbu/invoices/procedures/usp_invoice_audit_list.sql
 \ir gpp/procedures/usp_ccpp_list.sql
 \ir gpp/procedures/usp_ccpp_save.sql
+\ir gpp/procedures/usp_invoice_update_fields.sql
 \ir sjo/procedures/usp_invoice_sjo_fields_save.sql
+\ir sjo/procedures/usp_invoice_update_fields.sql
+\ir rospbu/procedures/usp_invoice_update_fields.sql
 
 \ir common/apps/procedures/usp_team_list.sql
 \ir common/apps/procedures/usp_app_settings_get.sql
@@ -361,10 +396,72 @@ END $$;
 \ir common/workflow/reference/workflow_reference_gp.sql
 \ir common/workflow/reference/workflow_reference_sjo.sql
 \ir common/workflow/reference/workflow_reference_rospbu.sql
+\ir common/workflow/reference/field_access_reference_gp.sql
+\ir common/workflow/reference/field_access_visibility_gp.sql
+\ir common/workflow/reference/field_access_reference_sjo.sql
+\ir common/workflow/reference/field_access_visibility_sjo.sql
+\ir common/workflow/reference/field_access_reference_rospbu.sql
+\ir common/workflow/reference/field_access_visibility_rospbu.sql
 \ir common/workflow/triggers/trg_workflow_config_audit.sql
 \ir common/workflow/migrations/rospbu_any_user_indexing_off.sql
 \ir common/workflow/migrations/rospbu_super_user_reopen.sql
 \ir common/integrations/migrations/cancel_rule_starting_status.sql
+
+-- ---- Reports tab, invoice list views, invoice audit (copied from feature/database-devops-pgschema) ----
+\ir latam_v2/reports/types/udt_report_result.sql
+\ir latam_v2/reports/types/udt_report_list_result.sql
+\ir latam_v2/reports/types/udt_report_field_result.sql
+\ir latam_v2/reports/types/udt_report_run_result.sql
+\ir latam_v2/reports/types/udt_report_range_result.sql
+\ir latam_v2/reports/types/udt_report_folder_result.sql
+\ir latam_v2/reports/types/udt_report_entry_result.sql
+\ir latam_v2/reports/types/udt_report_options_result.sql
+\ir latam_v2/reports/types/udt_report_setting_result.sql
+\ir latam_v2/invoice_views/types/udt_invoice_view_result.sql
+\ir latam_v2/reports/functions/ufn_report_folder_access.sql
+\ir latam_v2/reports/functions/ufn_report_folder_check.sql
+\ir latam_v2/reports/functions/ufn_report_user_groups.sql
+\ir latam_v2/reports/functions/ufn_report_row.sql
+\ir latam_v2/reports/functions/ufn_report_catalog.sql
+\ir latam_v2/reports/functions/ufn_report_setting.sql
+\ir latam_v2/reports/functions/ufn_report_user_week_start.sql
+\ir latam_v2/reports/functions/ufn_report_period_start.sql
+\ir latam_v2/reports/functions/ufn_report_period_add.sql
+\ir latam_v2/reports/functions/ufn_report_fiscal_label.sql
+\ir latam_v2/reports/functions/ufn_report_range.sql
+\ir latam_v2/reports/functions/ufn_report_condition.sql
+\ir latam_v2/reports/functions/ufn_report_logic.sql
+\ir latam_v2/reports/functions/ufn_report_apply_overrides.sql
+\ir latam_v2/reports/functions/ufn_report_build.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_default.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_row.sql
+\ir latam_v2/invoice_views/functions/ufn_invoice_view_check.sql
+\ir latam_v2/reports/procedures/usp_report_list.sql
+\ir latam_v2/reports/procedures/usp_report_get.sql
+\ir latam_v2/reports/procedures/usp_report_create.sql
+\ir latam_v2/reports/procedures/usp_report_subscribe.sql
+\ir latam_v2/reports/procedures/usp_report_update.sql
+\ir latam_v2/reports/procedures/usp_report_delete.sql
+\ir latam_v2/reports/procedures/usp_report_field_list.sql
+\ir latam_v2/reports/procedures/usp_report_run.sql
+\ir latam_v2/reports/procedures/usp_report_range_list.sql
+\ir latam_v2/reports/procedures/usp_report_options.sql
+\ir latam_v2/reports/procedures/usp_report_setting_list.sql
+\ir latam_v2/reports/procedures/usp_report_setting_save.sql
+\ir latam_v2/reports/procedures/usp_report_folder_list.sql
+\ir latam_v2/reports/procedures/usp_report_folder_save.sql
+\ir latam_v2/reports/procedures/usp_report_folder_delete.sql
+\ir latam_v2/reports/procedures/usp_report_entry_list.sql
+\ir latam_v2/reports/reference/report_reference.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_list.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_create.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_update.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_delete.sql
+\ir latam_v2/invoice_views/procedures/usp_invoice_view_run.sql
+-- audit triggers last: dropped with ufn_invoice_audit_trigger (CASCADE) on every run, recreated here
+\ir gpp/invoices/triggers/trg_gpp_invoices_audit.sql
+\ir sjo/invoices/triggers/trg_sjo_invoices_audit.sql
+\ir rospbu/invoices/triggers/trg_rospbu_invoices_audit.sql
 
 
 

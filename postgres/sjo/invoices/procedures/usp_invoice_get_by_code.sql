@@ -9,6 +9,7 @@
 --             source_email = app.udt_invoice_email_result (NULL when not received by email)
 
 --             sjo_fields   = sjo.udt_invoice_sjo_fields_result (NULL until the SJO fields are saved)
+--             sjo_details  = sjo.udt_invoice_sjo_details_result (stored detail values; detail only)
 
 -- =====================================================================
 CREATE OR REPLACE FUNCTION sjo.usp_invoice_get_by_code(p_invoice_code text)
@@ -58,7 +59,8 @@ AS $$
                    )::app.udt_invoice_email_result)
             FROM sjo.invoice_source_emails e WHERE e.invoice_id = v.id
         ),
-        sjo.ufn_invoice_sjo_fields(v.id)
+        sjo.ufn_invoice_sjo_fields(v.id),
+        sjo.ufn_invoice_sjo_details(v.id)
     FROM sjo.vw_invoice_summary v
     WHERE v.invoice_code = p_invoice_code;
 $$;

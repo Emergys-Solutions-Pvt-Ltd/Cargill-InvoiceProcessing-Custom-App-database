@@ -31,3 +31,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username ON app_auth.users (lower(use
 -- The FK fk_users_team is added in common/master-data/tables/05_teams.sql (app.teams is created after this file).
 ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS team_id uuid NULL;
 CREATE INDEX IF NOT EXISTS ix_users_team ON app_auth.users (team_id);
+-- UI preferences of the user, one JSON object (changed by app_auth.usp_user_preferences_update; same shape as
+-- feature/database-devops-pgschema): { "language": "en" | "es", "defaultViews": { "<app module slug>": "<view id>" } }
+ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS preferences jsonb NOT NULL DEFAULT '{}'::jsonb;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_users_preferences' AND conrelid = 'app_auth.users'::regclass) THEN
+        ALTER TABLE app_auth.users ADD CONSTRAINT ck_users_preferences CHECK (jsonb_typeof(preferences) = 'object');
+    END IF;
+END $$;

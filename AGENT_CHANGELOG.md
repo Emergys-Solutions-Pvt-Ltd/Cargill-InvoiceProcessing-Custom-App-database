@@ -26,6 +26,195 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-14 — ROSPBU: 14 columns (OF number, OF approvers 1-10, Benef. Alternativo, Plazo de Pago) + regenerated rules (Feature: rospbu-field-access)
+**Agent:** database-agent (PD) · **Status:** Done · **Handoffs:** H-PO-PD-010, H-PD-PB-010
+
+### What changed
+- `common/invoices/templates/tables/40_{{T}}.sql.tpl` (rospbu UPGRADES; regenerated `rospbu/invoices/tables/40_rospbu_invoices.sql`) — +14 columns: of_number numeric(18,0), of_approver_1_id..10_id (-> app_auth.users), benef_alternativo, benef_alternativo_name, payment_term numeric(18,0)
+- `common/invoices/functions/ufn_invoice_audit_label.sql` — OF approver columns show the user name
+- `rospbu/procedures/usp_invoice_update_fields.sql` — whitelist +14; `rospbu/types|functions` details type / function +14 keys (45)
+- regenerated `field_access_reference_rospbu.sql` (304 rules) and `field_access_visibility_rospbu.sql` (catalog 90); tests updated
+
+### Why
+User decision 2026-12-14: add the ROSPBU OF columns so the Financial Order screen can store and show them.
+
+### Cross-repo impact
+- backend: field-access catalog 90, save whitelist, `rospbu_details` 45 keys (H-PD-PB-010)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- 9 Salesforce fields still without a column (Pais de destino, Total sin descuento, Compania, Skip Approval, Delegated Approver, Vendor e-mails 1-4)
+
+## 2026-12-14 — ROSPBU detail values in the detail output (Feature: rospbu-field-access)
+**Agent:** database-agent (PD) · **Status:** Done · **Handoffs:** H-PB-PD-001, H-PD-PB-009
+
+### What changed
+- `postgres/rospbu/types/udt_invoice_rospbu_details_result.sql`, `postgres/rospbu/functions/ufn_invoice_rospbu_details.sql` — new type and function: 31 stored ROSPBU values the invoice / rospbu_fields parts do not carry; users as `{id, name}`
+- templates (detail type, get_by_code) + regenerated `rospbu/invoices/**` — new last column `rospbu_details` on `rospbu.usp_invoice_get_by_code` (list untouched)
+- `postgres/deploy_schema.sql`; `postgres/tests/test_rospbu_detail_values.sql` (new)
+
+### Why
+The ROSPBU details screen could not show stored values of the field-access catalog columns (as for SJO, H-FE-BE-002).
+
+### Cross-repo impact
+- backend: read `rospbu_details` in the ROSPBU invoice extension detail fields (H-PD-PB-009)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- OF number / OF approver columns not added (user has not decided)
+
+## 2026-12-14 — ROSPBU field access: rules, visibility, patch save, test logins (Feature: rospbu-field-access)
+**Agent:** database-agent (PD) · **Status:** Done · **Handoffs:** H-PO-PD-009, H-PD-PB-008
+
+### What changed
+- `postgres/common/workflow/reference/field_access_reference_rospbu.sql` (GENERATED, 254 rules: 226 active / 28 inactive) and `field_access_visibility_rospbu.sql` (GENERATED: catalog 76 fields, screen default HIDDEN, 221 visibility rules)
+- `postgres/rospbu/procedures/usp_invoice_update_fields.sql` — patch save with the field access check in the DB (like gpp / sjo; "cuit" re-points the vendor)
+- `postgres/dev/workflow_test_logins_rospbu.sql` — password logins for the 8 `wft.ros.*` users (LOCAL guard); included by `workflow_test_data.sql`
+- `postgres/tests/test_field_visibility_rospbu.sql` (generated), `test_invoice_update_fields_rospbu.sql`; `deploy_schema.sql` entries
+- generators in `shared/tools/` (rospbu-field-access-seed.py, rospbu-visibility-seed.py, fa_visibility_run.py)
+
+### Why
+Same field-access model as GP and SJO, for the ROSPBU Invoice Details screen.
+
+### Cross-repo impact
+- backend: switch the ROSPBU save to `rospbu.usp_invoice_update_fields`; the field-access API returns the ROSPBU catalog (H-PD-PB-008)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- No ROSPBU column for the OF number, OF approvers 1-10, Plazo de Pago, vendor e-mails (listed in the report); 28 inactive rules (country / Flow Turn On / SOVI conditions)
+
+## 2026-12-14 — SJO detail values in the detail output (Feature: sjo-field-access)
+**Agent:** database-agent (PD) · **Status:** Done · **Handoffs:** H-PO-PD-008, H-PD-PB-007
+
+### What changed
+- `postgres/sjo/types/udt_invoice_sjo_details_result.sql`, `postgres/sjo/functions/ufn_invoice_sjo_details.sql` — new type and function: 27 stored SJO detail values, user refs as `{id, name}`
+- `common/invoices/templates/{types/udt_invoice_detail_result,procedures/usp_invoice_get_by_code}.sql.tpl` (+ regenerated `sjo/invoices/**`) — new last column `sjo_details` on `sjo.usp_invoice_get_by_code` (SJO only; list untouched)
+- `postgres/deploy_schema.sql`, `postgres/README.md` — registered / documented
+- `postgres/tests/test_sjo_detail_values.sql` (new); `test_report_options.sql` — clears the user's saved language first (it failed on local data where user GP has language en)
+
+### Why
+SJO details screen showed "-" for ~27 stored columns (H-FE-BE-002).
+
+### Cross-repo impact
+- backend: read `sjo_details` in the SJO invoice extension detailFields (H-PD-PB-007)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+## 2026-12-14 — SJO field access: rules, visibility per role, patch save, test logins (Feature: field-access, SJO round)
+**Agent:** database-agent (D2) · **Status:** Done (LOCAL only, not committed) · **Handoffs:** H-OR-DB-007, H-DB-BE-010
+
+### What changed
+- `common/workflow/reference/field_access_reference_sjo.sql` — new, GENERATED (`shared/tools/sjo-field-access-seed.py`): SJO page-logic rules
+  (provisional; "Source is On Base" rules inactive: no Source column).
+- `common/workflow/reference/field_access_visibility_sjo.sql` — new, GENERATED (`shared/tools/sjo-visibility-seed.py`): SJO catalog, default
+  HIDDEN, READ_ONLY / HIDDEN rules per role; Indexing edit / read-only mode by status.
+- `sjo/procedures/usp_invoice_update_fields.sql` — new: SJO patch save with the field-access check (same contract as the GP one).
+- `dev/workflow_test_logins_sjo.sql` — new (LOCAL only): wft.sjo.* users get the seeded demo password (hash copied at run time).
+- `tests/test_field_visibility_sjo.sql` (generated), `tests/test_invoice_update_fields_sjo.sql` — new. `deploy_schema.sql`, `README.md`,
+  `dev/workflow_test_data.sql` (\ir).
+- Generators: rules logic moved to `shared/tools/fa_rules_lib.py`, visibility SQL writer to `fa_visibility_lib.py` (GP outputs unchanged;
+  GP visibility SQL only gets the refined tie guard, same result for GP).
+
+### Why
+User (O2 chat, 2026-12-14): SJO next, same approach as GP in one step.
+
+### Cross-repo impact
+- backend: SJO `/field-access` now lists the SJO catalog with default HIDDEN; new `sjo.usp_invoice_update_fields` (H-DB-BE-010).
+
+### New env vars / dependencies / commands for the user
+- Regenerate: `python shared/tools/sjo-field-access-seed.py` then `python shared/tools/sjo-visibility-seed.py`.
+
+### Still to do / known issues
+- No Source column: On Base rules inactive. Indexing edit mode = status Indexing / Indexing BU / None for both Indexing roles.
+
+## 2026-12-14 — GP field visibility per team as in Salesforce (Feature: field-access, fix round)
+**Agent:** database-agent (D2) · **Status:** Done (LOCAL only, not committed) · **Handoffs:** H-OR-DB-006, H-DB-BE-009
+
+### What changed
+- `common/workflow/tables/61_field_access_screens.sql`, `62_field_access_fields.sql` — new: default access per app x screen; field catalog.
+- `common/workflow/procedures/usp_field_access_get.sql` — returns every catalog field; unmatched fields get the screen default.
+- `common/workflow/reference/field_access_visibility_gp.sql` — new, GENERATED by `shared/tools/gp-visibility-seed.py` from the
+  Salesforce GP details pages: GP catalog (108), `invoice_details` default HIDDEN, READ_ONLY rules per team block, role-NULL READ_ONLY
+  for the shared part + "No user" block, HIDDEN rules that stop no-team rules leaking to teams (Super User: unless the owner team's block
+  draws the field). Insert-only, provisional, `source_ref` `GP-VIS`.
+- `tests/test_field_visibility_gp.sql` (new, generated); `tests/test_field_access.sql`, `tests/test_invoice_update_fields.sql` follow the new
+  default. `deploy_schema.sql`, `README.md`.
+
+### Why
+In Salesforce each GP details page draws only the team's block; we showed all 108 fields. User decisions 2026-12-14 (O2 chat): off-block =
+HIDDEN for team users, Admin sees all, no-team = "No user" block + shared, Super User = own + owner team's block.
+
+### Cross-repo impact
+- backend / frontend: `/field-access` for GP now lists every catalog field; `HIDDEN` + `is_default = true` = not drawn (H-DB-BE-009).
+
+### New env vars / dependencies / commands for the user
+- Regenerate: `python shared/tools/gp-visibility-seed.py` (after `gp-field-access-seed.py`).
+
+### Still to do / known issues
+- Record-dependent blocks (status, currency, Have PO, owner) count as drawn. SJO / ROSPBU not done.
+
+## 2026-12-14 — GP details save with field access in the database (Feature: field-access, step 1 follow-up)
+**Agent:** database-agent (D2) · **Status:** Done (LOCAL only, not committed) · **Handoffs:** H-BE-DB-003, H-DB-BE-008
+
+### What changed
+- `gpp/procedures/usp_invoice_update_fields.sql` — new: patch save of the GP Invoice Details (whitelist of ~45 columns + `cuit`),
+  field-access check per changed field (Admin passes, role read in the DB), REQUIRED for sent fields, fieldErrors in DETAIL, optional
+  expected version (CA409). Hand-written in `gpp/procedures/` because the invoice templates generate for all three apps.
+- `tests/test_invoice_update_fields.sql` — new. `deploy_schema.sql`, `README.md` — include / docs.
+
+### Why
+B2's request H-BE-DB-003: one place for the field-access rule (the database already evaluates conditions). User decisions 2026-12-14
+(O2 chat): CUIT re-points the vendor to an existing one; REQUIRED checked only for sent fields.
+
+### Cross-repo impact
+- backend: GP `PUT .../details` calls the new function (H-DB-BE-008). `gpp.usp_invoice_update_details` unchanged.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Found, not fixed: functions are executable by PUBLIC on local (the per-schema default-privilege REVOKE in deploy_schema.sql has no effect).
+
+## 2026-12-14 — GP field access by team / role / status: model + seed (Feature: field-access, step 1 of 3)
+**Agent:** database-agent (D2) · **Status:** Done (LOCAL only, not committed) · **Handoffs:** H-OR-DB-004, H-DB-BE-007
+
+### What changed
+- `common/workflow/tables/57_field_access_rules.sql` — UPGRADES: access also `REQUIRED`; `condition jsonb`, `source`, `source_note`,
+  `is_provisional`; unique index now includes `md5(condition)`.
+- `common/workflow/functions/ufn_field_access_condition_{check,match}.sql` — new: validate (typo guard against real columns,
+  statuses, teams, processes) and evaluate a condition on an invoice.
+- `common/workflow/procedures/usp_field_access_get.sql` — evaluates conditions; order role+status, role, status, neither, then more
+  condition keys, then own role before Super-User-inherited; returns every configured field of the screen (`is_default`).
+- `types/udt_field_access_result.sql` (+`is_default`), `udt_field_access_rule_{input,result}.sql`, `views/vw_field_access_rules.sql`,
+  `usp_field_access_rule_{list,save}.sql` — new columns; list filters `source`, `is_provisional`.
+- `common/workflow/reference/field_access_reference_gp.sql` — new, GENERATED by `shared/tools/gp-field-access-seed.py`: GP page-logic
+  rules, provisional, insert-only.
+- `tests/test_field_access.sql` — new. `deploy_schema.sql`, `README.md` — includes / docs.
+
+### Why
+User accepted O2's field-access plan (2026-12-14, O2 chat): GP first, process becomes a condition, structured conditions, no per-profile
+rules, data seeded as provisional.
+
+### Cross-repo impact
+- backend: `usp_field_access_get` result has a new column `is_default`; rule save / list carry `condition`, `source`, `source_note`,
+  `is_provisional`; access `REQUIRED`. Details in H-DB-BE-007.
+
+### New env vars / dependencies / commands for the user
+- Regenerate the GP seed: `python shared/tools/gp-field-access-seed.py` (run from the Cargill folder).
+
+### Still to do / known issues
+- SJO / ROSPBU rules; buttons / sections / line-item panels are mapped (`GP-field-map.csv`) but not seeded as field rules.
+
 ## 2026-12-11 — Sync cancellation / profile default follow the starting status (Feature: integrations)
 **Agent:** database-agent (D2) · **Status:** Done (local only, not committed) · **Handoffs:** H-BE-DB-002, H-DB-BE-006
 
@@ -390,3 +579,13 @@ Recorded as the starting point so later entries have context. Reasons per commit
 - GPP legacy Salesforce fields have no write path. ROSPBU has no app-specific fields.
 - `app.mailbox_emails.invoice_id` has no FK (by design after the split).
 - README partly outdated; `postgres/functions/` empty; stray note in `tables/31_mailbox_email_attachments.sql`.
+
+## 2026-12-11 PD: report builder v2 (H-PO-PD-001), NOT yet run on a database
+Added GP PO tables, report kinds GP_PO_LINES / GP_PO_IMPUTATION, definition v2 (filter lists, relative dates, filter logic, 2 groupings with date
+granularity, column summaries, overrides, all rows export), range list, folders + shares, report user groups + entries (Malt rule as data),
+DateStyle-independent date parsing. See README "Report builder v2".
+
+## 2026-12-13 PD: Salesforce run-page options (H-PO-PD-003)
+Fiscal ranges + Next N / Current-and-Previous / N-ago variants, week start by user language, fiscal year start setting (report_settings),
+usp_report_options (date fields, ranges, Show labels, groupable + summary fields), new date granularities, run-time placeholder filters,
+usp_report_range_list(p_user_id) with fixed_n / group_name / d_from / d_to. Tests: test_report_options.sql. Deployed + tested on LOCAL only.

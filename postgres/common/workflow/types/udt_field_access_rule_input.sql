@@ -10,5 +10,9 @@ CREATE TYPE app.udt_field_access_rule_input AS (
     state_id    uuid,
     access      varchar(10),
     source_ref  varchar(100),
-    is_active   boolean
+    is_active   boolean,
+    condition       jsonb,          -- NULL = always; shape in tables/57_field_access_rules.sql
+    source          varchar(20),    -- page_logic | layout | admin
+    source_note     varchar(1000),  -- Salesforce condition text
+    is_provisional  boolean         -- from Salesforce, not confirmed by Cargill
 );

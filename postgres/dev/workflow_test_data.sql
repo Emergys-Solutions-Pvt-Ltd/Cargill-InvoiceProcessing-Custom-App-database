@@ -15,6 +15,8 @@
 -- Countries / BUs / ERPs / vendors / stations are the ones already in the local database that also appear in the
 -- sandbox picklists (no master data is added). Users are fictitious: no Salesforce ids, real names or real e-mails,
 -- and no passwords (auth_provider AD): use their ids with the app.usp_* functions, or add your own user to a team.
+-- Exception: the GP and SJO test users (wft.gp.*, wft.sjo.*) get the seeded demo password via workflow_test_logins_{gp,sjo}.sql
+-- (LOCAL, H-OR-DB-005 / H-OR-DB-007).
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
@@ -76,6 +78,13 @@ INSERT INTO app_auth.users (username, email, name, role, status, auth_provider)
 SELECT 'wft.' || u.k, 'wft.' || u.k || '@example.test', u.name, 'User', 'Active', 'AD'
 FROM wft_user u
 WHERE NOT EXISTS (SELECT 1 FROM app_auth.users x WHERE lower(x.email) = lower('wft.' || u.k || '@example.test'));
+
+-- GP test users: password sign-in with the seeded demo password (hash copied at run time)
+\ir workflow_test_logins_gp.sql
+-- SJO test users: the same (H-OR-DB-007)
+\ir workflow_test_logins_sjo.sql
+-- ROSPBU test users: the same (H-PO-PD-009)
+\ir workflow_test_logins_rospbu.sql
 
 INSERT INTO app_auth.user_applications (user_id, application_id)
 SELECT x.id, a.id

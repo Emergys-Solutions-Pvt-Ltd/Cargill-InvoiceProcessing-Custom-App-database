@@ -11,5 +11,6 @@ CREATE TYPE sjo.udt_invoice_detail_result AS (
     attachments    jsonb,                -- array of app.udt_attachment_result (primary first)
     line_items     jsonb,                -- array of app.udt_line_item_result
     source_email   jsonb,                -- app.udt_invoice_email_result, NULL when not received by email
-    sjo_fields     jsonb                 -- sjo.udt_invoice_sjo_fields_result, NULL until the SJO fields are saved
+    sjo_fields     jsonb,                -- sjo.udt_invoice_sjo_fields_result, NULL until the SJO fields are saved
+    sjo_details    jsonb                 -- sjo.udt_invoice_sjo_details_result (stored detail values, detail only)
 );

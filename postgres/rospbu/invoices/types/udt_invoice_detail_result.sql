@@ -11,5 +11,6 @@ CREATE TYPE rospbu.udt_invoice_detail_result AS (
     attachments    jsonb,                -- array of app.udt_attachment_result (primary first)
     line_items     jsonb,                -- array of app.udt_line_item_result
     source_email   jsonb,
-    rospbu_fields  jsonb                 -- rospbu.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
+    rospbu_fields  jsonb,                -- rospbu.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
+    rospbu_details jsonb                 -- rospbu.udt_invoice_rospbu_details_result (stored detail values, detail only)
 );

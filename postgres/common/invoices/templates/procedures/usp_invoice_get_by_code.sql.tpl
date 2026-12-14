@@ -12,9 +12,11 @@
 {{/gpp}}
 {{#sjo}}
 --             sjo_fields   = sjo.udt_invoice_sjo_fields_result (NULL until the SJO fields are saved)
+--             sjo_details  = sjo.udt_invoice_sjo_details_result (stored detail values; detail only)
 {{/sjo}}
 {{#rospbu}}
 --             rospbu_fields = rospbu.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
+--             rospbu_details = rospbu.udt_invoice_rospbu_details_result (stored detail values; detail only)
 {{/rospbu}}
 -- =====================================================================
 CREATE OR REPLACE FUNCTION {{S}}.usp_invoice_get_by_code(p_invoice_code text)
@@ -101,8 +103,10 @@ AS $$
                    )::gpp.udt_invoice_sf_fields_result)
             FROM gpp.gpp_invoices sf WHERE sf.id = v.id
         ){{/gpp}}{{#sjo}},
-        sjo.ufn_invoice_sjo_fields(v.id){{/sjo}}{{#rospbu}},
-        rospbu.ufn_invoice_rospbu_fields(v.id){{/rospbu}}
+        sjo.ufn_invoice_sjo_fields(v.id),
+        sjo.ufn_invoice_sjo_details(v.id){{/sjo}}{{#rospbu}},
+        rospbu.ufn_invoice_rospbu_fields(v.id),
+        rospbu.ufn_invoice_rospbu_details(v.id){{/rospbu}}
     FROM {{S}}.vw_invoice_summary v
     WHERE v.invoice_code = p_invoice_code;
 $$;

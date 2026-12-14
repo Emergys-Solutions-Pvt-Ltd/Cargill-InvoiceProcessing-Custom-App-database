@@ -9,6 +9,7 @@
 --             source_email = app.udt_invoice_email_result (NULL when not received by email)
 
 --             rospbu_fields = rospbu.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
+--             rospbu_details = rospbu.udt_invoice_rospbu_details_result (stored detail values; detail only)
 
 -- =====================================================================
 CREATE OR REPLACE FUNCTION rospbu.usp_invoice_get_by_code(p_invoice_code text)
@@ -58,7 +59,8 @@ AS $$
                    )::app.udt_invoice_email_result)
             FROM rospbu.invoice_source_emails e WHERE e.invoice_id = v.id
         ),
-        rospbu.ufn_invoice_rospbu_fields(v.id)
+        rospbu.ufn_invoice_rospbu_fields(v.id),
+        rospbu.ufn_invoice_rospbu_details(v.id)
     FROM rospbu.vw_invoice_summary v
     WHERE v.invoice_code = p_invoice_code;
 $$;
