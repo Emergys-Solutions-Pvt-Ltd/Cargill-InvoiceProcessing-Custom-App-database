@@ -1,9 +1,9 @@
 -- =====================================================================
--- app.udt_line_item_result - RESPONSE type: Invoice Overview line item
+-- latam_v3.udt_line_item_result - RESPONSE type: Invoice Overview line item
 -- Element type of udt_invoice_detail_result.line_items
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_line_item_result AS (
+CREATE TYPE latam_v3.udt_line_item_result AS (
     line_no              integer,
     code                 varchar(50),
     description          varchar(500),

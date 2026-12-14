@@ -1,17 +1,17 @@
 -- =====================================================================
--- app.ufn_field_access_condition_check - validates a field access condition (shape: see
+-- latam_v3.ufn_field_access_condition_check - validates a field access condition (shape: see
 -- tables/57_field_access_rules.sql) for an application. Returns NULL when valid, else a user-facing
 -- message naming the first problem: unknown key, wrong value type, unknown process / status / team,
 -- or a column that the application's invoice table does not have.
--- Used by: app.usp_field_access_rule_save, reference/field_access_reference_*.sql
+-- Used by: latam_v3.usp_field_access_rule_save, reference/field_access_reference_*.sql
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_field_access_condition_check(p_application_id uuid, p_condition jsonb)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_field_access_condition_check(p_application_id uuid, p_condition jsonb)
 RETURNS text
 LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
-    v_schema  text := (SELECT db_schema FROM app.applications WHERE id = p_application_id);
+    v_schema  text := (SELECT db_schema FROM latam_v3.app_applications WHERE id = p_application_id);
     v_key     text;
     v_val     jsonb;
     v_item    text;
@@ -34,13 +34,13 @@ BEGIN
             END IF;
             FOR v_item IN SELECT jsonb_array_elements_text(v_val) LOOP
                 IF v_key = 'process' AND NOT EXISTS (
-                       SELECT 1 FROM app.processes p WHERE lower(p.code) = lower(v_item) OR lower(p.name) = lower(v_item)) THEN
+                       SELECT 1 FROM latam_v3.app_processes p WHERE lower(p.code) = lower(v_item) OR lower(p.name) = lower(v_item)) THEN
                     RETURN format('Condition "process": unknown process %s.', v_item);
                 ELSIF v_key = 'status' AND NOT EXISTS (
-                       SELECT 1 FROM app.workflow_states s WHERE s.application_id = p_application_id AND s.kind = 'STATUS'
+                       SELECT 1 FROM latam_v3.app_workflow_states s WHERE s.application_id = p_application_id AND s.kind = 'STATUS'
                                                          AND lower(s.status_code) = lower(v_item)) THEN
                     RETURN format('Condition "status": unknown status %s.', v_item);
-                ELSIF v_key = 'ownerTeam' AND NOT EXISTS (SELECT 1 FROM app.teams t WHERE lower(t.name) = lower(v_item)) THEN
+                ELSIF v_key = 'ownerTeam' AND NOT EXISTS (SELECT 1 FROM latam_v3.app_teams t WHERE lower(t.name) = lower(v_item)) THEN
                     RETURN format('Condition "ownerTeam": unknown team %s.', v_item);
                 END IF;
             END LOOP;
@@ -54,7 +54,7 @@ BEGIN
             END IF;
             FOR v_col IN SELECT jsonb_array_elements_text(v_val) LOOP
                 IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                               WHERE table_schema = v_schema AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
+                               WHERE table_schema = 'latam_v3' AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
                     RETURN format('Condition "%s": unknown invoice column %s.', v_key, v_col);
                 END IF;
             END LOOP;
@@ -64,7 +64,7 @@ BEGIN
             END IF;
             FOR v_col IN SELECT jsonb_object_keys(v_val) LOOP
                 IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                               WHERE table_schema = v_schema AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
+                               WHERE table_schema = 'latam_v3' AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
                     RETURN format('Condition "fieldIn": unknown invoice column %s.', v_col);
                 END IF;
                 IF jsonb_typeof(v_val -> v_col) <> 'array' OR jsonb_array_length(v_val -> v_col) = 0 THEN
@@ -72,7 +72,7 @@ BEGIN
                 END IF;
             END LOOP;
         WHEN 'not' THEN
-            v_msg := app.ufn_field_access_condition_check(p_application_id, v_val);
+            v_msg := latam_v3.ufn_field_access_condition_check(p_application_id, v_val);
             IF v_msg IS NOT NULL THEN
                 RETURN v_msg;
             END IF;

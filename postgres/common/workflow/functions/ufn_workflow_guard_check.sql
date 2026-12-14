@@ -1,18 +1,18 @@
 -- =====================================================================
--- app.ufn_workflow_guard_check - true when guard p_guard_code passes for the invoice / request payload
+-- latam_v3.ufn_workflow_guard_check - true when guard p_guard_code passes for the invoice / request payload
 -- Value = p_payload ->> payload_key when the payload has that key, else p_invoice ->> column_name.
 -- Unknown or inactive guard, or a value that cannot be read: false (fail closed).
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_workflow_guard_check(p_guard_code text, p_invoice jsonb, p_payload jsonb)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_workflow_guard_check(p_guard_code text, p_invoice jsonb, p_payload jsonb)
 RETURNS boolean
 LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
-    g       app.workflow_guards;
+    g       latam_v3.app_workflow_guards;
     v_value text;
 BEGIN
-    SELECT * INTO g FROM app.workflow_guards WHERE code = p_guard_code AND is_active;
+    SELECT * INTO g FROM latam_v3.app_workflow_guards WHERE code = p_guard_code AND is_active;
     IF g.id IS NULL THEN
         RETURN false;
     END IF;

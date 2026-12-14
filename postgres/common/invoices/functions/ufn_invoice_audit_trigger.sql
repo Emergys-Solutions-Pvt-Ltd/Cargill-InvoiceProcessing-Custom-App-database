@@ -1,6 +1,7 @@
 -- =====================================================================
--- app.ufn_invoice_audit_trigger - AFTER INSERT / UPDATE / DELETE row trigger of the per-app invoice tables
--- (trg_<app>_invoices_audit in <app>/invoices/triggers). Writes app.invoice_audit_log:
+-- latam_v3.ufn_invoice_audit_trigger - AFTER INSERT / UPDATE / DELETE row trigger of the per-app invoice tables
+-- (trg_<app>_invoices_audit in <app>/invoices/triggers). The trigger passes the app key ('gpp' | 'sjo' | 'rospbu') as its
+-- argument (TG_ARGV[0]): in latam_v3 all tables share one schema, so TG_TABLE_SCHEMA can no longer tell the app. Writes latam_v3.app_invoice_audit_log:
 --   INSERT -> 'Created'; DELETE -> 'Deleted';
 --   UPDATE -> 'Updated' with the changed columns [{ field, oldValue, newValue }] (reference ids as names);
 --             bookkeeping columns (updated_at / updated_by / created_at / created_by, and row_version - the
@@ -9,7 +10,7 @@
 -- Actor: the session setting app.user_id (the API sets it with set_config(..., true) for user actions),
 --        else created_by (INSERT) / updated_by when the statement changed it (UPDATE), else NULL = system.
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_invoice_audit_trigger()
+CREATE OR REPLACE FUNCTION latam_v3.ufn_invoice_audit_trigger()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
@@ -25,14 +26,14 @@ BEGIN
     END IF;
 
     IF TG_OP = 'INSERT' THEN
-        INSERT INTO app.invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
-        VALUES (TG_TABLE_SCHEMA, NEW.id, NEW.invoice_code, 'Created', NULL, coalesce(v_actor, NEW.created_by));
+        INSERT INTO latam_v3.app_invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
+        VALUES (TG_ARGV[0], NEW.id, NEW.invoice_code, 'Created', NULL, coalesce(v_actor, NEW.created_by));
         RETURN NULL;
     END IF;
 
     IF TG_OP = 'DELETE' THEN
-        INSERT INTO app.invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
-        VALUES (TG_TABLE_SCHEMA, OLD.id, OLD.invoice_code, 'Deleted', NULL, v_actor);
+        INSERT INTO latam_v3.app_invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
+        VALUES (TG_ARGV[0], OLD.id, OLD.invoice_code, 'Deleted', NULL, v_actor);
         RETURN NULL;
     END IF;
 
@@ -41,8 +42,8 @@ BEGIN
 
     SELECT jsonb_agg(jsonb_build_object(
                'field',    n.key,
-               'oldValue', app.ufn_invoice_audit_label(n.key, v_old ->> n.key),
-               'newValue', app.ufn_invoice_audit_label(n.key, n.value #>> '{}'))
+               'oldValue', latam_v3.ufn_invoice_audit_label(n.key, v_old ->> n.key),
+               'newValue', latam_v3.ufn_invoice_audit_label(n.key, n.value #>> '{}'))
            ORDER BY n.key)
       INTO v_changes
       FROM jsonb_each(v_new) n
@@ -56,8 +57,8 @@ BEGIN
         v_actor := NEW.updated_by;
     END IF;
 
-    INSERT INTO app.invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
-    VALUES (TG_TABLE_SCHEMA, NEW.id, NEW.invoice_code, 'Updated', v_changes, v_actor);
+    INSERT INTO latam_v3.app_invoice_audit_log (app_schema, invoice_id, invoice_code, action, changes, actor_user_id)
+    VALUES (TG_ARGV[0], NEW.id, NEW.invoice_code, 'Updated', v_changes, v_actor);
     RETURN NULL;
 END;
 $$;

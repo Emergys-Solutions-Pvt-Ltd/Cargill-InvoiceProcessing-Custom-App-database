@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_external_invoice_input - REQUEST type: one mapped + validated source invoice to upsert
+-- latam_v3.udt_external_invoice_input - REQUEST type: one mapped + validated source invoice to upsert
 -- Used by: usp_sync_page_apply(p_rows jsonb). Built by the backend Field Mapper (canonical invoice).
 -- String columns are text so ROW(...)::type casts never fail on varchar lengths.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_external_invoice_input AS (
+CREATE TYPE latam_v3.udt_external_invoice_input AS (
     row_no                      integer,
     external_key                text,
     external_doc                jsonb,

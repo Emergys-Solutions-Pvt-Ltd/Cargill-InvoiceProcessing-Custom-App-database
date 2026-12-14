@@ -1,9 +1,9 @@
 -- =====================================================================
--- "LATAM_V2".udt_report_list_result - RESPONSE type: one page of the Reports list plus paging metadata
+-- latam_v3.udt_report_list_result - RESPONSE type: one page of the Reports list plus paging metadata
 -- Returned by: usp_report_list. Paging columns repeat on every row; no rows = no matches.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE "LATAM_V2".udt_report_list_result AS (
+CREATE TYPE latam_v3.udt_report_list_result AS (
     id               uuid,
     name             varchar(200),
     description      varchar(1000),

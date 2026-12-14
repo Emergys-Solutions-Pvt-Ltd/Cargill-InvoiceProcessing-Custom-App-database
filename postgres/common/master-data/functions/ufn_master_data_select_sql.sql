@@ -1,27 +1,27 @@
 -- =====================================================================
--- app.ufn_master_data_select_sql - builds the SELECT that returns the columns of
--- app.udt_master_data_result for one Configuration entity (joined to its parent, if any).
--- Table / column names come only from app.master_data_entities and are quoted with %I,
+-- latam_v3.ufn_master_data_select_sql - builds the SELECT that returns the columns of
+-- latam_v3.udt_master_data_result for one Configuration entity (joined to its parent, if any).
+-- Table / column names come only from latam_v3.app_master_data_entities and are quoted with %I,
 -- so callers can safely embed the result in dynamic SQL.
 -- Raises CA404 for an unknown entity.
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_master_data_select_sql(p_entity text)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_master_data_select_sql(p_entity text)
 RETURNS text
 LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
-    v_def           app.master_data_entities;
+    v_def           latam_v3.app_master_data_entities;
     v_parent_schema text;
     v_parent_table  text;
 BEGIN
-    SELECT * INTO v_def FROM app.master_data_entities WHERE entity = p_entity;
+    SELECT * INTO v_def FROM latam_v3.app_master_data_entities WHERE entity = p_entity;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown configuration list ''%''', p_entity USING ERRCODE = 'CA404';
     END IF;
 
     IF v_def.parent_entity IS NOT NULL THEN
-        SELECT schema_name, table_name INTO v_parent_schema, v_parent_table FROM app.master_data_entities WHERE entity = v_def.parent_entity;
+        SELECT schema_name, table_name INTO v_parent_schema, v_parent_table FROM latam_v3.app_master_data_entities WHERE entity = v_def.parent_entity;
     END IF;
 
     RETURN format(

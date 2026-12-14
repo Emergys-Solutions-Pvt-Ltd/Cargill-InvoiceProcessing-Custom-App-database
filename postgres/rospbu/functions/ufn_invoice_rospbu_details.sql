@@ -1,9 +1,9 @@
 -- =====================================================================
--- rospbu.ufn_invoice_rospbu_details - stored ROSPBU detail values of one invoice as rospbu.udt_invoice_rospbu_details_result JSON
+-- latam_v3.ufn_invoice_rospbu_details - stored ROSPBU detail values of one invoice as latam_v3.udt_invoice_rospbu_details_result JSON
 -- (the catalog / save columns that invoice and ufn_invoice_rospbu_fields do not return; BU / coding / approver / user as {id, name}).
--- NULL when the invoice does not exist. DETAIL only: used by rospbu.usp_invoice_get_by_code (the list stays light).
+-- NULL when the invoice does not exist. DETAIL only: used by latam_v3.usp_rospbu_invoice_get_by_code (the list stays light).
 -- =====================================================================
-CREATE OR REPLACE FUNCTION rospbu.ufn_invoice_rospbu_details(p_invoice_id uuid)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_invoice_rospbu_details(p_invoice_id uuid)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -29,21 +29,21 @@ AS $$
                CASE WHEN o8.id IS NULL THEN NULL ELSE jsonb_build_object('id', o8.id, 'name', o8.name) END,
                CASE WHEN o9.id IS NULL THEN NULL ELSE jsonb_build_object('id', o9.id, 'name', o9.name) END,
                CASE WHEN o10.id IS NULL THEN NULL ELSE jsonb_build_object('id', o10.id, 'name', o10.name) END
-           )::rospbu.udt_invoice_rospbu_details_result)
-    FROM rospbu.rospbu_invoices f
-    LEFT JOIN app_auth.users bu ON bu.id = f.bu_user_id
-    LEFT JOIN app_auth.users cu ON cu.id = f.coding_user_id
-    LEFT JOIN app_auth.users ap ON ap.id = f.approver_id
-    LEFT JOIN app_auth.users us ON us.id = f.user_id
-    LEFT JOIN app_auth.users o1 ON o1.id = f.of_approver_1_id
-    LEFT JOIN app_auth.users o2 ON o2.id = f.of_approver_2_id
-    LEFT JOIN app_auth.users o3 ON o3.id = f.of_approver_3_id
-    LEFT JOIN app_auth.users o4 ON o4.id = f.of_approver_4_id
-    LEFT JOIN app_auth.users o5 ON o5.id = f.of_approver_5_id
-    LEFT JOIN app_auth.users o6 ON o6.id = f.of_approver_6_id
-    LEFT JOIN app_auth.users o7 ON o7.id = f.of_approver_7_id
-    LEFT JOIN app_auth.users o8 ON o8.id = f.of_approver_8_id
-    LEFT JOIN app_auth.users o9 ON o9.id = f.of_approver_9_id
-    LEFT JOIN app_auth.users o10 ON o10.id = f.of_approver_10_id
+           )::latam_v3.udt_invoice_rospbu_details_result)
+    FROM latam_v3.rospbu_invoices f
+    LEFT JOIN latam_v3.app_auth_users bu ON bu.id = f.bu_user_id
+    LEFT JOIN latam_v3.app_auth_users cu ON cu.id = f.coding_user_id
+    LEFT JOIN latam_v3.app_auth_users ap ON ap.id = f.approver_id
+    LEFT JOIN latam_v3.app_auth_users us ON us.id = f.user_id
+    LEFT JOIN latam_v3.app_auth_users o1 ON o1.id = f.of_approver_1_id
+    LEFT JOIN latam_v3.app_auth_users o2 ON o2.id = f.of_approver_2_id
+    LEFT JOIN latam_v3.app_auth_users o3 ON o3.id = f.of_approver_3_id
+    LEFT JOIN latam_v3.app_auth_users o4 ON o4.id = f.of_approver_4_id
+    LEFT JOIN latam_v3.app_auth_users o5 ON o5.id = f.of_approver_5_id
+    LEFT JOIN latam_v3.app_auth_users o6 ON o6.id = f.of_approver_6_id
+    LEFT JOIN latam_v3.app_auth_users o7 ON o7.id = f.of_approver_7_id
+    LEFT JOIN latam_v3.app_auth_users o8 ON o8.id = f.of_approver_8_id
+    LEFT JOIN latam_v3.app_auth_users o9 ON o9.id = f.of_approver_9_id
+    LEFT JOIN latam_v3.app_auth_users o10 ON o10.id = f.of_approver_10_id
     WHERE f.id = p_invoice_id;
 $$;

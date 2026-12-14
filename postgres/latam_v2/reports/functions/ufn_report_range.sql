@@ -1,5 +1,5 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_range - the first and last day of a time frame range (report time frame, relative filter values)
+-- latam_v3.ufn_report_range - the first and last day of a time frame range (report time frame, relative filter values)
 -- Request:  p_key   range key (lower case, dashes): all-time | today | yesterday | tomorrow
 --                   | this-<unit> | last-<unit> | next-<unit>                       (the current / previous / next unit)
 --                   | current-and-previous-<unit> | current-and-next-<unit>
@@ -14,9 +14,9 @@
 --           p_fy_start    first month of the fiscal year, 1-12 (default: setting fiscal_year_start_month = 1, fiscal = calendar year)
 -- Response: d_from, d_to (both NULL for all-time).  next-N-days = the N days after today.
 -- Errors:   CA400 unknown key, n missing or not 1-1000
--- Used by: "LATAM_V2".ufn_report_build, "LATAM_V2".ufn_report_condition, usp_report_range_list
+-- Used by: latam_v3.ufn_report_build, latam_v3.ufn_report_condition, usp_report_range_list
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_range(
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_range(
     p_key         text,
     p_n           integer DEFAULT NULL,
     p_today       date    DEFAULT current_date,
@@ -34,8 +34,8 @@ DECLARE
     v_unit  text;
     v_n     integer;
     v_s     date;
-    v_ws    integer := coalesce(p_week_start, "LATAM_V2".ufn_report_setting('default_week_start', '1')::integer);
-    v_fy    integer := coalesce(p_fy_start, "LATAM_V2".ufn_report_setting('fiscal_year_start_month', '1')::integer);
+    v_ws    integer := coalesce(p_week_start, latam_v3.ufn_report_setting('default_week_start', '1')::integer);
+    v_fy    integer := coalesce(p_fy_start, latam_v3.ufn_report_setting('fiscal_year_start_month', '1')::integer);
 BEGIN
     IF v_key IN ('', 'all-time') THEN
         RETURN;
@@ -51,8 +51,8 @@ BEGIN
             RAISE EXCEPTION 'The range ''%'' needs a number n.', v_key USING ERRCODE = 'CA400';
         END IF;
         IF v_m[1] = 'day' THEN d_from := p_today - p_n; d_to := d_from; RETURN; END IF;
-        v_s := "LATAM_V2".ufn_report_period_add(v_m[1], "LATAM_V2".ufn_report_period_start(v_m[1], p_today, v_ws, v_fy), -p_n);
-        d_from := v_s; d_to := "LATAM_V2".ufn_report_period_add(v_m[1], v_s, 1) - 1;
+        v_s := latam_v3.ufn_report_period_add(v_m[1], latam_v3.ufn_report_period_start(v_m[1], p_today, v_ws, v_fy), -p_n);
+        d_from := v_s; d_to := latam_v3.ufn_report_period_add(v_m[1], v_s, 1) - 1;
         RETURN;
     END IF;
 
@@ -60,10 +60,10 @@ BEGIN
     v_m := regexp_match(v_key, '^(this|last|next)-(week|month|quarter|year|fiscal-quarter|fiscal-year)$');
     IF v_m IS NOT NULL THEN
         v_unit := v_m[2];
-        v_s := "LATAM_V2".ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
-        IF v_m[1] = 'last' THEN v_s := "LATAM_V2".ufn_report_period_add(v_unit, v_s, -1); END IF;
-        IF v_m[1] = 'next' THEN v_s := "LATAM_V2".ufn_report_period_add(v_unit, v_s, 1); END IF;
-        d_from := v_s; d_to := "LATAM_V2".ufn_report_period_add(v_unit, v_s, 1) - 1;
+        v_s := latam_v3.ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
+        IF v_m[1] = 'last' THEN v_s := latam_v3.ufn_report_period_add(v_unit, v_s, -1); END IF;
+        IF v_m[1] = 'next' THEN v_s := latam_v3.ufn_report_period_add(v_unit, v_s, 1); END IF;
+        d_from := v_s; d_to := latam_v3.ufn_report_period_add(v_unit, v_s, 1) - 1;
         RETURN;
     END IF;
 
@@ -71,11 +71,11 @@ BEGIN
     v_m := regexp_match(v_key, '^current-and-(previous|next)-(week|month|quarter|year|fiscal-quarter|fiscal-year)$');
     IF v_m IS NOT NULL THEN
         v_unit := v_m[2];
-        v_s := "LATAM_V2".ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
+        v_s := latam_v3.ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
         IF v_m[1] = 'previous' THEN
-            d_from := "LATAM_V2".ufn_report_period_add(v_unit, v_s, -1); d_to := "LATAM_V2".ufn_report_period_add(v_unit, v_s, 1) - 1;
+            d_from := latam_v3.ufn_report_period_add(v_unit, v_s, -1); d_to := latam_v3.ufn_report_period_add(v_unit, v_s, 1) - 1;
         ELSE
-            d_from := v_s; d_to := "LATAM_V2".ufn_report_period_add(v_unit, v_s, 2) - 1;
+            d_from := v_s; d_to := latam_v3.ufn_report_period_add(v_unit, v_s, 2) - 1;
         END IF;
         RETURN;
     END IF;
@@ -102,11 +102,11 @@ BEGIN
             ELSE d_from := p_today + 1; d_to := p_today + p_n; END IF;
             RETURN;
         END IF;
-        v_s := "LATAM_V2".ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
+        v_s := latam_v3.ufn_report_period_start(v_unit, p_today, v_ws, v_fy);
         IF v_m[1] = 'last' THEN
-            d_from := "LATAM_V2".ufn_report_period_add(v_unit, v_s, -p_n); d_to := v_s - 1;
+            d_from := latam_v3.ufn_report_period_add(v_unit, v_s, -p_n); d_to := v_s - 1;
         ELSE
-            d_from := "LATAM_V2".ufn_report_period_add(v_unit, v_s, 1); d_to := "LATAM_V2".ufn_report_period_add(v_unit, v_s, p_n + 1) - 1;
+            d_from := latam_v3.ufn_report_period_add(v_unit, v_s, 1); d_to := latam_v3.ufn_report_period_add(v_unit, v_s, p_n + 1) - 1;
         END IF;
         RETURN;
     END IF;

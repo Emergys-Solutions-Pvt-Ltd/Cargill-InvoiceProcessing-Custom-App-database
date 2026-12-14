@@ -1,20 +1,20 @@
 -- =====================================================================
--- "LATAM_V2".usp_report_range_list - the time frame ranges of the report builder / run page (Salesforce "Range" list), with the
+-- latam_v3.usp_report_range_list - the time frame ranges of the report builder / run page (Salesforce "Range" list), with the
 -- fiscal ranges and the Next N / Current-and-Previous / Current-and-Next variants.
 -- Request:  p_user_id  optional: the user, so d_from / d_to use that user's week start (users.preferences.language, see
 --                      ufn_report_user_week_start); NULL = the default week start
--- Response: SETOF "LATAM_V2".udt_report_range_result in display order, grouped by group_name. d_from / d_to = the range today
+-- Response: SETOF latam_v3.udt_report_range_result in display order, grouped by group_name. d_from / d_to = the range today
 --           (NULL for all-time, custom and the ranges that need N). A preset with fixed_n (Previous 2 FY ...) is range_key with rangeN = fixed_n.
 --           The fiscal year starts in the month of setting fiscal_year_start_month (default 1: fiscal = calendar year).
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".usp_report_range_list(p_user_id uuid DEFAULT NULL)
-RETURNS SETOF "LATAM_V2".udt_report_range_result
+CREATE OR REPLACE FUNCTION latam_v3.usp_report_range_list(p_user_id uuid DEFAULT NULL)
+RETURNS SETOF latam_v3.udt_report_range_result
 LANGUAGE sql
 STABLE
 AS $$
     SELECT v.k, v.l, v.n, v.c, v.o, v.fx, v.g,
-           CASE WHEN v.go THEN ("LATAM_V2".ufn_report_range(v.k, v.fx, current_date, "LATAM_V2".ufn_report_user_week_start(p_user_id))).d_from END,
-           CASE WHEN v.go THEN ("LATAM_V2".ufn_report_range(v.k, v.fx, current_date, "LATAM_V2".ufn_report_user_week_start(p_user_id))).d_to END
+           CASE WHEN v.go THEN (latam_v3.ufn_report_range(v.k, v.fx, current_date, latam_v3.ufn_report_user_week_start(p_user_id))).d_from END,
+           CASE WHEN v.go THEN (latam_v3.ufn_report_range(v.k, v.fx, current_date, latam_v3.ufn_report_user_week_start(p_user_id))).d_to END
     FROM (VALUES
         ('all-time', 'All Time', false, false, NULL, 'Custom', 10),
         ('custom', 'Custom', false, true, NULL, 'Custom', 20),

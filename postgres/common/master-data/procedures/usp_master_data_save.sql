@@ -1,14 +1,14 @@
 -- =====================================================================
--- app.usp_master_data_save - create (p_id NULL) or update one Configuration item
+-- latam_v3.usp_master_data_save - create (p_id NULL) or update one Configuration item
 -- Request:  p_entity, p_id, p_code (required for countries, BUs, statuses, processes),
 --           p_name, p_description, p_parent_id (required for states / cities),
 --           p_color (statuses: warning | info | success | danger | neutral), p_sort_order, p_is_active
--- Response: app.udt_master_data_result (the saved item)
+-- Response: latam_v3.udt_master_data_result (the saved item)
 -- Notes:    renaming a status code also updates invoices using it (FK ON UPDATE CASCADE)
 -- Errors:   CA400 missing / invalid field or unknown parent, CA404 unknown entity or item,
 --           CA409 code or name already used
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_master_data_save(
+CREATE OR REPLACE FUNCTION latam_v3.usp_master_data_save(
     p_entity        text,
     p_id            uuid DEFAULT NULL,
     p_code          text    DEFAULT NULL,
@@ -19,12 +19,12 @@ CREATE OR REPLACE FUNCTION app.usp_master_data_save(
     p_sort_order    integer DEFAULT 0,
     p_is_active     boolean DEFAULT true
 )
-RETURNS app.udt_master_data_result
+RETURNS latam_v3.udt_master_data_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_def           app.master_data_entities;
-    v_parent        app.master_data_entities;
+    v_def           latam_v3.app_master_data_entities;
+    v_parent        latam_v3.app_master_data_entities;
     v_code          text := nullif(btrim(p_code), '');
     v_name          text := nullif(btrim(p_name), '');
     v_description   text := nullif(btrim(p_description), '');
@@ -34,9 +34,9 @@ DECLARE
     v_set_extra     text := '';
     v_cols_extra    text := '';
     v_vals_extra    text := '';
-    v_result        app.udt_master_data_result;
+    v_result        latam_v3.udt_master_data_result;
 BEGIN
-    SELECT * INTO v_def FROM app.master_data_entities WHERE entity = p_entity;
+    SELECT * INTO v_def FROM latam_v3.app_master_data_entities WHERE entity = p_entity;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Unknown configuration list ''%''', p_entity USING ERRCODE = 'CA404';
     END IF;
@@ -49,7 +49,7 @@ BEGIN
     END IF;
 
     IF v_def.parent_entity IS NOT NULL THEN
-        SELECT * INTO v_parent FROM app.master_data_entities WHERE entity = v_def.parent_entity;
+        SELECT * INTO v_parent FROM latam_v3.app_master_data_entities WHERE entity = v_def.parent_entity;
         IF p_parent_id IS NULL THEN
             RAISE EXCEPTION '% is required for a %.', v_parent.label, lower(v_def.label) USING ERRCODE = 'CA400';
         END IF;
@@ -102,7 +102,7 @@ BEGIN
             RAISE EXCEPTION 'A value is too long for this field.' USING ERRCODE = 'CA400';
     END;
 
-    EXECUTE 'SELECT * FROM (' || app.ufn_master_data_select_sql(p_entity) || ') b WHERE b.id = $1'
+    EXECUTE 'SELECT * FROM (' || latam_v3.ufn_master_data_select_sql(p_entity) || ') b WHERE b.id = $1'
         INTO v_result USING v_id;
     RETURN v_result;
 END;

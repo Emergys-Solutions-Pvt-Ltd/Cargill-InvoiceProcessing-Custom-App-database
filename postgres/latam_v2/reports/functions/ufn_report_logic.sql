@@ -1,5 +1,5 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_logic - combines the SQL conditions of a report's filters with a Salesforce style filter logic
+-- latam_v3.ufn_report_logic - combines the SQL conditions of a report's filters with a Salesforce style filter logic
 -- Request:  p_logic   e.g. '1 AND (2 OR 3)'; words AND, OR, NOT (any case), numbers = the 1-based position of a filter,
 --                     parentheses. NULL / blank = all filters must match (AND).
 --           p_conds   the conditions of filters 1..n (SQL from ufn_report_condition)
@@ -7,9 +7,9 @@
 --           no filter may be left out, nothing else is allowed, so no text of it reaches the SQL.
 -- Errors:   CA400 invalid logic (unknown character, bad number, unbalanced parentheses, missing operand / operator,
 --           a filter not used)
--- Used by: "LATAM_V2".ufn_report_build
+-- Used by: latam_v3.ufn_report_build
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_logic(p_logic text, p_conds text[])
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_logic(p_logic text, p_conds text[])
 RETURNS text
 LANGUAGE plpgsql
 IMMUTABLE

@@ -1,10 +1,10 @@
 -- =====================================================================
--- app_auth.udt_user_result - RESPONSE type: user row (Settings / UAM, auth context)
+-- latam_v3.udt_user_result - RESPONSE type: user row (Settings / UAM, auth context)
 -- Returned by: usp_user_get_by_id, usp_user_create, usp_user_update
 -- Never contains the password hash (see udt_user_login_result).
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app_auth.udt_user_result AS (
+CREATE TYPE latam_v3.udt_user_result AS (
     id               uuid,
     username         varchar(150),
     name             varchar(200),
@@ -13,6 +13,6 @@ CREATE TYPE app_auth.udt_user_result AS (
     status           varchar(20),
     auth_provider    varchar(20),
     assigned_apps    text,                 -- comma separated application codes, e.g. "GP,sjo"
-    team_id          uuid,                 -- app.teams.id (NULL = no team)
+    team_id          uuid,                 -- latam_v3.app_teams.id (NULL = no team)
     team_name        varchar(150)
 );

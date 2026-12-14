@@ -1,11 +1,11 @@
 -- =====================================================================
--- rospbu.ufn_invoice_rospbu_fields - one ROSPBU invoice's "ROSPBU Invoice Edit" fields as JSON
+-- latam_v3.ufn_invoice_rospbu_fields - one ROSPBU invoice's "ROSPBU Invoice Edit" fields as JSON
 -- (Pais / BU / ERP resolved to { id, code, name }, NULL when not set).
 -- Total de la FC, Fecha de Fc, Moneda de la Fc and Adicional Info are common invoice columns
 -- (amount, invoice_date, currency_code, additional_info) and are repeated here for the form.
--- Used by: rospbu.usp_invoice_get_by_code
+-- Used by: latam_v3.usp_rospbu_invoice_get_by_code
 -- =====================================================================
-CREATE OR REPLACE FUNCTION rospbu.ufn_invoice_rospbu_fields(p_invoice_id uuid)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_invoice_rospbu_fields(p_invoice_id uuid)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -38,9 +38,9 @@ AS $$
                'branch_plant',       f.branch_plant,
                'tipo_operacion',     f.tipo_operacion
            )
-    FROM rospbu.rospbu_invoices f
-    LEFT JOIN app.countries c       ON c.id = f.country_id
-    LEFT JOIN app.business_units bu ON bu.id = f.business_unit_id
-    LEFT JOIN sjo.erp_systems e     ON e.id = f.erp_system_id
+    FROM latam_v3.rospbu_invoices f
+    LEFT JOIN latam_v3.app_countries c       ON c.id = f.country_id
+    LEFT JOIN latam_v3.app_business_units bu ON bu.id = f.business_unit_id
+    LEFT JOIN latam_v3.sjo_erp_systems e     ON e.id = f.erp_system_id
     WHERE f.id = p_invoice_id;
 $$;

@@ -1,16 +1,16 @@
 -- =====================================================================
--- app.integrations - external invoice sources (Settings > SAP Configuration)
+-- latam_v3.app_integrations - external invoice sources (Settings > SAP Configuration)
 -- One row per configured connection, e.g. "SAP S/4HANA Production". provider_type selects
 -- the backend provider ('sap-odata'); connection and auth_settings are provider-specific
 -- JSON validated by that provider. Secrets are never stored in clear text:
 -- secret_ciphertext holds the AES-256-GCM encrypted credentials (backend SecretStore).
 -- source_system identifies the source for invoice de-duplication (invoice_external_refs),
 -- so it must stay stable for the life of the source system (e.g. 'S4P-100').
--- Depends on: app_auth.users
+-- Depends on: latam_v3.app_auth_users
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app.integrations (
+CREATE TABLE IF NOT EXISTS latam_v3.app_integrations (
     id                  uuid DEFAULT gen_random_uuid() CONSTRAINT pk_integrations PRIMARY KEY,
     provider_type       varchar(50)     NOT NULL,                   -- 'sap-odata'
     name                varchar(150)    NOT NULL,
@@ -32,8 +32,8 @@ CREATE TABLE IF NOT EXISTS app.integrations (
     last_status         varchar(30)     NULL,
     last_job_id         uuid         NULL,
     version             integer         NOT NULL DEFAULT 1,             -- optimistic concurrency for edits
-    created_by          uuid         NULL CONSTRAINT fk_integrations_created_by REFERENCES app_auth.users (id) ON DELETE SET NULL,
-    updated_by          uuid         NULL CONSTRAINT fk_integrations_updated_by REFERENCES app_auth.users (id) ON DELETE SET NULL,
+    created_by          uuid         NULL CONSTRAINT fk_integrations_created_by REFERENCES latam_v3.app_auth_users (id) ON DELETE SET NULL,
+    updated_by          uuid         NULL CONSTRAINT fk_integrations_updated_by REFERENCES latam_v3.app_auth_users (id) ON DELETE SET NULL,
     created_at          timestamptz(0)  NOT NULL DEFAULT now(),
     updated_at          timestamptz(0)  NOT NULL DEFAULT now(),
     CONSTRAINT ck_integrations_connection   CHECK (jsonb_typeof(connection) = 'object'),
@@ -42,9 +42,9 @@ CREATE TABLE IF NOT EXISTS app.integrations (
     CONSTRAINT ck_integrations_retry        CHECK (jsonb_typeof(retry_policy) = 'object')
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_integrations_name ON app.integrations (lower(name));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_integrations_name ON latam_v3.app_integrations (lower(name));
 -- Scheduler: integrations due for an automatic run
-CREATE INDEX IF NOT EXISTS ix_integrations_due ON app.integrations (next_run_at)
+CREATE INDEX IF NOT EXISTS ix_integrations_due ON latam_v3.app_integrations (next_run_at)
     WHERE auto_sync_enabled AND is_active;
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----

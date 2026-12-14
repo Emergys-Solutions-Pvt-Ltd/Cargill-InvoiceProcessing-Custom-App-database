@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_field_access_rule_input - REQUEST type (jsonb) for app.usp_field_access_rule_save (id NULL = create)
+-- latam_v3.udt_field_access_rule_input - REQUEST type (jsonb) for latam_v3.usp_field_access_rule_save (id NULL = create)
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_field_access_rule_input AS (
+CREATE TYPE latam_v3.udt_field_access_rule_input AS (
     id          uuid,
     screen      varchar(50),
     field_key   varchar(100),

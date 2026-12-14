@@ -1,13 +1,13 @@
 -- =====================================================================
--- app.usp_mailbox_email_upsert - poller: store one email read from Microsoft Graph
+-- latam_v3.usp_mailbox_email_upsert - poller: store one email read from Microsoft Graph
 -- Request:  p_mailbox_id, Graph message fields; address lists comma separated
--- Response: app.udt_mailbox_email_result (is_new = false when the message was already stored;
+-- Response: latam_v3.udt_mailbox_email_result (is_new = false when the message was already stored;
 --           the existing row is returned unchanged)
 --           attachments_pending = has attachments and the attachment loop never finished for it
 
 -- Errors:   CA404 mailbox not found
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_mailbox_email_upsert(
+CREATE OR REPLACE FUNCTION latam_v3.usp_mailbox_email_upsert(
     p_mailbox_id            uuid,
     p_graph_message_id      text,
     p_internet_message_id   text,
@@ -20,17 +20,17 @@ CREATE OR REPLACE FUNCTION app.usp_mailbox_email_upsert(
     p_received_at           timestamptz,
     p_has_attachments       boolean
 )
-RETURNS app.udt_mailbox_email_result
+RETURNS latam_v3.udt_mailbox_email_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_result    app.udt_mailbox_email_result;
+    v_result    latam_v3.udt_mailbox_email_result;
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM app.mailboxes WHERE id = p_mailbox_id) THEN
+    IF NOT EXISTS (SELECT 1 FROM latam_v3.app_mailboxes WHERE id = p_mailbox_id) THEN
         RAISE EXCEPTION 'Mailbox not found.' USING ERRCODE = 'CA404';
     END IF;
 
-    INSERT INTO app.mailbox_emails
+    INSERT INTO latam_v3.app_mailbox_emails
         (mailbox_id, graph_message_id, internet_message_id, from_name, from_address,
          to_addresses, cc_addresses, subject, body_text, received_at, has_attachments)
     VALUES
@@ -44,7 +44,7 @@ BEGIN
     IF v_result.id IS NULL THEN     -- already stored: return the existing row
         SELECT id, mailbox_id, graph_message_id, subject, from_address, received_at, has_attachments, status, invoice_id, false,has_attachments AND attachments_saved_at IS NULL
         INTO v_result
-        FROM app.mailbox_emails
+        FROM latam_v3.app_mailbox_emails
         WHERE graph_message_id = p_graph_message_id;
     END IF;
 

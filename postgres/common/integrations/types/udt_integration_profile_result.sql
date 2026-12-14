@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_integration_profile_result - RESPONSE type: an extraction profile with its target module
+-- latam_v3.udt_integration_profile_result - RESPONSE type: an extraction profile with its target module
 -- Element of udt_integration_result.profiles (JSON array).
 -- String columns are text so ROW(...)::type casts never fail on varchar lengths.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_integration_profile_result AS (
+CREATE TYPE latam_v3.udt_integration_profile_result AS (
     id                      uuid,
     integration_id          uuid,
     module_id               uuid,

@@ -24,10 +24,10 @@ BEGIN
     -- Remaining sandbox Estado values (Indexing BU and the Paraguay flow, 3.6): statuses only, no transitions yet (ROSPBU-Q52 / Q53)
     PERFORM pg_temp.wf_status(ARRAY['Indexing BU', 'Received', 'Charged PO', 'VIP Control', 'Processed', 'Rechazado', 'Pending', 'Pendiente Asociación', 'Facturas a pagar', 'Pendiente AR', 'Paid pending of asociation', 'Payed', 'Aprobacion FTS']);
     -- Display names from the BRD for the two sandbox codes
-    UPDATE app.statuses SET name = 'Pending Financial Order Creation' WHERE code = FOC AND name = code
-      AND NOT EXISTS (SELECT 1 FROM app.statuses x WHERE lower(x.name) = 'pending financial order creation');
-    UPDATE app.statuses SET name = 'Pending Financial Order Approval' WHERE code = FOA AND name = code
-      AND NOT EXISTS (SELECT 1 FROM app.statuses x WHERE lower(x.name) = 'pending financial order approval');
+    UPDATE latam_v3.app_statuses SET name = 'Pending Financial Order Creation' WHERE code = FOC AND name = code
+      AND NOT EXISTS (SELECT 1 FROM latam_v3.app_statuses x WHERE lower(x.name) = 'pending financial order creation');
+    UPDATE latam_v3.app_statuses SET name = 'Pending Financial Order Approval' WHERE code = FOA AND name = code
+      AND NOT EXISTS (SELECT 1 FROM latam_v3.app_statuses x WHERE lower(x.name) = 'pending financial order approval');
 
 
     PERFORM pg_temp.wf_teams('rospbu',

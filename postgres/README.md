@@ -1,5 +1,19 @@
 # PostgreSQL schema (Supabase)
 
+> **LATAM_V3 (branch `latam-v3`):** everything now lives in ONE schema, **`latam_v3`**. The old schemas (`app`, `app_auth`, `gpp`, `sjo`, `rospbu`, `"LATAM_V2"`) are
+> not created or changed by `deploy_schema.sql` any more; they stay in the database untouched, side by side, until the team drops them.
+> The table below describes the repo folders; the names in `latam_v3` carry the old schema as a prefix:
+> `app.teams` -> `latam_v3.app_teams`, `app_auth.users` -> `latam_v3.app_auth_users`, `gpp.invoice_line_items` -> `latam_v3.gpp_invoice_line_items`,
+> `gpp.usp_invoice_list` -> `latam_v3.usp_gpp_invoice_list` (same for `sjo` / `rospbu`; `vw_<app>_invoice_summary`, `udt_<app>_invoice_*`).
+> Unchanged names: the report tables and `usp_report_*` / `usp_invoice_view_*` (`"LATAM_V2"` -> `latam_v3`), all common `usp_*` / `ufn_*` / `udt_*` (they only change schema),
+> objects that already contain the app (`gpp_invoices`, `ufn_invoice_sjo_fields` ...). ONE `latam_v3.invoice_attachments` for all apps (`app_code` = gpp | sjo | rospbu, no FK to the invoice tables).
+> Complete old -> new list: `shared/project-details/latam-v3/NAME-MAP.csv`. `applications.db_schema` keeps its values (gpp | sjo | rospbu) and now means "app key / name prefix".
+> The audit trigger gets the app key as its argument (`TG_ARGV[0]`). Data: `migrate_to_latam_v3.sql` copies the old schemas into `latam_v3`
+> (`psql -f deploy_schema.sql`, then `psql -f migrate_to_latam_v3.sql`; `-v reload=1` to run it again; old schemas are only read).
+> No role restrictions yet (functions stay executable by PUBLIC, as before).
+> The one-time migrations of old databases (`ids_to_uuid`, `repoint_legacy_fks`, `widen_status_codes`, `rospbu_*`, `cancel_rule_starting_status`) are not part of the v3 deploy.
+> The text below still says `app.`, `gpp.` ... in places: read it with the prefix rule above.
+
 One PostgreSQL schema per module. Supabase exposes only `public` through its auto-generated REST API,
 so these tables (including password hashes) are reachable only through the backend.
 

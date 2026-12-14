@@ -1,16 +1,16 @@
 -- =====================================================================
--- app.usp_sync_error_list - error details of one job (troubleshooting)
+-- latam_v3.usp_sync_error_list - error details of one job (troubleshooting)
 -- Request:  p_job_id, p_stage (NULL = all), p_page (1-based, clamped), p_page_size (1-100)
--- Response: SETOF app.udt_sync_error_list_result, in the order they were recorded
+-- Response: SETOF latam_v3.udt_sync_error_list_result, in the order they were recorded
 -- Errors:   CA400 invalid page size
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_sync_error_list(
+CREATE OR REPLACE FUNCTION latam_v3.usp_sync_error_list(
     p_job_id    uuid,
     p_stage     text    DEFAULT NULL,
     p_page      integer DEFAULT 1,
     p_page_size integer DEFAULT 20
 )
-RETURNS SETOF app.udt_sync_error_list_result
+RETURNS SETOF latam_v3.udt_sync_error_list_result
 LANGUAGE plpgsql
 STABLE
 AS $$
@@ -22,7 +22,7 @@ BEGIN
     RETURN QUERY
     WITH matches AS (
         SELECT e.*, row_number() OVER (ORDER BY e.id) AS rn, count(*) OVER ()::integer AS total
-        FROM app.integration_sync_errors e
+        FROM latam_v3.app_integration_sync_errors e
         WHERE e.job_id = p_job_id AND (p_stage IS NULL OR e.stage = p_stage)
     ),
     paging AS (
@@ -33,7 +33,7 @@ BEGIN
            m.details, m.created_at, m.total, pg.pages, pg.page, p_page_size
     FROM matches m
     CROSS JOIN paging pg
-    LEFT JOIN app.integration_profiles p ON p.id = m.profile_id
+    LEFT JOIN latam_v3.app_integration_profiles p ON p.id = m.profile_id
     WHERE m.rn BETWEEN (pg.page - 1) * p_page_size + 1 AND pg.page * p_page_size
     ORDER BY m.rn;
 END;

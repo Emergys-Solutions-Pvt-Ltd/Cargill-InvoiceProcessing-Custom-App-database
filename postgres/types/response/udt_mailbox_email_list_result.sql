@@ -1,11 +1,11 @@
 -- =====================================================================
--- app.udt_mailbox_email_list_result - RESPONSE type: one page of received emails (application Inbox)
+-- latam_v3.udt_mailbox_email_list_result - RESPONSE type: one page of received emails (application Inbox)
 -- plus paging metadata
 -- Returned by: usp_mailbox_email_list. Paging columns repeat on every row; no rows = no matches.
 -- attachment_count = non-inline attachments only. No body / to / cc (see udt_mailbox_email_detail_result).
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_mailbox_email_list_result AS (
+CREATE TYPE latam_v3.udt_mailbox_email_list_result AS (
     id                  uuid,
     mailbox_id          uuid,
     mailbox_address     varchar(255),

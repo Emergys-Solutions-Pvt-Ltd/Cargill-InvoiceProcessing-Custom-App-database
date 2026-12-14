@@ -1,10 +1,10 @@
 -- =====================================================================
--- "LATAM_V2".ufn_invoice_view_default - definition of the built-in "All Invoices" view of a module: the columns
+-- latam_v3.ufn_invoice_view_default - definition of the built-in "All Invoices" view of a module: the columns
 -- the invoice list always showed for its application, no filters, newest reception date first.
 -- Returns NULL for an unknown module.
 -- Used by: usp_invoice_view_list, usp_invoice_view_run
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_invoice_view_default(p_module_id uuid)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_invoice_view_default(p_module_id uuid)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -22,7 +22,7 @@ AS $$
                'range', 'all-time',
                'sortBy', 'reception_date',
                'sortDir', 'desc')
-    FROM app.app_modules m
-    JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.app_modules m
+    JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE m.id = p_module_id;
 $$;

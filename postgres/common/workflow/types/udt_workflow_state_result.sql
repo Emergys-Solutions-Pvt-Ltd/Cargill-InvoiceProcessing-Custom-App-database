@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_workflow_state_result - RESPONSE type: a status or GP stage enabled for an application
+-- latam_v3.udt_workflow_state_result - RESPONSE type: a status or GP stage enabled for an application
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_workflow_state_result AS (
+CREATE TYPE latam_v3.udt_workflow_state_result AS (
     id                      uuid,
     status_code             varchar(60),
     name                    varchar(150),

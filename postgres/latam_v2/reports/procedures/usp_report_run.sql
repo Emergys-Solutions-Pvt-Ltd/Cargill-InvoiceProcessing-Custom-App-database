@@ -1,17 +1,17 @@
 -- =====================================================================
--- "LATAM_V2".usp_report_run - one page (or all rows) of a report's results: run page, builder Preview, Export, Printable view
+-- latam_v3.usp_report_run - one page (or all rows) of a report's results: run page, builder Preview, Export, Printable view
 -- Runs a definition (saved, or changed on the page / in the builder and not saved). The caller checks that the
 -- user may see a saved report (usp_report_get); any user of the module may run a definition.
 -- Request:  p_module_id, p_user_id (show = mine), p_report_type INVOICES | INVOICE_HISTORY | GP_PO_LINES | GP_PO_IMPUTATION,
---           p_definition (see "LATAM_V2".ufn_report_build),
+--           p_definition (see latam_v3.ufn_report_build),
 --           p_page (1-based, clamped), p_page_size (1-5000; 0 = ALL rows, for Export; at most 1,000,000),
---           p_overrides: run-time changes that are not saved (see "LATAM_V2".ufn_report_apply_overrides): unlocked filter values,
+--           p_overrides: run-time changes that are not saved (see latam_v3.ufn_report_apply_overrides): unlocked filter values,
 --           extra filters, show, time frame, groupings, sort, showDetails ... NULL = none
--- Response: "LATAM_V2".udt_report_run_result (one row): columns, rows (this page), group headers with counts and
+-- Response: latam_v3.udt_report_run_result (one row): columns, rows (this page), group headers with counts and
 --           column summaries per group (whole result, up to 5,000 per level), grand total, options
 -- Errors:   CA400 invalid page size / type / definition / overrides, CA404 unknown module
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".usp_report_run(
+CREATE OR REPLACE FUNCTION latam_v3.usp_report_run(
     p_module_id    uuid,
     p_user_id      uuid,
     p_report_type  text,
@@ -20,7 +20,7 @@ CREATE OR REPLACE FUNCTION "LATAM_V2".usp_report_run(
     p_page_size    integer DEFAULT 50,
     p_overrides    jsonb   DEFAULT NULL
 )
-RETURNS "LATAM_V2".udt_report_run_result
+RETURNS latam_v3.udt_report_run_result
 LANGUAGE plpgsql
 STABLE
 SET datestyle = 'ISO, YMD'
@@ -49,8 +49,8 @@ BEGIN
     IF p_page_size IS NULL OR p_page_size NOT BETWEEN 0 AND 5000 THEN
         RAISE EXCEPTION 'PageSize must be between 1 and 5000 (0 = all rows).' USING ERRCODE = 'CA400';
     END IF;
-    v_def := "LATAM_V2".ufn_report_apply_overrides(p_definition, p_overrides);
-    SELECT * INTO q FROM "LATAM_V2".ufn_report_build(p_module_id, p_user_id, p_report_type, v_def);
+    v_def := latam_v3.ufn_report_apply_overrides(p_definition, p_overrides);
+    SELECT * INTO q FROM latam_v3.ufn_report_build(p_module_id, p_user_id, p_report_type, v_def);
     v_show := coalesce((q.options->>'showDetails')::boolean, true);
     v_sum := coalesce(q.summary_sql, '''{}''::jsonb');
     v_n := coalesce(cardinality(q.group_exprs), 0);
@@ -102,6 +102,6 @@ BEGIN
     INTO v_grand;
 
     RETURN ROW(q.columns, q.group_by, CASE WHEN v_n > 0 THEN v_groups END, v_rows, v_total, v_pages, v_page, p_page_size,
-               q.groupings, v_headers, v_grand, q.options)::"LATAM_V2".udt_report_run_result;
+               q.groupings, v_headers, v_grand, q.options)::latam_v3.udt_report_run_result;
 END;
 $$;

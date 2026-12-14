@@ -1,10 +1,10 @@
 -- =====================================================================
--- sjo.udt_invoice_sjo_fields_result - RESPONSE type: SJO Invoice Processing fields
+-- latam_v3.udt_invoice_sjo_fields_result - RESPONSE type: SJO Invoice Processing fields
 -- Element of udt_invoice_list_result.sjo_fields and udt_invoice_detail_result.sjo_fields
 -- (NULL when the invoice has no sjo.invoice_sjo_fields row, e.g. GP / ROSPBU invoices).
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE sjo.udt_invoice_sjo_fields_result AS (
+CREATE TYPE latam_v3.udt_invoice_sjo_fields_result AS (
     country_id          uuid,
     country_code        varchar(30),
     country_name        varchar(150),

@@ -1,13 +1,13 @@
 -- GENERATED from common/invoices/templates/tables/41_invoice_line_items.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
 -- =====================================================================
--- sjo.invoice_line_items - SJO Invoice Overview line items (Código, Descripción, Cantidad, ...)
--- Depends on: sjo.sjo_invoices
+-- latam_v3.sjo_invoice_line_items - SJO Invoice Overview line items (Código, Descripción, Cantidad, ...)
+-- Depends on: latam_v3.sjo_invoices
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS sjo.invoice_line_items (
+CREATE TABLE IF NOT EXISTS latam_v3.sjo_invoice_line_items (
     id                  uuid DEFAULT gen_random_uuid() CONSTRAINT pk_sjo_line_items PRIMARY KEY,
-    invoice_id          uuid         NOT NULL CONSTRAINT fk_sjo_line_items_invoice REFERENCES sjo.sjo_invoices (id) ON DELETE CASCADE,
+    invoice_id          uuid         NOT NULL CONSTRAINT fk_sjo_line_items_invoice REFERENCES latam_v3.sjo_invoices (id) ON DELETE CASCADE,
     line_no             integer         NOT NULL,
     code                varchar(50)     NULL,               -- codigo
     description         varchar(500)    NULL,               -- descripcion

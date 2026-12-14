@@ -1,33 +1,33 @@
 -- GENERATED from common/invoices/templates/procedures/usp_invoice_update_status.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
 -- =====================================================================
--- gpp.usp_invoice_update_status - set a GPP invoice's status (active app.statuses code,
+-- latam_v3.usp_gpp_invoice_update_status - set a GPP invoice's status (active latam_v3.app_statuses code,
 -- matched case-insensitively)
 -- Request:  p_invoice_code, p_status
--- Response: app.udt_row_count_result
+-- Response: latam_v3.udt_row_count_result
 -- Errors:   CA400 unknown / inactive status, CA404 invoice not found
--- DEPRECATED (phase 1, D3): no role / team / transition check. Use app.usp_invoice_transition.
+-- DEPRECATED (phase 1, D3): no role / team / transition check. Use latam_v3.usp_invoice_transition.
 -- =====================================================================
-CREATE OR REPLACE FUNCTION gpp.usp_invoice_update_status(p_invoice_code text, p_status text)
-RETURNS app.udt_row_count_result
+CREATE OR REPLACE FUNCTION latam_v3.usp_gpp_invoice_update_status(p_invoice_code text, p_status text)
+RETURNS latam_v3.udt_row_count_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_status    text;
     v_rows      integer;
 BEGIN
-    SELECT code INTO v_status FROM app.statuses WHERE lower(code) = lower(p_status) AND is_active;
+    SELECT code INTO v_status FROM latam_v3.app_statuses WHERE lower(code) = lower(p_status) AND is_active;
     IF v_status IS NULL THEN
         RAISE EXCEPTION 'Status must be one of %.',
-            (SELECT string_agg(code, ', ' ORDER BY sort_order) FROM app.statuses WHERE is_active)
+            (SELECT string_agg(code, ', ' ORDER BY sort_order) FROM latam_v3.app_statuses WHERE is_active)
             USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE gpp.gpp_invoices SET status = v_status, updated_at = now(), row_version = row_version + 1 WHERE invoice_code = p_invoice_code;
+    UPDATE latam_v3.gpp_invoices SET status = v_status, updated_at = now(), row_version = row_version + 1 WHERE invoice_code = p_invoice_code;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 0 THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
 
-    RETURN ROW(v_rows)::app.udt_row_count_result;
+    RETURN ROW(v_rows)::latam_v3.udt_row_count_result;
 END;
 $$;

@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_workflow_transition_input - REQUEST type (jsonb) for app.usp_workflow_transition_save (id NULL = create)
+-- latam_v3.udt_workflow_transition_input - REQUEST type (jsonb) for latam_v3.usp_workflow_transition_save (id NULL = create)
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_workflow_transition_input AS (
+CREATE TYPE latam_v3.udt_workflow_transition_input AS (
     id                          uuid,
     actor_role_id               uuid,
     from_state_id               uuid,

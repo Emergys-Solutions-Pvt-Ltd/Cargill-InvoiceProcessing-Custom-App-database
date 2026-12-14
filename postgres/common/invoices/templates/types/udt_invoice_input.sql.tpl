@@ -1,7 +1,7 @@
 -- =====================================================================
--- {{S}}.udt_invoice_input - REQUEST type: one {{APP}} invoice to create (Create Invoice / Bulk Upload)
--- Used by: {{S}}.usp_invoice_create_batch(p_invoices jsonb) - the JSON array is converted
--- with jsonb_populate_recordset(NULL::{{S}}.udt_invoice_input, ...), so keys must match.
+-- latam_v3.udt_{{S}}_invoice_input - REQUEST type: one {{APP}} invoice to create (Create Invoice / Bulk Upload)
+-- Used by: latam_v3.usp_{{S}}_invoice_create_batch(p_invoices jsonb) - the JSON array is converted
+-- with jsonb_populate_recordset(NULL::latam_v3.udt_{{S}}_invoice_input, ...), so keys must match.
 -- country_station is the UI value "CCC - Station Name".
 {{#sjo}}
 -- SJO: vendor_name / cuit / amount are optional; sjo_country, sjo_business_unit, sjo_erp
@@ -12,7 +12,7 @@
 {{/rospbu}}
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE {{S}}.udt_invoice_input AS (
+CREATE TYPE latam_v3.udt_{{S}}_invoice_input AS (
     row_no                  integer,              -- position in the request, for ordering / error reporting
     invoice_code            varchar(60),
     vendor_name             varchar(255),

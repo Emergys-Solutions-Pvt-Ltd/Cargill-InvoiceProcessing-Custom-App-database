@@ -1,5 +1,5 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_apply_overrides - a report definition with the run-time changes of the run page applied
+-- latam_v3.ufn_report_apply_overrides - a report definition with the run-time changes of the run page applied
 -- (Salesforce: change the unlocked filters, time frame, "Show", grouping on the run page without saving the report)
 -- Request:  p_definition  the saved definition (v1 or v2)
 --           p_overrides   NULL or an object; every key is optional:
@@ -12,7 +12,7 @@
 -- Errors:   CA400 overrides not an object, unknown filter, locked filter
 -- Used by: usp_report_run
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_apply_overrides(p_definition jsonb, p_overrides jsonb)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_apply_overrides(p_definition jsonb, p_overrides jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
 IMMUTABLE

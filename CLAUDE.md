@@ -7,7 +7,7 @@ SQL scripts for Supabase / PostgreSQL 14+. There is no migration tool: `postgres
 idempotent script that includes ~180 files via `\ir` in one transaction. It DROPS and RECREATES every
 `usp_` / `ufn_` / `vw_` / `udt_` object on each run.
 
-Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`.
+Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as prefix: `app_*`, `app_auth_*`, `gpp_*`, `sjo_*`, `rospbu_*`; see `shared/project-details/latam-v3/NAME-MAP.csv`). The old schemas `app`, `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`, `"LATAM_V2"` are not touched by the v3 deploy; `postgres/migrate_to_latam_v3.sql` copies their data.
 
 ## Folder layout
 - `postgres/<module>/{tables,types,functions,procedures,views,migrations}`, one object per file.

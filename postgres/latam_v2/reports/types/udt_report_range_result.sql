@@ -1,9 +1,9 @@
 -- =====================================================================
--- "LATAM_V2".udt_report_range_result - RESPONSE type: one time frame range of the report builder / run page
+-- latam_v3.udt_report_range_result - RESPONSE type: one time frame range of the report builder / run page
 -- Returned by: usp_report_range_list
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE "LATAM_V2".udt_report_range_result AS (
+CREATE TYPE latam_v3.udt_report_range_result AS (
     range_key   text,      -- value of definition.range
     label       text,      -- English label
     needs_n     boolean,   -- the range needs definition.rangeN (a number)

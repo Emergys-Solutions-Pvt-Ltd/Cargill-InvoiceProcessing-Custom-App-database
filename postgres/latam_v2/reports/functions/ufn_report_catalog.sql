@@ -1,10 +1,10 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_catalog - the fields a report of p_report_type can use in p_module_id's app
+-- latam_v3.ufn_report_catalog - the fields a report of p_report_type can use in p_module_id's app
 -- (report builder Fields panel, columns, filters, grouping, summaries, sort, time frame).
 -- Report kinds: INVOICES, INVOICE_HISTORY, GP_PO_LINES, GP_PO_IMPUTATION (the last two: GP only).
---   history  INVOICE_HISTORY only: one row of app.invoice_audit_log per changed field (alias h, change c.chg, editor hu)
---   po       GP_PO_LINES only: gpp.gpp_po_numbers (alias p, creator pcu, editor puu); the invoice part is optional (left join)
---   imputation GP_PO_IMPUTATION only: gpp.gpp_po_imputations (alias m, creator mcu, editor muu); invoice part optional
+--   history  INVOICE_HISTORY only: one row of latam_v3.app_invoice_audit_log per changed field (alias h, change c.chg, editor hu)
+--   po       GP_PO_LINES only: latam_v3.gpp_po_numbers (alias p, creator pcu, editor puu); the invoice part is optional (left join)
+--   imputation GP_PO_IMPUTATION only: latam_v3.gpp_po_imputations (alias m, creator mcu, editor muu); invoice part optional
 --   invoice  every kind: <schema>.vw_invoice_summary (alias v) + created / updated dates of the invoice table (alias i);
 --            standard fields: Record Id, Owner (name / alias), Created By / Last Modified By (name / alias), GP Stage
 --   app      the app's own invoice columns (<schema>.<schema>_invoices, alias i) not already above, found from the
@@ -14,7 +14,7 @@
 -- Every date / datetime field can be the time frame field. Returns no rows for a module without an invoice schema,
 -- and for the PO kinds in an app other than GP. Used by: usp_report_field_list, ufn_report_build.
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_catalog(p_module_id uuid, p_report_type text)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_catalog(p_module_id uuid, p_report_type text)
 RETURNS TABLE (field_key text, label text, data_type text, group_name text, sort_order integer, expr text)
 LANGUAGE plpgsql
 STABLE
@@ -25,9 +25,9 @@ DECLARE
     v_type   text := upper(coalesce(p_report_type, ''));
 BEGIN
     SELECT a.db_schema INTO v_schema
-    FROM app.app_modules m JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.app_modules m JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE m.id = p_module_id;
-    v_table := to_regclass(format('%I.%I', v_schema, v_schema || '_invoices'));
+    v_table := to_regclass(format('latam_v3.%I', v_schema || '_invoices'));
     IF v_schema IS NULL OR v_table IS NULL
        OR v_type NOT IN ('INVOICES', 'INVOICE_HISTORY', 'GP_PO_LINES', 'GP_PO_IMPUTATION')
        OR (v_type IN ('GP_PO_LINES', 'GP_PO_IMPUTATION') AND v_schema <> 'gpp') THEN
@@ -105,7 +105,7 @@ BEGIN
             ('team_name',                 'Owning Team',           'text',     'v.team_name'),
             ('assigned_user_name',        'Assigned To',           'text',     'v.assigned_user_name'),
             ('owner_name',                'Owner',                 'text',     'coalesce(v.assigned_user_name, v.team_name)'),
-            ('owner_alias',               'Owner Alias',           'text',     '(SELECT u.username FROM app_auth.users u WHERE u.id = v.assigned_user_id)'),
+            ('owner_alias',               'Owner Alias',           'text',     '(SELECT u.username FROM latam_v3.app_auth_users u WHERE u.id = v.assigned_user_id)'),
             ('origin_name',               'Origin',                'text',     'v.origin_name'),
             ('destination_name',          'Destination',           'text',     'v.destination_name'),
             ('claim_number',              'Claim Number',          'number',   'v.claim_number'),
@@ -113,10 +113,10 @@ BEGIN
             ('filenet_id',                'FileNet ID',            'text',     'v.filenet_id'),
             ('is_manual',                 'Manual Invoice',        'boolean',  'v.is_manual'),
             ('created_by_name',           'Created By',            'text',     'v.created_by_name'),
-            ('created_by_alias',          'Created By Alias',      'text',     '(SELECT u.username FROM app_auth.users u WHERE u.id = v.created_by)'),
+            ('created_by_alias',          'Created By Alias',      'text',     '(SELECT u.username FROM latam_v3.app_auth_users u WHERE u.id = v.created_by)'),
             ('created_at',                'Created Date',          'datetime', 'i.created_at'),
             ('updated_by_name',           'Last Modified By',      'text',     'v.updated_by_name'),
-            ('updated_by_alias',          'Last Modified By Alias', 'text',    '(SELECT u.username FROM app_auth.users u WHERE u.id = v.updated_by)'),
+            ('updated_by_alias',          'Last Modified By Alias', 'text',    '(SELECT u.username FROM latam_v3.app_auth_users u WHERE u.id = v.updated_by)'),
             ('updated_at',                'Last Modified Date',    'datetime', 'i.updated_at')
     ),
     -- table columns shown through the view (names / ids) or not useful in a report
@@ -161,7 +161,7 @@ BEGIN
                     ELSE 'text' END,
                'app',
                1000 + ac.attnum,
-               CASE WHEN ac.typ = 'uuid' THEN format('app.ufn_invoice_audit_label(%L, i.%I::text)', ac.col, ac.col)
+               CASE WHEN ac.typ = 'uuid' THEN format('latam_v3.ufn_invoice_audit_label(%L, i.%I::text)', ac.col, ac.col)
                     ELSE format('i.%I', ac.col) END
         FROM app_columns ac
         WHERE NOT (v_type = 'INVOICE_HISTORY' AND ac.col IN (SELECT hh.field_key FROM history hh))

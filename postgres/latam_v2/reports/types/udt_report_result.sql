@@ -1,16 +1,16 @@
 -- =====================================================================
--- "LATAM_V2".udt_report_result - RESPONSE type: one report as the given user sees it
+-- latam_v3.udt_report_result - RESPONSE type: one report as the given user sees it
 -- Returned by: usp_report_get, usp_report_create, usp_report_update, usp_report_subscribe (built by ufn_report_row)
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE "LATAM_V2".udt_report_result AS (
+CREATE TYPE latam_v3.udt_report_result AS (
     id               uuid,
     name             varchar(200),
     description      varchar(1000),
     is_public        boolean,
     is_owner         boolean,       -- created by the requesting user (may change / delete it)
     report_type      varchar(20),   -- INVOICES | INVOICE_HISTORY | GP_PO_LINES | GP_PO_IMPUTATION
-    definition       jsonb,         -- columns, filters, time frame, grouping, sort (see "LATAM_V2".reports)
+    definition       jsonb,         -- columns, filters, time frame, grouping, sort (see latam_v3.reports)
     created_by_id    uuid,
     created_by_name  varchar(200),
     created_at       timestamptz,

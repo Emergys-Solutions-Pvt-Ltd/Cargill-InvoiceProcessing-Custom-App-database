@@ -1,5 +1,5 @@
 -- =====================================================================
--- "LATAM_V2".usp_report_list - Reports tab list of one application module, for one user
+-- latam_v3.usp_report_list - Reports tab list of one application module, for one user
 -- Visible: public reports, the user's own (private) reports, and reports in folders the user may view (ufn_report_folder_access).
 -- Request:  p_module_id, p_user_id,
 --           p_ownership  'ALL' | 'MINE' (created by the user) | 'PUBLIC' (is_public)
@@ -8,11 +8,11 @@
 --           p_search (name or description contains, case-insensitive),
 --           p_page (1-based, clamped), p_page_size (1-100),
 --           p_folder_id (only the reports of this folder; NULL = all)
--- Response: SETOF "LATAM_V2".udt_report_list_result (paging columns on every row); newest first,
+-- Response: SETOF latam_v3.udt_report_list_result (paging columns on every row); newest first,
 --           except RECENTLY_VIEWED (last viewed first)
 -- Errors:   CA400 invalid ownership / type / page size
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".usp_report_list(
+CREATE OR REPLACE FUNCTION latam_v3.usp_report_list(
     p_module_id   uuid,
     p_user_id     uuid,
     p_ownership   text    DEFAULT 'ALL',
@@ -22,12 +22,12 @@ CREATE OR REPLACE FUNCTION "LATAM_V2".usp_report_list(
     p_page_size   integer DEFAULT 10,
     p_folder_id   uuid    DEFAULT NULL
 )
-RETURNS SETOF "LATAM_V2".udt_report_list_result
+RETURNS SETOF latam_v3.udt_report_list_result
 LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
-    v_pattern   text := app.ufn_like_contains(p_search);
+    v_pattern   text := latam_v3.ufn_like_contains(p_search);
     v_ownership text := upper(coalesce(nullif(btrim(p_ownership), ''), 'ALL'));
     v_type      text := upper(coalesce(nullif(btrim(p_type), ''), 'ALL'));
     v_since     timestamptz := now() - interval '30 days';
@@ -49,15 +49,15 @@ BEGIN
                (rs.report_id IS NOT NULL) AS is_subscribed, rv.viewed_at,
                r.folder_id, f.name AS folder_name,
                coalesce(r.created_by = p_user_id, false)
-                 OR EXISTS (SELECT 1 FROM app_auth.users au WHERE au.id = p_user_id AND au.role = 'Admin')
-                 OR coalesce("LATAM_V2".ufn_report_folder_access(r.folder_id, p_user_id) = 'EDIT', false) AS can_edit
-        FROM "LATAM_V2".reports r
-        LEFT JOIN app_auth.users u ON u.id = r.created_by
-        LEFT JOIN "LATAM_V2".report_folders f ON f.id = r.folder_id
-        LEFT JOIN "LATAM_V2".report_subscriptions rs ON rs.report_id = r.id AND rs.user_id = p_user_id
-        LEFT JOIN "LATAM_V2".report_views rv ON rv.report_id = r.id AND rv.user_id = p_user_id
+                 OR EXISTS (SELECT 1 FROM latam_v3.app_auth_users au WHERE au.id = p_user_id AND au.role = 'Admin')
+                 OR coalesce(latam_v3.ufn_report_folder_access(r.folder_id, p_user_id) = 'EDIT', false) AS can_edit
+        FROM latam_v3.reports r
+        LEFT JOIN latam_v3.app_auth_users u ON u.id = r.created_by
+        LEFT JOIN latam_v3.report_folders f ON f.id = r.folder_id
+        LEFT JOIN latam_v3.report_subscriptions rs ON rs.report_id = r.id AND rs.user_id = p_user_id
+        LEFT JOIN latam_v3.report_views rv ON rv.report_id = r.id AND rv.user_id = p_user_id
         WHERE r.module_id = p_module_id
-          AND (r.is_public OR r.created_by = p_user_id OR "LATAM_V2".ufn_report_folder_access(r.folder_id, p_user_id) IS NOT NULL)
+          AND (r.is_public OR r.created_by = p_user_id OR latam_v3.ufn_report_folder_access(r.folder_id, p_user_id) IS NOT NULL)
           AND (p_folder_id IS NULL OR r.folder_id = p_folder_id)
           AND (v_ownership = 'ALL'
                OR (v_ownership = 'MINE' AND r.created_by = p_user_id)

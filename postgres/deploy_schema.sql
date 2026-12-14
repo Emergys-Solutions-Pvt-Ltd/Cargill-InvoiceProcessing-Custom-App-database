@@ -7,16 +7,18 @@
 --
 --   psql "host=... port=5432 dbname=postgres user=... sslmode=require" -f database/postgres/deploy_schema.sql
 --
--- Scripts are grouped by module, each with tables/ types/ functions/ procedures/ views/:
---   auth/      users, user_applications, usp_user_*        (sign-in, User Access Management) - schema app_auth
---   common/    shared/ apps/ master-data/ lookups/ invoices/ attachments/ integrations/ - schema app
---   gpp/       General Payments: CCPP rows, legacy Salesforce "GP Invoice" fields   - schema gpp
---   sjo/       SJO Invoice Processing: ERP systems list, SJO invoice fields       - schema sjo
---   rospbu/    ROSPBU Invoice Processing (no specific objects yet)                 - schema rospbu
--- This file is the only entry point: it includes them in dependency order (tables by number).
+-- Everything lives in ONE schema, latam_v3 (LATAM_V3 design). Names carry the module / app prefix:
+--   auth/      app_auth_users, app_auth_user_applications, usp_user_*            (sign-in, User Access Management)
+--   common/    app_* tables (shared/ apps/ master-data/ lookups/ invoices/ attachments/ integrations/ workflow/)
+--   gpp/       gpp_* tables and usp_gpp_* / vw_gpp_* / udt_gpp_* objects (General Payments)
+--   sjo/       sjo_* tables and usp_sjo_* ... (SJO Invoice Processing, ERP systems list)
+--   rospbu/    rospbu_* tables and usp_rospbu_* ... (ROSPBU Invoice Processing)
+--   latam_v2/  report tables, invoice_views and usp_report_* / usp_invoice_view_* (names unchanged; folder name unchanged)
+-- Scripts are still grouped by module in the repo folders, each with tables/ types/ functions/ procedures/ views/.
+-- This file is the only entry point: it includes them in dependency order (tables by number). It never touches the old
+-- schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2"); migrate_to_latam_v3.sql copies their data into latam_v3.
 --
--- Objects live in schemas app (common), app_auth, gpp, sjo and rospbu, which Supabase does NOT expose through its
--- auto-generated REST API (only "public" is), so tables are reachable only via this backend.
+-- latam_v3 is not exposed through Supabase's auto-generated REST API (only "public" is): tables are reachable only via this backend.
 -- =====================================================================
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -24,25 +26,14 @@ SET client_min_messages = warning;
 
 BEGIN;
 
--- One schema per module: app = common objects; app_auth, gpp, sjo, rospbu = module objects
--- (app_auth, not auth: Supabase reserves schema auth for its own Supabase Auth tables, incl. its own users table)
-CREATE SCHEMA IF NOT EXISTS app;
-CREATE SCHEMA IF NOT EXISTS app_auth;
-CREATE SCHEMA IF NOT EXISTS gpp;
-CREATE SCHEMA IF NOT EXISTS sjo;
-CREATE SCHEMA IF NOT EXISTS rospbu;
--- "LATAM_V2" (upper case: always quoted) = Reports tab + invoice list views (latam_v2/, from feature/database-devops-pgschema)
-CREATE SCHEMA IF NOT EXISTS "LATAM_V2";
--- New functions are not executable by everyone by default
-ALTER DEFAULT PRIVILEGES IN SCHEMA app    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES IN SCHEMA app_auth REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES IN SCHEMA gpp    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES IN SCHEMA sjo    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES IN SCHEMA rospbu REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES IN SCHEMA "LATAM_V2" REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+-- ONE schema for everything: latam_v3 (LATAM_V3 single-schema design). Object names carry the module / app
+-- prefix instead (app_*, app_auth_*, gpp_*, sjo_*, rospbu_*; the report tables and invoice_views keep their names).
+-- The old schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2") are NOT touched by this file: they keep working side by side
+-- and are filled into latam_v3 by migrate_to_latam_v3.sql.
+CREATE SCHEMA IF NOT EXISTS latam_v3;
+-- New functions are not executable by everyone by default (no effect on PUBLIC today: see cargill-blockers.md; no role restrictions yet)
+ALTER DEFAULT PRIVILEGES IN SCHEMA latam_v3 REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
--- ---- One-time conversion of integer keys to uuid (no-op once converted / on fresh databases) ----
-\ir common/shared/migrations/ids_to_uuid.sql
 
 -- ---- Tables (dependency order) ----
 \ir auth/tables/01_users.sql
@@ -77,19 +68,18 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA "LATAM_V2" REVOKE EXECUTE ON FUNCTIONS FROM P
 \ir gpp/invoices/tables/40_gpp_invoices.sql
 \ir gpp/invoices/tables/41_invoice_line_items.sql
 \ir gpp/invoices/tables/42_invoice_source_emails.sql
-\ir gpp/invoices/tables/43_invoice_attachments.sql
 \ir gpp/invoices/tables/44_invoice_external_refs.sql
+-- ONE attachments table for all apps (app_code)
+\ir common/invoices/tables/43_invoice_attachments.sql
 \ir gpp/po/tables/45_gpp_po_numbers.sql
 \ir gpp/po/tables/46_gpp_po_imputations.sql
 \ir sjo/invoices/tables/40_sjo_invoices.sql
 \ir sjo/invoices/tables/41_invoice_line_items.sql
 \ir sjo/invoices/tables/42_invoice_source_emails.sql
-\ir sjo/invoices/tables/43_invoice_attachments.sql
 \ir sjo/invoices/tables/44_invoice_external_refs.sql
 \ir rospbu/invoices/tables/40_rospbu_invoices.sql
 \ir rospbu/invoices/tables/41_invoice_line_items.sql
 \ir rospbu/invoices/tables/42_invoice_source_emails.sql
-\ir rospbu/invoices/tables/43_invoice_attachments.sql
 \ir rospbu/invoices/tables/44_invoice_external_refs.sql
 \ir gpp/tables/45_invoice_ccpps.sql
 \ir common/invoices/tables/46_invoice_audit_log.sql
@@ -109,8 +99,6 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA "LATAM_V2" REVOKE EXECUTE ON FUNCTIONS FROM P
 \ir tables/30_mailbox_emails.sql
 \ir tables/31_mailbox_email_attachments.sql
 
--- ---- One-time: keys that still point at the legacy app.users / app.invoices (no-op once corrected) ----
-\ir common/shared/migrations/repoint_legacy_fks.sql
 
 -- ---- Workflow configuration and status engine (phase 1) ----
 \ir common/workflow/tables/50_workflow_settings.sql
@@ -134,24 +122,22 @@ DECLARE r record;
 BEGIN
     FOR r IN SELECT p.oid::regprocedure AS sig
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND (p.proname LIKE 'usp\_%' OR p.proname LIKE 'ufn\_%')
+             WHERE n.nspname = 'latam_v3' AND (p.proname LIKE 'usp\_%' OR p.proname LIKE 'ufn\_%')
     LOOP
         EXECUTE format('DROP FUNCTION %s CASCADE', r.sig);
     END LOOP;
     FOR r IN SELECT schemaname, viewname FROM pg_views
-             WHERE schemaname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND viewname LIKE 'vw\_%'
+             WHERE schemaname = 'latam_v3' AND viewname LIKE 'vw\_%'
     LOOP
         EXECUTE format('DROP VIEW %I.%I CASCADE', r.schemaname, r.viewname);
     END LOOP;
     FOR r IN SELECT n.nspname, t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
-             WHERE n.nspname IN ('app', 'app_auth', 'gpp', 'sjo', 'rospbu', 'LATAM_V2') AND t.typtype = 'c' AND t.typname LIKE 'udt\_%'
+             WHERE n.nspname = 'latam_v3' AND t.typtype = 'c' AND t.typname LIKE 'udt\_%'
     LOOP
         EXECUTE format('DROP TYPE %I.%I CASCADE', r.nspname, r.typname);
     END LOOP;
 END $$;
 
--- ---- One-time changes that need the views dropped first ----
-\ir common/workflow/migrations/widen_status_codes.sql
 
 -- ---- Request types ----
 \ir common/integrations/types/udt_integration_profile_input.sql
@@ -403,9 +389,6 @@ END $$;
 \ir common/workflow/reference/field_access_reference_rospbu.sql
 \ir common/workflow/reference/field_access_visibility_rospbu.sql
 \ir common/workflow/triggers/trg_workflow_config_audit.sql
-\ir common/workflow/migrations/rospbu_any_user_indexing_off.sql
-\ir common/workflow/migrations/rospbu_super_user_reopen.sql
-\ir common/integrations/migrations/cancel_rule_starting_status.sql
 
 -- ---- Reports tab, invoice list views, invoice audit (copied from feature/database-devops-pgschema) ----
 \ir latam_v2/reports/types/udt_report_result.sql

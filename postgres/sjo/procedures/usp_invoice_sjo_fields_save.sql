@@ -1,12 +1,12 @@
 -- =====================================================================
--- sjo.usp_invoice_sjo_fields_save - Invoice Details "Save" of the SJO fields (columns of sjo.sjo_invoices)
+-- latam_v3.usp_invoice_sjo_fields_save - Invoice Details "Save" of the SJO fields (columns of latam_v3.sjo_invoices)
 -- Request:  p_invoice_code, p_updated_by (user id), the SJO fields. Country, BU, ERP and
 --           ID Fiscal are required; A.B. Number / A.B. Name are optional (blank = NULL).
--- Response: app.udt_row_count_result
+-- Response: latam_v3.udt_row_count_result
 -- Errors:   CA400 missing required field, unknown / inactive country, BU or ERP
 --           CA404 invoice not found
 -- =====================================================================
-CREATE OR REPLACE FUNCTION sjo.usp_invoice_sjo_fields_save(
+CREATE OR REPLACE FUNCTION latam_v3.usp_invoice_sjo_fields_save(
     p_invoice_code      text,
     p_updated_by        uuid,
     p_country_id        uuid,
@@ -19,14 +19,14 @@ CREATE OR REPLACE FUNCTION sjo.usp_invoice_sjo_fields_save(
     p_critical_vendor   boolean DEFAULT false,
     p_urgent_invoice    boolean DEFAULT false
 )
-RETURNS app.udt_row_count_result
+RETURNS latam_v3.udt_row_count_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_invoice_id    uuid;
     v_rows          integer;
 BEGIN
-    SELECT i.id INTO v_invoice_id FROM sjo.sjo_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_invoice_id FROM latam_v3.sjo_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
@@ -35,17 +35,17 @@ BEGIN
        OR nullif(btrim(p_id_fiscal), '') IS NULL THEN
         RAISE EXCEPTION 'Country, BU, ERP and ID Fiscal are required.' USING ERRCODE = 'CA400';
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM app.countries WHERE id = p_country_id AND is_active) THEN
+    IF NOT EXISTS (SELECT 1 FROM latam_v3.app_countries WHERE id = p_country_id AND is_active) THEN
         RAISE EXCEPTION 'Selected country does not exist or is inactive.' USING ERRCODE = 'CA400';
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM app.business_units WHERE id = p_business_unit_id AND is_active) THEN
+    IF NOT EXISTS (SELECT 1 FROM latam_v3.app_business_units WHERE id = p_business_unit_id AND is_active) THEN
         RAISE EXCEPTION 'Selected BU does not exist or is inactive.' USING ERRCODE = 'CA400';
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM sjo.erp_systems WHERE id = p_erp_system_id AND is_active) THEN
+    IF NOT EXISTS (SELECT 1 FROM latam_v3.sjo_erp_systems WHERE id = p_erp_system_id AND is_active) THEN
         RAISE EXCEPTION 'Selected ERP does not exist or is inactive.' USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE sjo.sjo_invoices SET
+    UPDATE latam_v3.sjo_invoices SET
         country_id       = p_country_id,
         business_unit_id = p_business_unit_id,
         erp_system_id    = p_erp_system_id,
@@ -60,7 +60,7 @@ BEGIN
     WHERE id = v_invoice_id;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
 
-    RETURN ROW(v_rows)::app.udt_row_count_result;
+    RETURN ROW(v_rows)::latam_v3.udt_row_count_result;
 EXCEPTION
     WHEN string_data_right_truncation THEN
         RAISE EXCEPTION 'ID Fiscal / A.B. Number (max 30) or A.B. Name (max 255) is too long.' USING ERRCODE = 'CA400';

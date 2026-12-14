@@ -1,12 +1,12 @@
 -- =====================================================================
--- {{S}}.invoice_line_items - {{APP}} Invoice Overview line items (Código, Descripción, Cantidad, ...)
--- Depends on: {{S}}.{{T}}
+-- latam_v3.{{S}}_invoice_line_items - {{APP}} Invoice Overview line items (Código, Descripción, Cantidad, ...)
+-- Depends on: latam_v3.{{T}}
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS {{S}}.invoice_line_items (
+CREATE TABLE IF NOT EXISTS latam_v3.{{S}}_invoice_line_items (
     id                  uuid DEFAULT gen_random_uuid() CONSTRAINT pk_{{S}}_line_items PRIMARY KEY,
-    invoice_id          uuid         NOT NULL CONSTRAINT fk_{{S}}_line_items_invoice REFERENCES {{S}}.{{T}} (id) ON DELETE CASCADE,
+    invoice_id          uuid         NOT NULL CONSTRAINT fk_{{S}}_line_items_invoice REFERENCES latam_v3.{{T}} (id) ON DELETE CASCADE,
     line_no             integer         NOT NULL,
     code                varchar(50)     NULL,               -- codigo
     description         varchar(500)    NULL,               -- descripcion

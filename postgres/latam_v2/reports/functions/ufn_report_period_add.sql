@@ -1,9 +1,9 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_period_add - the start of the period p_k periods after (before when negative) the period starting p_start
+-- latam_v3.ufn_report_period_add - the start of the period p_k periods after (before when negative) the period starting p_start
 -- p_unit: week | month | quarter | year | fiscal-quarter | fiscal-year (p_start is a period start from ufn_report_period_start)
 -- Used by: ufn_report_range
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_period_add(p_unit text, p_start date, p_k integer)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_period_add(p_unit text, p_start date, p_k integer)
 RETURNS date
 LANGUAGE sql
 IMMUTABLE

@@ -1,12 +1,12 @@
 -- =====================================================================
--- Test: rospbu.usp_invoice_get_by_code returns the stored ROSPBU detail values (rospbu_details) - H-PB-PD-001.
+-- Test: latam_v3.usp_rospbu_invoice_get_by_code returns the stored ROSPBU detail values (rospbu_details) - H-PB-PD-001.
 -- Runs inside a transaction that is rolled back. Needs the seed invoices (INV-ROSPBU-9006) and the wft.ros.coder user.
 -- =====================================================================
 BEGIN;
 DO $$
 DECLARE
-    v_id   uuid := (SELECT id FROM rospbu.rospbu_invoices WHERE invoice_code = 'INV-ROSPBU-9006');
-    v_user uuid := (SELECT id FROM app_auth.users WHERE email = 'wft.ros.coder@example.test');
+    v_id   uuid := (SELECT id FROM latam_v3.rospbu_invoices WHERE invoice_code = 'INV-ROSPBU-9006');
+    v_user uuid := (SELECT id FROM latam_v3.app_auth_users WHERE email = 'wft.ros.coder@example.test');
     v_d    jsonb;
     v_f    jsonb;
 BEGIN
@@ -14,11 +14,11 @@ BEGIN
         RAISE NOTICE 'ROSPBU workflow test data missing: test_rospbu_detail_values skipped';
         RETURN;
     END IF;
-    SELECT rospbu_details INTO v_d FROM rospbu.usp_invoice_get_by_code('INV-ROSPBU-9006');
+    SELECT rospbu_details INTO v_d FROM latam_v3.usp_rospbu_invoice_get_by_code('INV-ROSPBU-9006');
     ASSERT v_d IS NOT NULL AND (SELECT count(*) FROM jsonb_object_keys(v_d)) = 45, 'rospbu_details: 45 keys';
     ASSERT v_d -> 'coding_user' = 'null'::jsonb OR v_d -> 'coding_user' IS NOT NULL, 'rospbu_details: user keys present';
 
-    UPDATE rospbu.rospbu_invoices SET document_type = 'Factura', sub_process = 'Sub1', record_type = 'RT', exception_category = 'EC',
+    UPDATE latam_v3.rospbu_invoices SET document_type = 'Factura', sub_process = 'Sub1', record_type = 'RT', exception_category = 'EC',
            exception_comment = 'ex', pending_exception_comment = 'pex', rejection_category = 'RC', reject_reason = 'rr', approver_comments = 'ac',
            flow_turn_down = true, urgent = true, is_exception = true, is_pending_exception = true, contains_vat = true, advance_payment = true,
            advance_number = 'A1', authorization_code = 'AC1', control_code = 'CC1', exempt_amount = 5.5, discount_amount = 2,
@@ -28,7 +28,7 @@ BEGIN
            bu_user_id = v_user, coding_user_id = v_user, approver_id = v_user, user_id = v_user
      WHERE id = v_id;
 
-    SELECT rospbu_details, rospbu_fields INTO v_d, v_f FROM rospbu.usp_invoice_get_by_code('INV-ROSPBU-9006');
+    SELECT rospbu_details, rospbu_fields INTO v_d, v_f FROM latam_v3.usp_rospbu_invoice_get_by_code('INV-ROSPBU-9006');
     ASSERT v_d ->> 'document_type' = 'Factura' AND (v_d ->> 'urgent')::boolean AND (v_d ->> 'contains_vat')::boolean, 'rospbu_details: values';
     ASSERT (v_d ->> 'exempt_amount')::numeric = 5.5 AND v_d ->> 'authorization_code' = 'AC1' AND v_d ->> 'service_request_id' = 'SR1', 'rospbu_details: numbers / codes';
     ASSERT (v_d -> 'coding_user' ->> 'id')::uuid = v_user AND v_d -> 'bu_user' ->> 'name' IS NOT NULL
@@ -38,9 +38,9 @@ BEGIN
        AND v_d -> 'of_approver_5' = 'null'::jsonb, 'rospbu_details: OF number, payment term, Benef., OF approvers';
     -- rospbu_fields and the list keep their shape
     ASSERT NOT (v_f ? 'document_type'), 'rospbu_fields: unchanged (no detail values)';
-    ASSERT NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'rospbu.udt_invoice_list_result'::regtype::text::regclass
+    ASSERT NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'latam_v3.udt_rospbu_invoice_list_result'::regtype::text::regclass
                        AND attname = 'rospbu_details' AND NOT attisdropped), 'list result has no rospbu_details';
-    ASSERT rospbu.ufn_invoice_rospbu_details(gen_random_uuid()) IS NULL, 'unknown invoice: NULL';
+    ASSERT latam_v3.ufn_invoice_rospbu_details(gen_random_uuid()) IS NULL, 'unknown invoice: NULL';
     RAISE NOTICE 'test_rospbu_detail_values: all assertions passed';
 END;
 $$;

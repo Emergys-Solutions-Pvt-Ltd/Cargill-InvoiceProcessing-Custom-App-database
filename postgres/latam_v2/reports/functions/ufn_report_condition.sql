@@ -1,6 +1,6 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_condition - SQL condition of one report filter (report builder "Filters")
--- p_expr / p_type come from "LATAM_V2".ufn_report_catalog (trusted SQL); p_values is user input and enters the
+-- latam_v3.ufn_report_condition - SQL condition of one report filter (report builder "Filters")
+-- p_expr / p_type come from latam_v3.ufn_report_catalog (trusted SQL); p_values is user input and enters the
 -- result only as a quoted literal (format %L), checked against the field type first.
 -- p_values: the value list of the filter (any of them matches: equals / not-equals / contains / not-contains /
 --           starts-with; text compares case-insensitively). ufn_report_build builds it from a JSON list or from
@@ -13,13 +13,13 @@
 -- Date values: YYYY-MM-DD (always read as year-month-day, whatever the server DateStyle) or a relative value:
 --   TODAY, YESTERDAY, TOMORROW, THIS_WEEK / LAST_WEEK / NEXT_WEEK (also MONTH, QUARTER, YEAR, FISCAL_QUARTER, FISCAL_YEAR), LAST_N_DAYS:n, NEXT_N_DAYS:n,
 --   N_DAYS_AGO:n, LAST_N_WEEKS:n / NEXT_N_WEEKS:n (also MONTHS, QUARTERS, YEARS), CURRENT_AND_PREVIOUS_MONTH ...
---   (see "LATAM_V2".ufn_report_range). A relative value is a period: equals = inside it, less-than = before it,
+--   (see latam_v3.ufn_report_range). A relative value is a period: equals = inside it, less-than = before it,
 --   greater-than = after it, less-or-equal = up to its last day, greater-or-equal = from its first day.
 -- p_week_start: first day of the week for the week values (ufn_report_user_week_start); NULL = the default setting
 -- Errors: CA400 unknown operator for the type, missing / invalid value
--- Used by: "LATAM_V2".ufn_report_build
+-- Used by: latam_v3.ufn_report_build
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_condition(p_expr text, p_type text, p_operator text, p_values text[], p_label text, p_week_start integer DEFAULT NULL)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_condition(p_expr text, p_type text, p_operator text, p_values text[], p_label text, p_week_start integer DEFAULT NULL)
 RETURNS text
 LANGUAGE plpgsql
 STABLE
@@ -60,11 +60,11 @@ BEGIN
             WHEN 'not-equals' THEN
                 RETURN format('(%1$s IS NULL OR lower(%1$s::text) <> ALL (%2$L::text[]))', v_e, ARRAY(SELECT lower(x) FROM unnest(v_vals) x));
             WHEN 'contains' THEN
-                RETURN format('%s::text ILIKE ANY (%L::text[])', v_e, ARRAY(SELECT app.ufn_like_contains(x) FROM unnest(v_vals) x));
+                RETURN format('%s::text ILIKE ANY (%L::text[])', v_e, ARRAY(SELECT latam_v3.ufn_like_contains(x) FROM unnest(v_vals) x));
             WHEN 'not-contains' THEN
-                RETURN format('NOT coalesce(%s::text ILIKE ANY (%L::text[]), false)', v_e, ARRAY(SELECT app.ufn_like_contains(x) FROM unnest(v_vals) x));
+                RETURN format('NOT coalesce(%s::text ILIKE ANY (%L::text[]), false)', v_e, ARRAY(SELECT latam_v3.ufn_like_contains(x) FROM unnest(v_vals) x));
             WHEN 'starts-with' THEN
-                RETURN format('%s::text ILIKE ANY (%L::text[])', v_e, ARRAY(SELECT substr(app.ufn_like_contains(x), 2) FROM unnest(v_vals) x));
+                RETURN format('%s::text ILIKE ANY (%L::text[])', v_e, ARRAY(SELECT substr(latam_v3.ufn_like_contains(x), 2) FROM unnest(v_vals) x));
             ELSE NULL;
         END CASE;
         RAISE EXCEPTION 'Operator ''%'' is not available for the text field %.', v_op, p_label USING ERRCODE = 'CA400';
@@ -120,7 +120,7 @@ BEGIN
             v_tok[1] := regexp_replace(v_tok[1], '^(last|next)-n-(day|week|month|quarter|year|fiscal-quarter|fiscal-year)$', '\1-n-\2s');
             v_tok[1] := regexp_replace(v_tok[1], '^n-(day|days)-ago$', 'n-days-ago');
             BEGIN
-                SELECT * INTO v_r FROM "LATAM_V2".ufn_report_range(v_tok[1], v_tok[2]::integer, current_date, p_week_start);
+                SELECT * INTO v_r FROM latam_v3.ufn_report_range(v_tok[1], v_tok[2]::integer, current_date, p_week_start);
             EXCEPTION WHEN SQLSTATE 'CA400' THEN
                 RAISE EXCEPTION 'The filter on % has an unknown relative date ''%''.', p_label, v_val USING ERRCODE = 'CA400';
             END;

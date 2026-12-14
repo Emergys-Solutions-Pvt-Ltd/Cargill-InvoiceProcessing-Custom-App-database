@@ -1,10 +1,10 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_period_start - first day of the period of p_unit that contains p_day
+-- latam_v3.ufn_report_period_start - first day of the period of p_unit that contains p_day
 -- p_unit: week | month | quarter | year | fiscal-quarter | fiscal-year
 -- p_week_start: first day of the week (0 = Sunday ... 6); p_fy_start: first month of the fiscal year (1-12)
 -- Used by: ufn_report_range, ufn_report_build (date grouping)
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_period_start(p_unit text, p_day date, p_week_start integer DEFAULT 1, p_fy_start integer DEFAULT 1)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_period_start(p_unit text, p_day date, p_week_start integer DEFAULT 1, p_fy_start integer DEFAULT 1)
 RETURNS date
 LANGUAGE sql
 IMMUTABLE

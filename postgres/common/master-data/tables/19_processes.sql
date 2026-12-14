@@ -1,9 +1,9 @@
 -- =====================================================================
--- app.processes - Configuration > Processes (business processes handled by the apps)
+-- latam_v3.app_processes - Configuration > Processes (business processes handled by the apps)
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app.processes (
+CREATE TABLE IF NOT EXISTS latam_v3.app_processes (
     id          uuid DEFAULT gen_random_uuid() CONSTRAINT pk_processes PRIMARY KEY,
     code        varchar(30)     NOT NULL,                       -- e.g. FREIGHT-INV
     name        varchar(150)    NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS app.processes (
     updated_at  timestamptz(0)  NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_processes_code ON app.processes (lower(code));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_processes_name ON app.processes (lower(name));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_processes_code ON latam_v3.app_processes (lower(code));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_processes_name ON latam_v3.app_processes (lower(name));
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----

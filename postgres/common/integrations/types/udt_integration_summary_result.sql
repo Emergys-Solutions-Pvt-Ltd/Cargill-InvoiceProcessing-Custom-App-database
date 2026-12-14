@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_integration_summary_result - RESPONSE type: Synchronization dashboard of one integration
+-- latam_v3.udt_integration_summary_result - RESPONSE type: Synchronization dashboard of one integration
 -- Returned by: usp_integration_summary. last_job / active_job = udt_sync_job_result JSON (NULL when none).
 -- String columns are text so ROW(...)::type casts never fail on varchar lengths.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_integration_summary_result AS (
+CREATE TYPE latam_v3.udt_integration_summary_result AS (
     integration_id      uuid,
     last_status         text,
     last_attempt_at     timestamptz,

@@ -1,9 +1,9 @@
 -- =====================================================================
--- app_auth.users - platform users (Login, Settings / User Access Management)
+-- latam_v3.app_auth_users - platform users (Login, Settings / User Access Management)
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app_auth.users (
+CREATE TABLE IF NOT EXISTS latam_v3.app_auth_users (
     id              uuid DEFAULT gen_random_uuid() CONSTRAINT pk_users PRIMARY KEY,
     username        varchar(150)    NOT NULL,                       -- short login alias, e.g. "admin"
     email           varchar(255)    NOT NULL,
@@ -21,22 +21,22 @@ CREATE TABLE IF NOT EXISTS app_auth.users (
 );
 
 -- Case-insensitive uniqueness (emails / usernames are compared with lower())
-CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email    ON app_auth.users (lower(email));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username ON app_auth.users (lower(username));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email    ON latam_v3.app_auth_users (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username ON latam_v3.app_auth_users (lower(username));
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
 -- Example:
--- ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS phone varchar(30) NULL;
--- A user belongs to at most one team (app.teams, Settings > Configuration > Teams).
--- The FK fk_users_team is added in common/master-data/tables/05_teams.sql (app.teams is created after this file).
-ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS team_id uuid NULL;
-CREATE INDEX IF NOT EXISTS ix_users_team ON app_auth.users (team_id);
--- UI preferences of the user, one JSON object (changed by app_auth.usp_user_preferences_update; same shape as
+-- ALTER TABLE latam_v3.app_auth_users ADD COLUMN IF NOT EXISTS phone varchar(30) NULL;
+-- A user belongs to at most one team (latam_v3.app_teams, Settings > Configuration > Teams).
+-- The FK fk_users_team is added in common/master-data/tables/05_teams.sql (latam_v3.app_teams is created after this file).
+ALTER TABLE latam_v3.app_auth_users ADD COLUMN IF NOT EXISTS team_id uuid NULL;
+CREATE INDEX IF NOT EXISTS ix_users_team ON latam_v3.app_auth_users (team_id);
+-- UI preferences of the user, one JSON object (changed by latam_v3.usp_user_preferences_update; same shape as
 -- feature/database-devops-pgschema): { "language": "en" | "es", "defaultViews": { "<app module slug>": "<view id>" } }
-ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS preferences jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE latam_v3.app_auth_users ADD COLUMN IF NOT EXISTS preferences jsonb NOT NULL DEFAULT '{}'::jsonb;
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_users_preferences' AND conrelid = 'app_auth.users'::regclass) THEN
-        ALTER TABLE app_auth.users ADD CONSTRAINT ck_users_preferences CHECK (jsonb_typeof(preferences) = 'object');
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_users_preferences' AND conrelid = 'latam_v3.app_auth_users'::regclass) THEN
+        ALTER TABLE latam_v3.app_auth_users ADD CONSTRAINT ck_users_preferences CHECK (jsonb_typeof(preferences) = 'object');
     END IF;
 END $$;

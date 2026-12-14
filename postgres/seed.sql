@@ -10,7 +10,7 @@ SET client_min_messages = warning;
 BEGIN;
 
 -- ---------------- Applications & route modules ----------------
-INSERT INTO app.applications (code, name, description, db_schema) VALUES
+INSERT INTO latam_v3.app_applications (code, name, description, db_schema) VALUES
     ('GP',     'GP',     'General Payments',          'gpp'),
     ('sjo',    'SJO',    'SJO Invoice Processing',    'sjo'),
     ('rospbu', 'ROSPBU', 'ROSPBU Invoice Processing', 'rospbu');
@@ -27,16 +27,16 @@ INSERT INTO seed_modules VALUES
     ('rospbu',                 'rospbu', 'ROSPBU Invoice Processing', 'ROSPBU',                 'rospbu-invoice-report-invoice.pdf',  'ROSPBU Invoice Report'),
     ('rospbu-invoice-report',  'rospbu', 'ROSPBU Invoice Report',  'ROSPBU-INVOICE-REPORT',  'rospbu-invoice-report-invoice.pdf',  'ROSPBU Invoice Report');
 
-INSERT INTO app.app_modules (application_id, slug, name, invoice_prefix)
+INSERT INTO latam_v3.app_modules (application_id, slug, name, invoice_prefix)
 SELECT a.id, m.slug, m.name, m.prefix
-FROM seed_modules m JOIN app.applications a ON a.code = m.app_code
+FROM seed_modules m JOIN latam_v3.app_applications a ON a.code = m.app_code
 ORDER BY a.id, m.slug = m.app_code DESC, m.slug;
 
-INSERT INTO app.app_settings (module_id, enable_notifications, max_invoices_limit)
-SELECT id, true, 100 FROM app.app_modules;
+INSERT INTO latam_v3.app_settings (module_id, enable_notifications, max_invoices_limit)
+SELECT id, true, 100 FROM latam_v3.app_modules;
 
 -- ---------------- Users ----------------
-INSERT INTO app_auth.users (username, email, name, role, status, auth_provider, password_hash)
+INSERT INTO latam_v3.app_auth_users (username, email, name, role, status, auth_provider, password_hash)
 SELECT u.username, u.email, u.name, u.role, u.status, u.provider,
        CASE WHEN u.provider = 'LOCAL' THEN '$2b$12$A3yomF4wcaww9xkpI2SaAeg1/aZuIfJp1FXSrK4KINCYvOOS/GAiO' END
 FROM (VALUES
@@ -59,7 +59,7 @@ FROM (VALUES
     ('nerina_mejias@cargill.com',    'nerina_mejias@cargill.com',    'Nerina Mejias',    'User', 'Active',    'AD')
 ) AS u (username, email, name, role, status, provider);
 
-INSERT INTO app_auth.user_applications (user_id, application_id)
+INSERT INTO latam_v3.app_auth_user_applications (user_id, application_id)
 SELECT u.id, a.id
 FROM (VALUES
     ('admin@cargill.com', 'GP'), ('admin@cargill.com', 'sjo'), ('admin@cargill.com', 'rospbu'),
@@ -78,15 +78,15 @@ FROM (VALUES
     ('maira_corvalan@cargill.com', 'GP'),
     ('nerina_mejias@cargill.com', 'sjo')
 ) AS x (email, app_code)
-JOIN app_auth.users u        ON u.email = x.email
-JOIN app.applications a ON a.code = x.app_code;
+JOIN latam_v3.app_auth_users u        ON u.email = x.email
+JOIN latam_v3.app_applications a ON a.code = x.app_code;
 
 -- ---------------- Teams & per-module team members ----------------
-INSERT INTO app.teams (name) VALUES ('Reception Team'), ('Support Team'), ('Finance Team'), ('Operations Team');
+INSERT INTO latam_v3.app_teams (name) VALUES ('Reception Team'), ('Support Team'), ('Finance Team'), ('Operations Team');
 
-INSERT INTO app.app_team_members (module_id, team_id, user_id, name, email, alias)
+INSERT INTO latam_v3.app_team_members (module_id, team_id, user_id, name, email, alias)
 SELECT m.id, t.id, u.id, x.name, x.email, x.alias
-FROM app.app_modules m
+FROM latam_v3.app_modules m
 CROSS JOIN (VALUES
     (1, 'Leandra Vazquez',  'leandra_vazquez@cargill.com',  'lvazquez',    'Reception Team'),
     (2, 'Enzo Denaro',      'enzo_denaro@cargill.com',      'edenaro',     'Support Team'),
@@ -95,19 +95,19 @@ CROSS JOIN (VALUES
     (5, 'Giuliana Baccala', 'giuliana_baccala@cargill.com', 'gbaccala',    'Reception Team'),
     (6, 'Pedro Beltramino', 'pedro_beltramino@cargill.com', 'pbeltramino', 'Support Team')
 ) AS x (ord, name, email, alias, team)
-JOIN app.teams t      ON t.name = x.team
-LEFT JOIN app_auth.users u ON u.email = x.email
+JOIN latam_v3.app_teams t      ON t.name = x.team
+LEFT JOIN latam_v3.app_auth_users u ON u.email = x.email
 ORDER BY m.id, x.ord;
 
 -- ---------------- Vendors & stations ----------------
-INSERT INTO app.vendors (legal_name, cuit) VALUES
+INSERT INTO latam_v3.app_vendors (legal_name, cuit) VALUES
     ('Molinos Agro S.A.',        '30-50001234-9'),
     ('Vicentin S.A.I.C.',        '30-61234567-2'),
     ('Terminal Quequén S.A.',    '30-71122334-5'),
     ('Cargill Logistics S.R.L.', '30-50009876-1'),
     ('Aceitera General Deheza',  '30-50003456-8');
 
-INSERT INTO app.country_stations (country_code, station_name) VALUES
+INSERT INTO latam_v3.app_country_stations (country_code, station_name) VALUES
     ('ARG', 'Rosario Port'), ('ARG', 'Bahía Blanca'), ('BRA', 'Santos Terminal'),
     ('URU', 'Nueva Palmira'), ('PAR', 'Villeta Dock');
 
@@ -124,16 +124,16 @@ COMMIT;
 -- Emails the invoice PDFs were received through (Invoice Details > PDF preview > Email)
 \ir seed_source_emails.sql
 
-SELECT 'applications' AS tbl, count(*) AS row_count FROM app.applications
-UNION ALL SELECT 'app_modules', count(*) FROM app.app_modules
-UNION ALL SELECT 'users', count(*) FROM app_auth.users
-UNION ALL SELECT 'gpp_invoices', count(*) FROM gpp.gpp_invoices
-UNION ALL SELECT 'sjo_invoices', count(*) FROM sjo.sjo_invoices
-UNION ALL SELECT 'rospbu_invoices', count(*) FROM rospbu.rospbu_invoices
-UNION ALL SELECT 'invoice_attachments (all apps)', (SELECT count(*) FROM gpp.invoice_attachments) + (SELECT count(*) FROM sjo.invoice_attachments) + (SELECT count(*) FROM rospbu.invoice_attachments)
-UNION ALL SELECT 'invoice_ccpps (gpp)', count(*) FROM gpp.invoice_ccpps
-UNION ALL SELECT 'invoice_source_emails (all apps)', (SELECT count(*) FROM gpp.invoice_source_emails) + (SELECT count(*) FROM sjo.invoice_source_emails) + (SELECT count(*) FROM rospbu.invoice_source_emails)
-UNION ALL SELECT 'countries / states / cities', (SELECT count(*) FROM app.countries) + (SELECT count(*) FROM app.states) + (SELECT count(*) FROM app.cities)
-UNION ALL SELECT 'business_units', count(*) FROM app.business_units
-UNION ALL SELECT 'statuses', count(*) FROM app.statuses
-UNION ALL SELECT 'processes', count(*) FROM app.processes;
+SELECT 'applications' AS tbl, count(*) AS row_count FROM latam_v3.app_applications
+UNION ALL SELECT 'app_modules', count(*) FROM latam_v3.app_modules
+UNION ALL SELECT 'users', count(*) FROM latam_v3.app_auth_users
+UNION ALL SELECT 'gpp_invoices', count(*) FROM latam_v3.gpp_invoices
+UNION ALL SELECT 'sjo_invoices', count(*) FROM latam_v3.sjo_invoices
+UNION ALL SELECT 'rospbu_invoices', count(*) FROM latam_v3.rospbu_invoices
+UNION ALL SELECT 'invoice_attachments (all apps)', (SELECT count(*) FROM latam_v3.invoice_attachments)
+UNION ALL SELECT 'invoice_ccpps (gpp)', count(*) FROM latam_v3.gpp_invoice_ccpps
+UNION ALL SELECT 'invoice_source_emails (all apps)', (SELECT count(*) FROM latam_v3.gpp_invoice_source_emails) + (SELECT count(*) FROM latam_v3.sjo_invoice_source_emails) + (SELECT count(*) FROM latam_v3.rospbu_invoice_source_emails)
+UNION ALL SELECT 'countries / states / cities', (SELECT count(*) FROM latam_v3.app_countries) + (SELECT count(*) FROM latam_v3.app_states) + (SELECT count(*) FROM latam_v3.app_cities)
+UNION ALL SELECT 'business_units', count(*) FROM latam_v3.app_business_units
+UNION ALL SELECT 'statuses', count(*) FROM latam_v3.app_statuses
+UNION ALL SELECT 'processes', count(*) FROM latam_v3.app_processes;

@@ -1,10 +1,10 @@
 -- =====================================================================
--- rospbu.udt_invoice_rospbu_details_result - RESPONSE type: stored ROSPBU detail values of one invoice that the invoice /
+-- latam_v3.udt_invoice_rospbu_details_result - RESPONSE type: stored ROSPBU detail values of one invoice that the invoice /
 -- rospbu_fields parts do not carry (H-PB-PD-001). Element of udt_invoice_detail_result.rospbu_details (DETAIL only; not in the list).
--- User references are jsonb {id, name} (NULL when not set). Plain keys are the rospbu.rospbu_invoices column names.
+-- User references are jsonb {id, name} (NULL when not set). Plain keys are the latam_v3.rospbu_invoices column names.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE rospbu.udt_invoice_rospbu_details_result AS (
+CREATE TYPE latam_v3.udt_invoice_rospbu_details_result AS (
     document_type             varchar(100),
     sub_process               varchar(100),
     record_type               varchar(100),

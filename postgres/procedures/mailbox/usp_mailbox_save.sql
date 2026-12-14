@@ -1,9 +1,9 @@
 -- =====================================================================
--- app.usp_mailbox_save - create (p_mailbox_id NULL) or update (full replace) a registered mailbox
+-- latam_v3.usp_mailbox_save - create (p_mailbox_id NULL) or update (full replace) a registered mailbox
 -- Request:  p_mailbox_id (NULL = create), p_address (stored as received, trimmed; the backend
 --           lowercases it), p_folder (NULL / blank = 'inbox'; format is validated by the backend),
 --           p_module_slug (target app module, required), p_is_active (NULL = true)
--- Response: app.udt_mailbox_detail_result (the saved mailbox)
+-- Response: latam_v3.udt_mailbox_detail_result (the saved mailbox)
 -- Behaviour: create needs an active module of an active application. Update also accepts the
 --            mailbox's CURRENT module when that module or its application is now inactive (D-016).
 --            When address or folder changes (exact comparison), delta_link, last_polled_at and
@@ -14,14 +14,14 @@
 --           CA404 mailbox not found
 --           CA409 address + folder already registered (case-insensitive)
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_mailbox_save(
+CREATE OR REPLACE FUNCTION latam_v3.usp_mailbox_save(
     p_mailbox_id    uuid,
     p_address       text,
     p_folder        text    DEFAULT 'inbox',
     p_module_slug   text    DEFAULT NULL,
     p_is_active     boolean DEFAULT true
 )
-RETURNS app.udt_mailbox_detail_result
+RETURNS latam_v3.udt_mailbox_detail_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
@@ -54,7 +54,7 @@ BEGIN
 
     IF v_id IS NOT NULL THEN
         SELECT address, folder, module_id INTO v_current_address, v_current_folder, v_current_module_id
-        FROM app.mailboxes WHERE id = v_id FOR UPDATE;
+        FROM latam_v3.app_mailboxes WHERE id = v_id FOR UPDATE;
         IF NOT FOUND THEN
             RAISE EXCEPTION 'Mailbox not found.' USING ERRCODE = 'CA404';
         END IF;
@@ -62,8 +62,8 @@ BEGIN
 
     SELECT m.id, (m.is_active AND a.is_active)
     INTO v_module_id, v_module_active
-    FROM app.app_modules m
-    JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.app_modules m
+    JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE m.slug = v_slug;
     -- D-016: an update may keep its current module even when it is now inactive
     IF v_module_id IS NULL
@@ -71,7 +71,7 @@ BEGIN
         RAISE EXCEPTION 'Unknown or inactive target application ''%''.', v_slug USING ERRCODE = 'CA400';
     END IF;
 
-    IF EXISTS (SELECT 1 FROM app.mailboxes
+    IF EXISTS (SELECT 1 FROM latam_v3.app_mailboxes
                WHERE lower(address) = lower(v_address) AND lower(folder) = lower(v_folder)
                  AND (v_id IS NULL OR id <> v_id)) THEN
         RAISE EXCEPTION 'A mailbox with this address and folder already exists.' USING ERRCODE = 'CA409';
@@ -79,13 +79,13 @@ BEGIN
 
     BEGIN
         IF v_id IS NULL THEN
-            INSERT INTO app.mailboxes (address, folder, module_id, is_active)
+            INSERT INTO latam_v3.app_mailboxes (address, folder, module_id, is_active)
             VALUES (v_address, v_folder, v_module_id, coalesce(p_is_active, true))
             RETURNING id INTO v_id;
         ELSE
             v_location_changed := v_address IS DISTINCT FROM v_current_address
                                OR v_folder IS DISTINCT FROM v_current_folder;
-            UPDATE app.mailboxes
+            UPDATE latam_v3.app_mailboxes
                SET address        = v_address,
                    folder         = v_folder,
                    module_id      = v_module_id,
@@ -101,6 +101,6 @@ BEGIN
             RAISE EXCEPTION 'A mailbox with this address and folder already exists.' USING ERRCODE = 'CA409';
     END;
 
-    RETURN app.ufn_mailbox_row(v_id);
+    RETURN latam_v3.ufn_mailbox_row(v_id);
 END;
 $$;

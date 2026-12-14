@@ -1,13 +1,13 @@
 -- GENERATED from common/invoices/templates/tables/41_invoice_line_items.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
 -- =====================================================================
--- rospbu.invoice_line_items - ROSPBU Invoice Overview line items (Código, Descripción, Cantidad, ...)
--- Depends on: rospbu.rospbu_invoices
+-- latam_v3.rospbu_invoice_line_items - ROSPBU Invoice Overview line items (Código, Descripción, Cantidad, ...)
+-- Depends on: latam_v3.rospbu_invoices
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS rospbu.invoice_line_items (
+CREATE TABLE IF NOT EXISTS latam_v3.rospbu_invoice_line_items (
     id                  uuid DEFAULT gen_random_uuid() CONSTRAINT pk_rospbu_line_items PRIMARY KEY,
-    invoice_id          uuid         NOT NULL CONSTRAINT fk_rospbu_line_items_invoice REFERENCES rospbu.rospbu_invoices (id) ON DELETE CASCADE,
+    invoice_id          uuid         NOT NULL CONSTRAINT fk_rospbu_line_items_invoice REFERENCES latam_v3.rospbu_invoices (id) ON DELETE CASCADE,
     line_no             integer         NOT NULL,
     code                varchar(50)     NULL,               -- codigo
     description         varchar(500)    NULL,               -- descripcion

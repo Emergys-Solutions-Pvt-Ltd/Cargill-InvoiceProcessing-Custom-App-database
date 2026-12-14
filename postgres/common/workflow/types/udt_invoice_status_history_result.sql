@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_invoice_status_history_result - RESPONSE type of app.usp_invoice_status_history_list
+-- latam_v3.udt_invoice_status_history_result - RESPONSE type of latam_v3.usp_invoice_status_history_list
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_invoice_status_history_result AS (
+CREATE TYPE latam_v3.udt_invoice_status_history_result AS (
     id              uuid,
     from_status     varchar(60),
     to_status       varchar(60),

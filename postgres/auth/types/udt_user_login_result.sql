@@ -1,9 +1,9 @@
 -- =====================================================================
--- app_auth.udt_user_login_result - RESPONSE type: user plus password hash, for login only
+-- latam_v3.udt_user_login_result - RESPONSE type: user plus password hash, for login only
 -- Returned by: usp_user_get_for_login
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app_auth.udt_user_login_result AS (
+CREATE TYPE latam_v3.udt_user_login_result AS (
     id               uuid,
     username         varchar(150),
     name             varchar(200),

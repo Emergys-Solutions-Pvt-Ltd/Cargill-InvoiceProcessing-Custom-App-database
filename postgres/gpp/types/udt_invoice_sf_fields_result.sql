@@ -1,10 +1,10 @@
 -- =====================================================================
--- gpp.udt_invoice_sf_fields_result - RESPONSE type: the legacy SF "GP Invoice" fields
+-- latam_v3.udt_gpp_invoice_sf_fields_result - RESPONSE type: the legacy SF "GP Invoice" fields
 -- Element of udt_invoice_detail_result.sf_fields (NULL when the invoice has no row yet -
 -- every column defaults false/NULL, so this is created lazily on first save, not on invoice create).
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE gpp.udt_invoice_sf_fields_result AS (
+CREATE TYPE latam_v3.udt_gpp_invoice_sf_fields_result AS (
     invoice_1a_2a_cancel            varchar(50),
     first_invoice_number_cancel     varchar(5),
     second_invoice_number_cancel    varchar(8),

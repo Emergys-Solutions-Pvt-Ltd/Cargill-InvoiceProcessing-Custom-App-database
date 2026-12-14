@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_workflow_transition_result - RESPONSE type: a transition rule with display names
+-- latam_v3.udt_workflow_transition_result - RESPONSE type: a transition rule with display names
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_workflow_transition_result AS (
+CREATE TYPE latam_v3.udt_workflow_transition_result AS (
     id                          uuid,
     actor_role_id               uuid,
     actor_role_code             varchar(40),

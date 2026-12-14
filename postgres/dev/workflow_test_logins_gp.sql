@@ -9,7 +9,7 @@
 -- =====================================================================
 DO $$
 DECLARE
-    v_hash  text := (SELECT password_hash FROM app_auth.users WHERE lower(email) = 'gp.user@cargill.com' AND auth_provider = 'LOCAL');
+    v_hash  text := (SELECT password_hash FROM latam_v3.app_auth_users WHERE lower(email) = 'gp.user@cargill.com' AND auth_provider = 'LOCAL');
     v_rows  integer;
 BEGIN
     IF coalesce(host(inet_server_addr()), 'local') NOT IN ('127.0.0.1', '::1', 'local') THEN
@@ -19,7 +19,7 @@ BEGIN
         RAISE NOTICE 'Seeded demo user GP.user@cargill.com (LOCAL, with password) not found: GP test logins not set.';
         RETURN;
     END IF;
-    UPDATE app_auth.users
+    UPDATE latam_v3.app_auth_users
        SET auth_provider = 'LOCAL', password_hash = v_hash, updated_at = now()
      WHERE email LIKE 'wft.gp.%@example.test'
        AND (auth_provider <> 'LOCAL' OR password_hash IS DISTINCT FROM v_hash);

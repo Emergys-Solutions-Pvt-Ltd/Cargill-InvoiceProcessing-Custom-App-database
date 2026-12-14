@@ -26,6 +26,27 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-14 — LATAM_V3: one schema `latam_v3`, old schemas untouched (Feature: latam-v3)
+**Agent:** database-agent (PD) · **Status:** Done on LOCAL (scratch + cargill_dev) · **Handoffs:** H-PO-PD-012, H-PD-PB-011
+
+### What changed
+- `deploy_schema.sql` builds only `latam_v3` (drop loop restricted to it, 6 one-time migrations removed); `reset_schema.sql` drops only `latam_v3`
+- every object renamed from `NAME-MAP.csv` (66 tables, 192 routines, 87 types, 6 views, 9 triggers) by `shared/tools/latam_v3_convert.py`; templates + generator output regenerated (`--check` clean)
+- NEW `common/invoices/tables/43_invoice_attachments.sql`: ONE table for all apps (`app_code`), no FK to the invoice tables; the per-app attachments template / files are gone; `usp_<app>_attachment_*` filter by `app_code`
+- audit trigger passes the app key (`TG_ARGV[0]`) instead of `TG_TABLE_SCHEMA`; dynamic SQL (52 `EXECUTE` sites), `app_master_data_entities` rows, config-audit trigger names rewritten
+- `statuses.code` / invoice `status` are varchar(60) in the CREATE blocks (the widen migration is gone)
+- NEW `migrate_to_latam_v3.sql` (copy old -> new, guarded, re-runnable with `-v reload=1`), NEW `tests/test_latam_v3_copy.sql`; `shared/tools` field-access generators emit latam_v3 names
+- `seed_master_data.sql`: removed the update of the legacy `app.invoices` table
+
+### Cross-repo impact
+- backend: schema / routine names only (see H-PD-PB-011); API unchanged; frontend none
+
+### New env vars / dependencies / commands for the user
+- `psql -f postgres/deploy_schema.sql` then `psql -f postgres/migrate_to_latam_v3.sql` (old schemas stay; drop them only on the user's word)
+
+### Still to do / known issues
+- no role restrictions yet (PUBLIC EXECUTE, user decision D6); old `main` suite `test_invoice_audit` counts triggers by name only and sees 6 instead of 3 while both worlds exist (test artifact)
+
 ## 2026-12-14 — ROSPBU: 14 columns (OF number, OF approvers 1-10, Benef. Alternativo, Plazo de Pago) + regenerated rules (Feature: rospbu-field-access)
 **Agent:** database-agent (PD) · **Status:** Done · **Handoffs:** H-PO-PD-010, H-PD-PB-010
 

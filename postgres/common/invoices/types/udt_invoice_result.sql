@@ -1,5 +1,5 @@
 -- =====================================================================
--- app.udt_invoice_result - RESPONSE type: invoice header (Invoices grid row / Invoice Detail)
+-- latam_v3.udt_invoice_result - RESPONSE type: invoice header (Invoices grid row / Invoice Detail)
 -- Nested in udt_invoice_list_result and udt_invoice_detail_result.
 -- pdf_* columns describe the primary attachment (NULL when the invoice has none).
 -- process / origin / destination / team (stage) / assigned user / claim / FileNet are the
@@ -10,7 +10,7 @@
 -- integration sync job - read-only / derived, not stored.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_invoice_result AS (
+CREATE TYPE latam_v3.udt_invoice_result AS (
     id                           uuid,
     invoice_code                 varchar(60),
     module_slug                  varchar(100),
@@ -58,6 +58,6 @@ CREATE TYPE app.udt_invoice_result AS (
     updated_by                   uuid,
     updated_by_name              varchar(200),
     is_manual                    boolean,
-    row_version                  integer,       -- optimistic lock: send as p_expected_version to app.usp_invoice_transition
+    row_version                  integer,       -- optimistic lock: send as p_expected_version to latam_v3.usp_invoice_transition
     stage                        varchar(60)    -- GP Stage; NULL for SJO / ROSPBU
 );

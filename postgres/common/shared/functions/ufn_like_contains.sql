@@ -1,9 +1,9 @@
 -- =====================================================================
--- app.ufn_like_contains - turns user search text into a literal "contains" ILIKE pattern.
+-- latam_v3.ufn_like_contains - turns user search text into a literal "contains" ILIKE pattern.
 -- Escapes \ % _ so they match themselves (backslash is PostgreSQL's default LIKE escape).
 -- Returns NULL for NULL / blank input so callers can skip the filter.
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_like_contains(p_search text)
+CREATE OR REPLACE FUNCTION latam_v3.ufn_like_contains(p_search text)
 RETURNS text
 LANGUAGE sql
 IMMUTABLE

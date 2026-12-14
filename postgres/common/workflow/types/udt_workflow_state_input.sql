@@ -1,9 +1,9 @@
 -- =====================================================================
--- app.udt_workflow_state_input - REQUEST type (jsonb) for app.usp_workflow_state_save (id NULL = create)
--- status_code must exist in app.statuses (Configuration > Statuses); matched case-insensitively.
+-- latam_v3.udt_workflow_state_input - REQUEST type (jsonb) for latam_v3.usp_workflow_state_save (id NULL = create)
+-- status_code must exist in latam_v3.app_statuses (Configuration > Statuses); matched case-insensitively.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_workflow_state_input AS (
+CREATE TYPE latam_v3.udt_workflow_state_input AS (
     id                      uuid,
     status_code             varchar(60),
     kind                    varchar(10),

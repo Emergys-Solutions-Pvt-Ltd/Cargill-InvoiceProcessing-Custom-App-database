@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_integration_result - RESPONSE type: an integration (never the secret itself)
+-- latam_v3.udt_integration_result - RESPONSE type: an integration (never the secret itself)
 -- Returned by: usp_integration_list / _get / _save / _due_list (built by ufn_integration_row).
 -- String columns are text so ROW(...)::type casts never fail on varchar lengths.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_integration_result AS (
+CREATE TYPE latam_v3.udt_integration_result AS (
     id                  uuid,
     provider_type       text,
     name                text,

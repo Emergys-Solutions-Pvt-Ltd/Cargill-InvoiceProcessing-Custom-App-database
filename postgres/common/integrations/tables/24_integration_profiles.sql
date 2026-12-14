@@ -1,17 +1,17 @@
 -- =====================================================================
--- app.integration_profiles - what to extract from an integration and where it goes
+-- latam_v3.app_integration_profiles - what to extract from an integration and where it goes
 -- One profile per target app module (e.g. General Payments, SJO): provider-specific
 -- extraction settings (OData entity set, $filter, $select ...), the mapping of source fields
 -- to the application's invoice fields, and the incremental cursor (watermark).
--- Depends on: app.integrations, app.app_modules
+-- Depends on: latam_v3.app_integrations, latam_v3.app_modules
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app.integration_profiles (
+CREATE TABLE IF NOT EXISTS latam_v3.app_integration_profiles (
     id                      uuid DEFAULT gen_random_uuid() CONSTRAINT pk_integration_profiles PRIMARY KEY,
     integration_id          uuid         NOT NULL CONSTRAINT fk_integration_profiles_integration
-                                            REFERENCES app.integrations (id) ON DELETE CASCADE,
-    module_id               uuid         NOT NULL CONSTRAINT fk_integration_profiles_module REFERENCES app.app_modules (id),
+                                            REFERENCES latam_v3.app_integrations (id) ON DELETE CASCADE,
+    module_id               uuid         NOT NULL CONSTRAINT fk_integration_profiles_module REFERENCES latam_v3.app_modules (id),
     name                    varchar(100)    NOT NULL,
     is_active               boolean         NOT NULL DEFAULT true,
     settings                jsonb           NOT NULL DEFAULT '{}'::jsonb,   -- provider-specific extraction settings
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS app.integration_profiles (
     CONSTRAINT ck_integration_profiles_mapping  CHECK (jsonb_typeof(field_mapping) = 'object')
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_integration_profiles_name ON app.integration_profiles (integration_id, lower(name));
-CREATE INDEX IF NOT EXISTS ix_integration_profiles_module ON app.integration_profiles (module_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_integration_profiles_name ON latam_v3.app_integration_profiles (integration_id, lower(name));
+CREATE INDEX IF NOT EXISTS ix_integration_profiles_module ON latam_v3.app_integration_profiles (module_id);
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----

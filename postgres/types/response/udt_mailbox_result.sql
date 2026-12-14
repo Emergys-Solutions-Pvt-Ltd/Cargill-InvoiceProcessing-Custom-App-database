@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_mailbox_result - RESPONSE type: a mailbox the poller reads
+-- latam_v3.udt_mailbox_result - RESPONSE type: a mailbox the poller reads
 -- Returned by: usp_mailbox_get_active
 -- delta_link NULL = the next poll does a full sync of the folder.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_mailbox_result AS (
+CREATE TYPE latam_v3.udt_mailbox_result AS (
     id              uuid,
     address         varchar(255),
     folder          varchar(255),

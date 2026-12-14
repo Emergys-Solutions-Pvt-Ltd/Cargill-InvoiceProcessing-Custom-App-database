@@ -1,17 +1,17 @@
 -- =====================================================================
--- app.mailbox_emails - one row per email read from an app.mailboxes folder
+-- latam_v3.app_mailbox_emails - one row per email read from an latam_v3.app_mailboxes folder
 -- Shown on the module's Inbox page. graph_message_id is unique, so reading the
 -- same message twice (retry, restart, delta resync) never creates a duplicate.
 -- The body is kept as plain text only, so it can be shown without rendering
 -- sender-controlled HTML (same rule as app.invoice_source_emails).
 -- status: New -> Processed (invoice created, invoice_id set) | Ignored | Failed
--- Depends on: app.mailboxes. invoice_id is app-specific after the invoice split, so it has no FK.
+-- Depends on: latam_v3.app_mailboxes. invoice_id is app-specific after the invoice split, so it has no FK.
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app.mailbox_emails (
+CREATE TABLE IF NOT EXISTS latam_v3.app_mailbox_emails (
     id                  uuid DEFAULT gen_random_uuid() CONSTRAINT pk_mailbox_emails PRIMARY KEY,
-    mailbox_id          uuid         NOT NULL CONSTRAINT fk_mailbox_emails_mailbox REFERENCES app.mailboxes (id),
+    mailbox_id          uuid         NOT NULL CONSTRAINT fk_mailbox_emails_mailbox REFERENCES latam_v3.app_mailboxes (id),
     graph_message_id    varchar(500)    NOT NULL,                       -- Microsoft Graph message id
     internet_message_id varchar(500)    NULL,                           -- RFC 5322 Message-ID header
     from_name           varchar(150)    NULL,
@@ -32,11 +32,11 @@ CREATE TABLE IF NOT EXISTS app.mailbox_emails (
 );
 
 -- Inbox page: newest first within a mailbox, optionally filtered by status
-CREATE INDEX IF NOT EXISTS ix_mailbox_emails_mailbox_received ON app.mailbox_emails (mailbox_id, received_at DESC);
-CREATE INDEX IF NOT EXISTS ix_mailbox_emails_status ON app.mailbox_emails (mailbox_id, status);
+CREATE INDEX IF NOT EXISTS ix_mailbox_emails_mailbox_received ON latam_v3.app_mailbox_emails (mailbox_id, received_at DESC);
+CREATE INDEX IF NOT EXISTS ix_mailbox_emails_status ON latam_v3.app_mailbox_emails (mailbox_id, status);
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
 -- G1: set when the attachment loop for this email has finished (even if every file was skipped);
 -- NULL + has_attachments = attachments still to be saved (retried by the poller)
-ALTER TABLE app.mailbox_emails ADD COLUMN IF NOT EXISTS attachments_saved_at timestamptz(0) NULL;
+ALTER TABLE latam_v3.app_mailbox_emails ADD COLUMN IF NOT EXISTS attachments_saved_at timestamptz(0) NULL;
 

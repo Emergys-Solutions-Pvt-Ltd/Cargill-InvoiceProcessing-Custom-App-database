@@ -1,5 +1,5 @@
 -- =====================================================================
--- app.workflow_guards - conditions a transition can require (guard_codes on app.workflow_transitions)
+-- latam_v3.app_workflow_guards - conditions a transition can require (guard_codes on latam_v3.app_workflow_transitions)
 -- The value checked is p_payload ->> payload_key when the request carries that key, else the invoice
 -- column column_name (read from to_jsonb(invoice); a missing column reads as NULL, so the guard fails).
 --   check_kind TRUE (value is true), NOT_TRUE (absent or false), NOT_EMPTY, EMPTY, EQUALS (expected_value, case-insensitive)
@@ -7,7 +7,7 @@
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS app.workflow_guards (
+CREATE TABLE IF NOT EXISTS latam_v3.app_workflow_guards (
     id              uuid DEFAULT gen_random_uuid() CONSTRAINT pk_workflow_guards PRIMARY KEY,
     code            varchar(40)     NOT NULL CONSTRAINT uq_workflow_guards_code UNIQUE,
     name            varchar(150)    NOT NULL,                   -- shown in "Required before this change: <name>"
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS app.workflow_guards (
     CONSTRAINT ck_workflow_guards_expected CHECK ((check_kind = 'EQUALS') = (expected_value IS NOT NULL))
 );
 
-INSERT INTO app.workflow_guards (code, name, description, payload_key, column_name, check_kind, expected_value) VALUES
+INSERT INTO latam_v3.app_workflow_guards (code, name, description, payload_key, column_name, check_kind, expected_value) VALUES
     ('CODING_COMPLETE',   'Coding Complete',            'Coding lines entered and Coding Complete ticked (ROSPBU-BR-045)', 'coding_complete',  'coding_complete',  'TRUE',      NULL),
     ('SKIP_APPROVAL',     'Skip Approval',              'Skip Approval ticked',                                           'skip_approval',    'skip_approval',    'TRUE',      NULL),
     ('NOT_SKIP_APPROVAL', 'Skip Approval not ticked',   'Skip Approval not ticked',                                       'skip_approval',    'skip_approval',    'NOT_TRUE',  NULL),

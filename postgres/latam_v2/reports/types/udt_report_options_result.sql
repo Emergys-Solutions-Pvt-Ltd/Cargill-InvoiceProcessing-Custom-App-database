@@ -1,10 +1,10 @@
 -- =====================================================================
--- "LATAM_V2".udt_report_options_result - RESPONSE type: the run-page options of one report kind (Salesforce "Summarize information by",
+-- latam_v3.udt_report_options_result - RESPONSE type: the run-page options of one report kind (Salesforce "Summarize information by",
 -- "Show", "Time Frame" Date Field + Range), as the requesting user sees them. One row.
 -- Returned by: usp_report_options
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE "LATAM_V2".udt_report_options_result AS (
+CREATE TYPE latam_v3.udt_report_options_result AS (
     report_type    text,
     date_fields    jsonb,     -- [{ "key", "label", "type": date | datetime }] every date / datetime field of the kind (time frame Date Field)
     ranges         jsonb,     -- [{ "key", "label", "needsN", "fixedN", "needsDates", "group", "from", "to" }] (see usp_report_range_list)

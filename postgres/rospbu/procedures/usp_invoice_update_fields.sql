@@ -1,30 +1,30 @@
 -- =====================================================================
--- rospbu.usp_invoice_update_fields - ROSPBU Invoice Details "Save" as a patch, with the field access check inside the database
--- (H-PO-PD-009; same contract as rospbu.usp_invoice_update_fields / sjo.usp_invoice_update_fields). Hand-written, ROSPBU only.
+-- latam_v3.usp_rospbu_invoice_update_fields - ROSPBU Invoice Details "Save" as a patch, with the field access check inside the database
+-- (H-PO-PD-009; same contract as latam_v3.usp_rospbu_invoice_update_fields / latam_v3.usp_sjo_invoice_update_fields). Hand-written, ROSPBU only.
 -- Request:  p_invoice_code
 --           p_fields: jsonb object, keys = column names from c_fields below (the ROSPBU EDITABLE / REQUIRED columns of the field access
 --                     rules + the ROSPBU Invoice Edit fields of today's screen), plus "cuit". Only keys present are touched; null or ''
 --                     clears (booleans -> false; retencion -> 'No aplica'; amount / currency_code cannot be cleared). A value equal to
 --                     the stored one is not an edit.
---                     "cuit" re-points vendor_id to the existing app.vendors row with that CUIT (digits compared; no vendor is created
+--                     "cuit" re-points vendor_id to the existing latam_v3.app_vendors row with that CUIT (digits compared; no vendor is created
 --                     or edited); null clears the vendor. Access key = "cuit".
 --           p_updated_by: the user saving (actor of the access check and of the audit lines)
 --           p_expected_version: optional row_version; CA409 when the invoice changed meanwhile
--- Access:   app role Admin (app_auth.users.role, read here): no check. Others: per field the access of
---           app.usp_field_access_get('rospbu', ..., 'invoice_details') on the stored invoice (screen default HIDDEN). A CHANGED field must
+-- Access:   app role Admin (latam_v3.app_auth_users.role, read here): no check. Others: per field the access of
+--           latam_v3.usp_field_access_get('rospbu', ..., 'invoice_details') on the stored invoice (screen default HIDDEN). A CHANGED field must
 --           be EDITABLE or REQUIRED; REQUIRED fields sent in p_fields must be non-empty after the save (null, '' or false = empty).
 -- Not here: status (usp_invoice_transition), assigned_user_id / per-invoice assignees (usp_invoice_assignee_set) and the Salesforce
 --           parts without a ROSPBU column (Pais de destino, Total sin descuento, Compania, Skip Approval, Delegated Approver, Vendor e-mails).
--- Response: app.udt_row_count_result (1 = saved, 0 = nothing changed; row_version + 1 only when something changed).
--- Errors:   CA400 as rospbu.usp_invoice_update_fields (MESSAGE one line, DETAIL = '{"fieldErrors": {...}}'); CA404; CA409
+-- Response: latam_v3.udt_row_count_result (1 = saved, 0 = nothing changed; row_version + 1 only when something changed).
+-- Errors:   CA400 as latam_v3.usp_rospbu_invoice_update_fields (MESSAGE one line, DETAIL = '{"fieldErrors": {...}}'); CA404; CA409
 -- =====================================================================
-CREATE OR REPLACE FUNCTION rospbu.usp_invoice_update_fields(
+CREATE OR REPLACE FUNCTION latam_v3.usp_rospbu_invoice_update_fields(
     p_invoice_code      text,
     p_fields            jsonb,
     p_updated_by        uuid,
     p_expected_version  integer DEFAULT NULL
 )
-RETURNS app.udt_row_count_result
+RETURNS latam_v3.udt_row_count_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
@@ -45,7 +45,7 @@ DECLARE
         'cuit'];
     c_required_scope CONSTANT text := 'SENT';      -- 'SENT' (fields in p_fields) | 'ALL' (every REQUIRED field)
     v_id        uuid;
-    v_app       app.applications;
+    v_app       latam_v3.app_applications;
     v_inv       jsonb;
     v_key       text;
     v_val       jsonb;
@@ -63,14 +63,14 @@ DECLARE
     v_sql       text;
     v_rows      integer;
 BEGIN
-    SELECT i.id INTO v_id FROM rospbu.rospbu_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_id FROM latam_v3.rospbu_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
     SELECT a.* INTO v_app
-    FROM rospbu.rospbu_invoices i JOIN app.app_modules m ON m.id = i.module_id JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.rospbu_invoices i JOIN latam_v3.app_modules m ON m.id = i.module_id JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE i.id = v_id;
-    v_inv := app.ufn_workflow_invoice_get(v_app, v_id, true);        -- locks the row
+    v_inv := latam_v3.ufn_workflow_invoice_get(v_app, v_id, true);        -- locks the row
 
     IF p_fields IS NULL OR jsonb_typeof(p_fields) <> 'object' THEN
         RAISE EXCEPTION 'Fields must be a JSON object.' USING ERRCODE = 'CA400';
@@ -95,7 +95,7 @@ BEGIN
             v_col := 'vendor_id';
             v_type := 'uuid';
             IF v_new IS NOT NULL THEN
-                SELECT v.id::text INTO v_new FROM app.vendors v
+                SELECT v.id::text INTO v_new FROM latam_v3.app_vendors v
                 WHERE regexp_replace(v.cuit, '\D', '', 'g') = regexp_replace(v_new, '\D', '', 'g')
                   AND regexp_replace(v_new, '\D', '', 'g') <> ''
                 ORDER BY v.is_active DESC, v.cuit LIMIT 1;
@@ -110,7 +110,7 @@ BEGIN
             SELECT format_type(a.atttypid, a.atttypmod),
                    CASE WHEN a.atttypid IN ('varchar'::regtype, 'bpchar'::regtype) AND a.atttypmod > 4 THEN a.atttypmod - 4 END
               INTO v_type, v_maxlen
-            FROM pg_attribute a WHERE a.attrelid = 'rospbu.rospbu_invoices'::regclass AND a.attname = v_col AND NOT a.attisdropped;
+            FROM pg_attribute a WHERE a.attrelid = 'latam_v3.rospbu_invoices'::regclass AND a.attname = v_col AND NOT a.attisdropped;
 
             IF v_new IS NULL THEN
                 IF v_type = 'boolean' THEN
@@ -139,20 +139,20 @@ BEGIN
                 IF v_col IN ('amount', 'cantidad', 'exempt_amount', 'discount_amount', 'of_number', 'payment_term') AND v_new::numeric < 0 THEN
                     v_err := v_err || jsonb_build_object(v_key, 'Cannot be negative');
                     CONTINUE;
-                ELSIF v_col = 'process_id' AND NOT EXISTS (SELECT 1 FROM app.processes WHERE id = v_new::uuid AND is_active) THEN
+                ELSIF v_col = 'process_id' AND NOT EXISTS (SELECT 1 FROM latam_v3.app_processes WHERE id = v_new::uuid AND is_active) THEN
                     v_err := v_err || jsonb_build_object(v_key, 'Process does not exist or is inactive');
                     CONTINUE;
-                ELSIF v_col = 'country_id' AND NOT EXISTS (SELECT 1 FROM app.countries WHERE id = v_new::uuid AND is_active) THEN
+                ELSIF v_col = 'country_id' AND NOT EXISTS (SELECT 1 FROM latam_v3.app_countries WHERE id = v_new::uuid AND is_active) THEN
                     v_err := v_err || jsonb_build_object(v_key, 'Country does not exist or is inactive');
                     CONTINUE;
-                ELSIF v_col = 'business_unit_id' AND NOT EXISTS (SELECT 1 FROM app.business_units WHERE id = v_new::uuid AND is_active) THEN
+                ELSIF v_col = 'business_unit_id' AND NOT EXISTS (SELECT 1 FROM latam_v3.app_business_units WHERE id = v_new::uuid AND is_active) THEN
                     v_err := v_err || jsonb_build_object(v_key, 'BU does not exist or is inactive');
                     CONTINUE;
-                ELSIF v_col = 'erp_system_id' AND NOT EXISTS (SELECT 1 FROM sjo.erp_systems WHERE id = v_new::uuid AND is_active) THEN
+                ELSIF v_col = 'erp_system_id' AND NOT EXISTS (SELECT 1 FROM latam_v3.sjo_erp_systems WHERE id = v_new::uuid AND is_active) THEN
                     v_err := v_err || jsonb_build_object(v_key, 'ERP does not exist or is inactive');
                     CONTINUE;
                 ELSIF v_col IN ('bu_user_id', 'coding_user_id', 'approver_id', 'of_approver_1_id', 'of_approver_2_id', 'of_approver_3_id', 'of_approver_4_id', 'of_approver_5_id', 'of_approver_6_id', 'of_approver_7_id', 'of_approver_8_id', 'of_approver_9_id', 'of_approver_10_id')
-                      AND NOT EXISTS (SELECT 1 FROM app_auth.users WHERE id = v_new::uuid AND status = 'Active') THEN
+                      AND NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_users WHERE id = v_new::uuid AND status = 'Active') THEN
                     v_err := v_err || jsonb_build_object(v_key, 'User does not exist or is not active');
                     CONTINUE;
                 END IF;
@@ -171,9 +171,9 @@ BEGIN
     END LOOP;
 
     -- 3. Field access (not for Admin)
-    IF NOT EXISTS (SELECT 1 FROM app_auth.users WHERE id = p_updated_by AND role = 'Admin' AND status = 'Active') THEN
+    IF NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_users WHERE id = p_updated_by AND role = 'Admin' AND status = 'Active') THEN
         SELECT coalesce(jsonb_object_agg(lower(f.field_key), f.access), '{}'::jsonb) INTO v_access
-        FROM app.usp_field_access_get(v_app.code, v_id, p_updated_by, 'invoice_details') f;
+        FROM latam_v3.usp_field_access_get(v_app.code, v_id, p_updated_by, 'invoice_details') f;
 
         FOREACH v_key IN ARRAY v_changed LOOP
             v_acc := coalesce(v_access ->> v_key, 'READ_ONLY');
@@ -201,7 +201,7 @@ BEGIN
     END IF;
 
     IF cardinality(v_changed) = 0 THEN
-        RETURN ROW(0)::app.udt_row_count_result;
+        RETURN ROW(0)::latam_v3.udt_row_count_result;
     END IF;
 
     -- 4. Write the changed columns (types from the catalog, values as literals)
@@ -209,10 +209,10 @@ BEGIN
     SELECT string_agg(format('%I = %s', key, CASE WHEN value ->> 0 IS NULL THEN 'NULL'
                                                   ELSE format('%L::%s', value ->> 0, value ->> 1) END), ', ')
       INTO v_sql FROM jsonb_each(v_set);
-    EXECUTE format('UPDATE rospbu.rospbu_invoices SET %s, row_version = row_version + 1, updated_by = coalesce($2, updated_by), '
+    EXECUTE format('UPDATE latam_v3.rospbu_invoices SET %s, row_version = row_version + 1, updated_by = coalesce($2, updated_by), '
                    'updated_at = now() WHERE id = $1', v_sql)
       USING v_id, p_updated_by;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
-    RETURN ROW(v_rows)::app.udt_row_count_result;
+    RETURN ROW(v_rows)::latam_v3.udt_row_count_result;
 END;
 $$;

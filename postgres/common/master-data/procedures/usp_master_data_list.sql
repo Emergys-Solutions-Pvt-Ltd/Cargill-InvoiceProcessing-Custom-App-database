@@ -1,13 +1,13 @@
 -- =====================================================================
--- app.usp_master_data_list - Settings > Configuration grid for one entity
+-- latam_v3.usp_master_data_list - Settings > Configuration grid for one entity
 -- Request:  p_entity (countries | states | cities | business-units | teams | statuses | processes),
 --           p_search (code, name or description contains, case-insensitive),
 --           p_parent_id (states: country id, cities: state id; NULL = all),
 --           p_include_inactive, p_page (1-based, clamped), p_page_size (1-100)
--- Response: SETOF app.udt_master_data_list_result, ordered by sort_order then name
+-- Response: SETOF latam_v3.udt_master_data_list_result, ordered by sort_order then name
 -- Errors:   CA400 invalid page size, CA404 unknown entity
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_master_data_list(
+CREATE OR REPLACE FUNCTION latam_v3.usp_master_data_list(
     p_entity            text,
     p_search            text    DEFAULT NULL,
     p_parent_id         uuid DEFAULT NULL,
@@ -15,13 +15,13 @@ CREATE OR REPLACE FUNCTION app.usp_master_data_list(
     p_page              integer DEFAULT 1,
     p_page_size         integer DEFAULT 10
 )
-RETURNS SETOF app.udt_master_data_list_result
+RETURNS SETOF latam_v3.udt_master_data_list_result
 LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
-    v_select    text := app.ufn_master_data_select_sql(p_entity);
-    v_pattern   text := app.ufn_like_contains(p_search);
+    v_select    text := latam_v3.ufn_master_data_select_sql(p_entity);
+    v_pattern   text := latam_v3.ufn_like_contains(p_search);
 BEGIN
     IF p_page_size IS NULL OR p_page_size NOT BETWEEN 1 AND 100 THEN
         RAISE EXCEPTION 'PageSize must be between 1 and 100.' USING ERRCODE = 'CA400';

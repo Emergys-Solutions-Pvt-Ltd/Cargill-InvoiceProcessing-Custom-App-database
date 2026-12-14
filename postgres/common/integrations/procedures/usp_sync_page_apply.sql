@@ -1,15 +1,15 @@
 -- =====================================================================
--- app.usp_sync_page_apply - persist one extracted page of source invoices (idempotent)
--- The invoices go to the profile module's app (<db_schema>.usp_sync_invoice_apply, e.g. gpp / sjo);
+-- latam_v3.usp_sync_page_apply - persist one extracted page of source invoices (idempotent)
+-- The invoices go to the profile module's app (latam_v3.usp_<db_schema>_sync_invoice_apply, e.g. gpp / sjo);
 -- this function owns the job, counters, errors, watermark and the per-row savepoint.
 -- Request:  p_job_id, p_worker_id (ownership check), p_profile_id,
 --           p_fetched   = records received from the source for this page,
---           p_rows      = JSON array of app.udt_external_invoice_input (mapped + validated),
---           p_rejects   = JSON array of app.udt_sync_error_input (records that failed mapping /
+--           p_rows      = JSON array of latam_v3.udt_external_invoice_input (mapped + validated),
+--           p_rejects   = JSON array of latam_v3.udt_sync_error_input (records that failed mapping /
 --                         validation in the backend),
 --           p_watermark = highest source change time of the page (NULL = do not advance the cursor;
 --                         also not advanced when any row of the page failed to persist)
--- Response: SETOF app.udt_sync_row_outcome_result, one per p_rows element:
+-- Response: SETOF latam_v3.udt_sync_row_outcome_result, one per p_rows element:
 --             created   new invoice + <app>.invoice_external_refs row
 --             updated   source fields changed (status / team / assignee are never touched)
 --             unchanged same payload hash as last time
@@ -21,11 +21,11 @@
 --            transaction, so a crash can only replay this page, and replaying is harmless.
 --            Cancellation in the source: status becomes cancellation_rule.setStatus (default
 --            Rejected) only while the invoice status is in onlyWhenStatusIn; empty / missing = the application's
---            starting status (app.ufn_workflow_initial_status; 'Pending' only for an app without one; H-BE-DB-002);
+--            starting status (latam_v3.ufn_workflow_initial_status; 'Pending' only for an app without one; H-BE-DB-002);
 --            otherwise a 'review' error is recorded and the status is left alone.
 -- Errors:   CA404 profile not found for the job, CA409 job not running for this worker
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.usp_sync_page_apply(
+CREATE OR REPLACE FUNCTION latam_v3.usp_sync_page_apply(
     p_job_id        uuid,
     p_worker_id     text,
     p_profile_id    uuid,
@@ -34,7 +34,7 @@ CREATE OR REPLACE FUNCTION app.usp_sync_page_apply(
     p_rejects       jsonb,
     p_watermark     timestamptz
 )
-RETURNS SETOF app.udt_sync_row_outcome_result
+RETURNS SETOF latam_v3.udt_sync_row_outcome_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
@@ -43,9 +43,9 @@ DECLARE
     v_source        text;
     v_cancel_status text;
     v_cancellable   text[];
-    r               app.udt_external_invoice_input;
+    r               latam_v3.udt_external_invoice_input;
     v_schema        text;
-    v_result        app.udt_sync_invoice_apply_result;
+    v_result        latam_v3.udt_sync_invoice_apply_result;
     v_outcome       text;
     v_code          text;
     v_msg           text;
@@ -53,22 +53,22 @@ DECLARE
     v_counts        record;
     v_stats         jsonb;
 BEGIN
-    SELECT * INTO v_job FROM app.integration_sync_jobs WHERE id = p_job_id FOR UPDATE;
+    SELECT * INTO v_job FROM latam_v3.app_integration_sync_jobs WHERE id = p_job_id FOR UPDATE;
     IF NOT FOUND OR v_job.status <> 'running' OR v_job.worker_id IS DISTINCT FROM p_worker_id THEN
         RAISE EXCEPTION 'Job % is no longer owned by this worker.', p_job_id USING ERRCODE = 'CA409';
     END IF;
 
     SELECT p.id, p.name, p.module_id, p.default_status, p.cancellation_rule INTO v_profile
-    FROM app.integration_profiles p
+    FROM latam_v3.app_integration_profiles p
     WHERE p.id = p_profile_id AND p.integration_id = v_job.integration_id;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Profile % not found for this integration.', p_profile_id USING ERRCODE = 'CA404';
     END IF;
 
-    SELECT source_system INTO v_source FROM app.integrations WHERE id = v_job.integration_id;
+    SELECT source_system INTO v_source FROM latam_v3.app_integrations WHERE id = v_job.integration_id;
 
     SELECT a.db_schema INTO v_schema
-    FROM app.app_modules m JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.app_modules m JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE m.id = v_profile.module_id;
     IF v_schema IS NULL THEN
         RAISE EXCEPTION 'The profile''s module has no invoice schema.' USING ERRCODE = 'CA404';
@@ -77,16 +77,16 @@ BEGIN
     v_cancel_status := coalesce(v_profile.cancellation_rule ->> 'setStatus', 'Rejected');
     v_cancellable := ARRAY(SELECT jsonb_array_elements_text(coalesce(v_profile.cancellation_rule -> 'onlyWhenStatusIn', '[]'::jsonb)));
     IF cardinality(v_cancellable) = 0 THEN
-        v_cancellable := ARRAY[coalesce(app.ufn_workflow_initial_status(
-                                   (SELECT application_id FROM app.app_modules WHERE id = v_profile.module_id), NULL), 'Pending')];
+        v_cancellable := ARRAY[coalesce(latam_v3.ufn_workflow_initial_status(
+                                   (SELECT application_id FROM latam_v3.app_modules WHERE id = v_profile.module_id), NULL), 'Pending')];
     END IF;
 
     -- Records the backend could not map / validate
-    INSERT INTO app.integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
+    INSERT INTO latam_v3.app_integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
     SELECT p_job_id, p_profile_id,
            CASE WHEN e.stage IN ('fetch', 'mapping', 'validation', 'persistence', 'review') THEN e.stage ELSE 'validation' END,
            left(e.external_key, 200), left(coalesce(e.message, 'Invalid record'), 2000), e.details
-    FROM jsonb_populate_recordset(NULL::app.udt_sync_error_input, coalesce(p_rejects, '[]'::jsonb)) e;
+    FROM jsonb_populate_recordset(NULL::latam_v3.udt_sync_error_input, coalesce(p_rejects, '[]'::jsonb)) e;
     GET DIAGNOSTICS v_pre_rejected = ROW_COUNT;
 
     CREATE TEMP TABLE IF NOT EXISTS tmp_sync_outcomes (
@@ -95,7 +95,7 @@ BEGIN
     TRUNCATE tmp_sync_outcomes;
 
     FOR r IN
-        SELECT * FROM jsonb_populate_recordset(NULL::app.udt_external_invoice_input, coalesce(p_rows, '[]'::jsonb))
+        SELECT * FROM jsonb_populate_recordset(NULL::latam_v3.udt_external_invoice_input, coalesce(p_rows, '[]'::jsonb))
         ORDER BY row_no
     LOOP
         v_outcome := NULL;
@@ -107,8 +107,8 @@ BEGIN
                 RAISE EXCEPTION 'Missing required invoice fields.' USING ERRCODE = 'CA400';
             END IF;
 
-            -- The invoice itself lives in the profile's app: <db_schema>.usp_sync_invoice_apply
-            EXECUTE format('SELECT * FROM %I.usp_sync_invoice_apply($1, $2, $3, $4, $5, $6, $7, $8, $9)', v_schema)
+            -- The invoice itself lives in the profile's app: latam_v3.usp_<db_schema>_sync_invoice_apply
+            EXECUTE format('SELECT * FROM latam_v3.%I($1, $2, $3, $4, $5, $6, $7, $8, $9)', 'usp_' || v_schema || '_sync_invoice_apply')
                 INTO v_result
                 USING p_job_id, p_profile_id, v_job.integration_id, v_source, v_profile.module_id,
                       v_profile.default_status, v_cancel_status, v_cancellable, r;
@@ -116,7 +116,7 @@ BEGIN
             v_code := v_result.invoice_code;
             v_msg := v_result.message;
             IF v_result.needs_review THEN
-                INSERT INTO app.integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
+                INSERT INTO latam_v3.app_integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
                 VALUES (p_job_id, p_profile_id, 'review', left(r.external_key, 200), v_msg,
                         jsonb_build_object('invoiceCode', v_code));
             END IF;
@@ -124,7 +124,7 @@ BEGIN
             -- This row's savepoint is rolled back; the rest of the page continues
             v_msg := SQLERRM;
             v_outcome := CASE WHEN SQLSTATE IN ('CA400', 'CA409') THEN 'rejected' ELSE 'failed' END;
-            INSERT INTO app.integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
+            INSERT INTO latam_v3.app_integration_sync_errors (job_id, profile_id, stage, external_key, message, details)
             VALUES (p_job_id, p_profile_id,
                     CASE WHEN v_outcome = 'rejected' THEN 'validation' ELSE 'persistence' END,
                     left(r.external_key, 200), left(v_msg, 2000),
@@ -156,7 +156,7 @@ BEGIN
                           ELSE v_stats -> 'watermark' END
     );
 
-    UPDATE app.integration_sync_jobs SET
+    UPDATE latam_v3.app_integration_sync_jobs SET
         records_fetched   = records_fetched   + coalesce(p_fetched, 0),
         records_created   = records_created   + v_counts.created,
         records_updated   = records_updated   + v_counts.updated,
@@ -171,7 +171,7 @@ BEGIN
     -- A row that failed to persist must be fetched again next run, so its page keeps the old cursor
     -- (the backend also stops passing a watermark for the rest of that profile's run)
     IF p_watermark IS NOT NULL AND v_counts.failed = 0 THEN
-        UPDATE app.integration_profiles
+        UPDATE latam_v3.app_integration_profiles
         SET watermark = greatest(watermark, p_watermark), watermark_updated_at = now()
         WHERE id = p_profile_id;
     END IF;

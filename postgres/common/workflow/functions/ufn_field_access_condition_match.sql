@@ -1,12 +1,12 @@
 -- =====================================================================
--- app.ufn_field_access_condition_match - does a field access condition hold for an invoice?
--- p_invoice = the invoice row as jsonb (app.ufn_workflow_invoice_get); p_process_code / p_process_name /
+-- latam_v3.ufn_field_access_condition_match - does a field access condition hold for an invoice?
+-- p_invoice = the invoice row as jsonb (latam_v3.ufn_workflow_invoice_get); p_process_code / p_process_name /
 -- p_owner_team = the invoice's process and owning team, looked up once by the caller.
 -- NULL or {} condition = true. All keys must hold (AND); "not" negates its nested condition.
 -- A value counts as set when it is not null, not '' and not false. Text compares are case-insensitive.
--- Used by: app.usp_field_access_get
+-- Used by: latam_v3.usp_field_access_get
 -- =====================================================================
-CREATE OR REPLACE FUNCTION app.ufn_field_access_condition_match(p_condition jsonb, p_invoice jsonb,
+CREATE OR REPLACE FUNCTION latam_v3.ufn_field_access_condition_match(p_condition jsonb, p_invoice jsonb,
                                                                 p_process_code text, p_process_name text, p_owner_team text)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -49,7 +49,7 @@ BEGIN
                 END IF;
             END LOOP;
         ELSIF v_key = 'not' THEN
-            IF app.ufn_field_access_condition_match(v_val, p_invoice, p_process_code, p_process_name, p_owner_team) THEN
+            IF latam_v3.ufn_field_access_condition_match(v_val, p_invoice, p_process_code, p_process_name, p_owner_team) THEN
                 RETURN false;
             END IF;
         END IF;

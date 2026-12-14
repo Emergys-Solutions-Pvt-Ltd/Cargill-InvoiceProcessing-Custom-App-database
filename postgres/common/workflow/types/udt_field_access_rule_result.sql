@@ -1,8 +1,8 @@
 -- =====================================================================
--- app.udt_field_access_rule_result - RESPONSE type: a field access rule with display names
+-- latam_v3.udt_field_access_rule_result - RESPONSE type: a field access rule with display names
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_field_access_rule_result AS (
+CREATE TYPE latam_v3.udt_field_access_rule_result AS (
     id          uuid,
     screen      varchar(50),
     field_key   varchar(100),

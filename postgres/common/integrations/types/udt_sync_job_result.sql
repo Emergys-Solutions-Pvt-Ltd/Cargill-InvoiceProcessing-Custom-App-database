@@ -1,10 +1,10 @@
 -- =====================================================================
--- app.udt_sync_job_result - RESPONSE type: one synchronization job with its counters
+-- latam_v3.udt_sync_job_result - RESPONSE type: one synchronization job with its counters
 -- Returned by the usp_sync_job_* functions (built by ufn_sync_job_row).
 -- String columns are text so ROW(...)::type casts never fail on varchar lengths.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_sync_job_result AS (
+CREATE TYPE latam_v3.udt_sync_job_result AS (
     id                  uuid,
     integration_id      uuid,
     integration_name    text,

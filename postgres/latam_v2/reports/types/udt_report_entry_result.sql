@@ -1,9 +1,9 @@
 -- =====================================================================
--- "LATAM_V2".udt_report_entry_result - RESPONSE type: one choice of the app's "Report" entry for a user
+-- latam_v3.udt_report_entry_result - RESPONSE type: one choice of the app's "Report" entry for a user
 -- Returned by: usp_report_entry_list
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE "LATAM_V2".udt_report_entry_result AS (
+CREATE TYPE latam_v3.udt_report_entry_result AS (
     entry_key   text,      -- INVOICE | PO | HISTORY (GP) | REPORTS (folder list) ...
     label       text,
     kind        text,      -- REPORT (open report_id) | FOLDER (list the reports of folder_id)

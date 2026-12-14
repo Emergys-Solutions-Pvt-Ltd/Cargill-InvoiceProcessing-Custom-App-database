@@ -1,11 +1,11 @@
 -- =====================================================================
--- gpp.udt_ccpp_result - RESPONSE type: CCPPs tab row
+-- latam_v3.udt_gpp_ccpp_result - RESPONSE type: CCPPs tab row
 -- Element type of udt_invoice_detail_result.ccpps, and the row type for the standalone
--- gpp.usp_ccpp_list / gpp.usp_ccpp_save CRUD pair (CCPP tab). Fields after tons_fc are the
--- legacy Salesforce "GP CCPP" object fields - see gpp.invoice_ccpps' UPGRADES section.
+-- latam_v3.usp_gpp_ccpp_list / latam_v3.usp_gpp_ccpp_save CRUD pair (CCPP tab). Fields after tons_fc are the
+-- legacy Salesforce "GP CCPP" object fields - see latam_v3.gpp_invoice_ccpps' UPGRADES section.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE gpp.udt_ccpp_result AS (
+CREATE TYPE latam_v3.udt_gpp_ccpp_result AS (
     id                      uuid,
     invoice_id              uuid,
     product                 varchar(100),

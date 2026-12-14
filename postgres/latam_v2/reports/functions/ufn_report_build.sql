@@ -1,6 +1,6 @@
 -- =====================================================================
--- "LATAM_V2".ufn_report_build - checks a report definition and turns it into the parts of its query
--- Field expressions come from "LATAM_V2".ufn_report_catalog and every user value enters only as a quoted literal,
+-- latam_v3.ufn_report_build - checks a report definition and turns it into the parts of its query
+-- Field expressions come from latam_v3.ufn_report_catalog and every user value enters only as a quoted literal,
 -- so the parts are safe for EXECUTE in usp_report_run.
 --
 -- DEFINITION (jsonb; v1 definitions run unchanged, every v2 key is optional):
@@ -33,7 +33,7 @@
 -- Errors:   CA400 invalid type / definition, CA404 unknown module
 -- Used by: usp_report_run, usp_report_create, usp_report_update, usp_invoice_view_create / _update / _run
 -- =====================================================================
-CREATE OR REPLACE FUNCTION "LATAM_V2".ufn_report_build(
+CREATE OR REPLACE FUNCTION latam_v3.ufn_report_build(
     p_module_id    uuid,
     p_user_id      uuid,
     p_report_type  text,
@@ -107,7 +107,7 @@ BEGIN
         RAISE EXCEPTION 'Report type must be INVOICES, INVOICE_HISTORY, GP_PO_LINES or GP_PO_IMPUTATION.' USING ERRCODE = 'CA400';
     END IF;
     SELECT true, a.db_schema INTO v_found, v_schema
-    FROM app.app_modules m JOIN app.applications a ON a.id = m.application_id
+    FROM latam_v3.app_modules m JOIN latam_v3.app_applications a ON a.id = m.application_id
     WHERE m.id = p_module_id;
     IF v_found IS NULL THEN
         RAISE EXCEPTION 'Application module not found.' USING ERRCODE = 'CA404';
@@ -117,7 +117,7 @@ BEGIN
     END IF;
     SELECT jsonb_object_agg(c.field_key, jsonb_build_object('label', c.label, 'type', c.data_type, 'expr', c.expr))
     INTO v_fields
-    FROM "LATAM_V2".ufn_report_catalog(p_module_id, v_type) c;
+    FROM latam_v3.ufn_report_catalog(p_module_id, v_type) c;
     IF v_fields IS NULL THEN
         RAISE EXCEPTION 'This application has no invoices to report on.' USING ERRCODE = 'CA400';
     END IF;
@@ -152,34 +152,34 @@ BEGIN
 
     -- source rows of the module
     IF v_type = 'INVOICES' THEN
-        from_sql := format('FROM %1$I.vw_invoice_summary v JOIN %1$I.%2$I i ON i.id = v.id', v_schema, v_schema || '_invoices');
+        from_sql := format('FROM latam_v3.%1$I v JOIN latam_v3.%2$I i ON i.id = v.id', 'vw_' || v_schema || '_invoice_summary', v_schema || '_invoices');
         v_where := ARRAY[format('v.module_id = %L', p_module_id)];
     ELSIF v_type = 'INVOICE_HISTORY' THEN
-        from_sql := format('FROM app.invoice_audit_log h'
-            ' JOIN %1$I.vw_invoice_summary v ON v.id = h.invoice_id'
-            ' JOIN %1$I.%2$I i ON i.id = h.invoice_id'
-            ' LEFT JOIN app_auth.users hu ON hu.id = h.actor_user_id'
+        from_sql := format('FROM latam_v3.app_invoice_audit_log h'
+            ' JOIN latam_v3.%1$I v ON v.id = h.invoice_id'
+            ' JOIN latam_v3.%2$I i ON i.id = h.invoice_id'
+            ' LEFT JOIN latam_v3.app_auth_users hu ON hu.id = h.actor_user_id'
             ' LEFT JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(h.changes) = ''array'' THEN h.changes END) c(chg) ON true',
-            v_schema, v_schema || '_invoices');
+            'vw_' || v_schema || '_invoice_summary', v_schema || '_invoices');
         v_where := ARRAY[format('h.app_schema = %L', v_schema), format('v.module_id = %L', p_module_id)];
     ELSIF v_type = 'GP_PO_LINES' THEN
-        from_sql := 'FROM gpp.gpp_po_numbers p'
-            ' LEFT JOIN gpp.vw_invoice_summary v ON v.id = p.invoice_id'
-            ' LEFT JOIN gpp.gpp_invoices i ON i.id = p.invoice_id'
-            ' LEFT JOIN app_auth.users pcu ON pcu.id = p.created_by'
-            ' LEFT JOIN app_auth.users puu ON puu.id = p.updated_by';
+        from_sql := 'FROM latam_v3.gpp_po_numbers p'
+            ' LEFT JOIN latam_v3.vw_gpp_invoice_summary v ON v.id = p.invoice_id'
+            ' LEFT JOIN latam_v3.gpp_invoices i ON i.id = p.invoice_id'
+            ' LEFT JOIN latam_v3.app_auth_users pcu ON pcu.id = p.created_by'
+            ' LEFT JOIN latam_v3.app_auth_users puu ON puu.id = p.updated_by';
         v_where := ARRAY[format('(v.module_id = %L OR p.invoice_id IS NULL)', p_module_id)];
     ELSE
-        from_sql := 'FROM gpp.gpp_po_imputations m'
-            ' LEFT JOIN gpp.vw_invoice_summary v ON v.id = m.invoice_id'
-            ' LEFT JOIN gpp.gpp_invoices i ON i.id = m.invoice_id'
-            ' LEFT JOIN app_auth.users mcu ON mcu.id = m.created_by'
-            ' LEFT JOIN app_auth.users muu ON muu.id = m.updated_by';
+        from_sql := 'FROM latam_v3.gpp_po_imputations m'
+            ' LEFT JOIN latam_v3.vw_gpp_invoice_summary v ON v.id = m.invoice_id'
+            ' LEFT JOIN latam_v3.gpp_invoices i ON i.id = m.invoice_id'
+            ' LEFT JOIN latam_v3.app_auth_users mcu ON mcu.id = m.created_by'
+            ' LEFT JOIN latam_v3.app_auth_users muu ON muu.id = m.updated_by';
         v_where := ARRAY[format('(v.module_id = %L OR m.invoice_id IS NULL)', p_module_id)];
     END IF;
 
-    v_ws := "LATAM_V2".ufn_report_user_week_start(p_user_id);
-    v_fy := "LATAM_V2".ufn_report_setting('fiscal_year_start_month', '1')::integer;
+    v_ws := latam_v3.ufn_report_user_week_start(p_user_id);
+    v_fy := latam_v3.ufn_report_setting('fiscal_year_start_month', '1')::integer;
 
     -- show: all | mine (invoices: assigned to the user; history / PO kinds: changed / created by the user)
     v_show := lower(coalesce(nullif(btrim(v_def->>'show'), ''), 'all'));
@@ -219,11 +219,11 @@ BEGIN
                 v_conds := v_conds || 'true'::text;
                 CONTINUE;
             END IF;
-            v_conds := v_conds || "LATAM_V2".ufn_report_condition(v_field->>'expr', v_field->>'type', v_filter->>'operator',
+            v_conds := v_conds || latam_v3.ufn_report_condition(v_field->>'expr', v_field->>'type', v_filter->>'operator',
                                                                   v_vals, v_field->>'label', v_ws);
         END LOOP;
         IF cardinality(v_conds) > 0 THEN
-            v_where := v_where || "LATAM_V2".ufn_report_logic(v_def->>'filterLogic', v_conds);
+            v_where := v_where || latam_v3.ufn_report_logic(v_def->>'filterLogic', v_conds);
         ELSIF nullif(btrim(v_def->>'filterLogic'), '') IS NOT NULL THEN
             RAISE EXCEPTION 'Filter logic needs filters.' USING ERRCODE = 'CA400';
         END IF;
@@ -235,7 +235,7 @@ BEGIN
     IF length(coalesce(v_def->>'search', '')) > 200 THEN
         RAISE EXCEPTION 'Search text is limited to 200 characters.' USING ERRCODE = 'CA400';
     END IF;
-    v_search := app.ufn_like_contains(v_def->>'search');
+    v_search := latam_v3.ufn_like_contains(v_def->>'search');
     IF v_search IS NOT NULL THEN
         SELECT array_agg(format('(%s)::text ILIKE %L', v_fields->k->>'expr', v_search) ORDER BY n)
         INTO v_terms
@@ -277,7 +277,7 @@ BEGIN
             EXCEPTION WHEN others THEN
                 RAISE EXCEPTION 'RangeN must be a whole number.' USING ERRCODE = 'CA400';
             END;
-            SELECT r.d_from, r.d_to INTO v_from, v_to FROM "LATAM_V2".ufn_report_range(v_range, v_n, current_date, v_ws, v_fy) r;
+            SELECT r.d_from, r.d_to INTO v_from, v_to FROM latam_v3.ufn_report_range(v_range, v_n, current_date, v_ws, v_fy) r;
         END IF;
         IF v_from IS NOT NULL THEN v_where := v_where || format('(%s)::date >= %L::date', v_fields->v_date->>'expr', v_from); END IF;
         IF v_to IS NOT NULL THEN v_where := v_where || format('(%s)::date <= %L::date', v_fields->v_date->>'expr', v_to); END IF;
@@ -323,9 +323,9 @@ BEGIN
             END IF;
             v_gexpr := CASE v_gran
                 WHEN 'day'              THEN format('((%s)::date)', v_fields->v_gkey->>'expr')
-                WHEN 'week'             THEN format('"LATAM_V2".ufn_report_period_start(''week'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
-                WHEN 'fiscal-quarter'   THEN format('"LATAM_V2".ufn_report_period_start(''fiscal-quarter'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
-                WHEN 'fiscal-year'      THEN format('"LATAM_V2".ufn_report_period_start(''fiscal-year'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
+                WHEN 'week'             THEN format('latam_v3.ufn_report_period_start(''week'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
+                WHEN 'fiscal-quarter'   THEN format('latam_v3.ufn_report_period_start(''fiscal-quarter'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
+                WHEN 'fiscal-year'      THEN format('latam_v3.ufn_report_period_start(''fiscal-year'', (%s)::date, %s, %s)', v_fields->v_gkey->>'expr', v_ws, v_fy)
                 WHEN 'calendar-month'   THEN format('extract(month FROM (%s)::date)::integer', v_fields->v_gkey->>'expr')
                 WHEN 'calendar-quarter' THEN format('extract(quarter FROM (%s)::date)::integer', v_fields->v_gkey->>'expr')
                 WHEN 'day-of-week'      THEN format('extract(dow FROM (%s)::date)::integer', v_fields->v_gkey->>'expr')
@@ -333,7 +333,7 @@ BEGIN
                 ELSE format('date_trunc(%L, (%s)::date)::date', v_gran, v_fields->v_gkey->>'expr') END;
             v_gfmt := CASE
                 WHEN v_gran IN ('calendar-month', 'calendar-quarter', 'day-of-week', 'day-of-month') THEN 'to_jsonb({v})'
-                WHEN v_gran IN ('fiscal-quarter', 'fiscal-year') THEN format('to_jsonb("LATAM_V2".ufn_report_fiscal_label(%L, {v}, %s))', v_gran, v_fy)
+                WHEN v_gran IN ('fiscal-quarter', 'fiscal-year') THEN format('to_jsonb(latam_v3.ufn_report_fiscal_label(%L, {v}, %s))', v_gran, v_fy)
                 ELSE format('to_jsonb(to_char({v}, %L))',
                             CASE v_gran WHEN 'month' THEN 'YYYY-MM' WHEN 'quarter' THEN 'YYYY-"Q"Q' WHEN 'year' THEN 'YYYY' ELSE 'YYYY-MM-DD' END) END;
         ELSE

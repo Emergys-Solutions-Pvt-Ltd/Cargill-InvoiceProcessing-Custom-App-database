@@ -1,12 +1,12 @@
 -- =====================================================================
--- app.udt_mailbox_email_detail_result - RESPONSE type: one received email for the Inbox detail page
+-- latam_v3.udt_mailbox_email_detail_result - RESPONSE type: one received email for the Inbox detail page
 -- Returned by: usp_mailbox_email_get_by_id, usp_mailbox_email_set_status
 -- to_addresses / cc_addresses are comma separated; body_text is plain text only.
 -- attachment_count = non-inline attachments only.
 -- The poller keeps using udt_mailbox_email_result; this type is for the Inbox screens.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
-CREATE TYPE app.udt_mailbox_email_detail_result AS (
+CREATE TYPE latam_v3.udt_mailbox_email_detail_result AS (
     id                  uuid,
     mailbox_id          uuid,
     mailbox_address     varchar(255),
