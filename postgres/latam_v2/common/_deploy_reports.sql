@@ -1,0 +1,21 @@
+-- Reports tab and invoice list views (Report Builder, View filter). Depends on the BU views vw_<bu>_invoice_summary.
+\ir reports/ufn_report_condition.sql
+\ir reports/ufn_report_catalog.sql
+\ir reports/ufn_report_build.sql
+\ir reports/ufn_report_row.sql
+\ir reports/ufn_invoice_view_row.sql
+\ir reports/ufn_invoice_view_default.sql
+\ir reports/ufn_invoice_view_check.sql
+\ir reports/usp_invoice_view_create.sql
+\ir reports/usp_invoice_view_delete.sql
+\ir reports/usp_invoice_view_list.sql
+\ir reports/usp_invoice_view_run.sql
+\ir reports/usp_invoice_view_update.sql
+\ir reports/usp_report_create.sql
+\ir reports/usp_report_delete.sql
+\ir reports/usp_report_field_list.sql
+\ir reports/usp_report_get.sql
+\ir reports/usp_report_list.sql
+\ir reports/usp_report_run.sql
+\ir reports/usp_report_subscribe.sql
+\ir reports/usp_report_update.sql

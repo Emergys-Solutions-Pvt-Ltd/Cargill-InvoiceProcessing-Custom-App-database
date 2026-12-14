@@ -1,0 +1,21 @@
+-- GP (old schema gpp): compatibility view vw_gp_invoice_summary + invoice / CCPP functions. Dependency order.
+\ir types/udt_gp_code_result.sql
+\ir types/udt_gp_master_data_option_result.sql
+\ir types/udt_gp_invoice_input.sql
+\ir types/udt_gp_invoice_list_result.sql
+\ir types/udt_gp_invoice_detail_result.sql
+\ir types/udt_gp_ccpp_result.sql
+\ir types/udt_gp_invoice_sf_fields_result.sql
+\ir functions/ufn_gp_to_date.sql
+\ir functions/ufn_gp_to_timestamptz.sql
+\ir functions/ufn_gp_sf_datetime.sql
+\ir views/vw_gp_invoice_summary.sql
+\ir functions/ufn_gp_ccpp_rows.sql
+\ir functions/usp_gp_invoice_list.sql
+\ir functions/usp_gp_invoice_get_by_code.sql
+\ir functions/usp_gp_invoice_create_batch.sql
+\ir functions/usp_gp_invoice_update_details.sql
+\ir functions/usp_gp_invoice_update_status.sql
+\ir functions/usp_gp_invoice_send_to_previous_team.sql
+\ir functions/usp_gp_ccpp_list.sql
+\ir functions/usp_gp_ccpp_save.sql

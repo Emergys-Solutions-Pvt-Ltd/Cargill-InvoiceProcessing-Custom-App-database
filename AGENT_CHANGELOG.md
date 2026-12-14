@@ -26,6 +26,58 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-14 — Soft-delete columns added back to LATAM_V2 (Feature: latam-v2-migration)
+**Agent:** db-agent · **Status:** Done · **Handoffs:** —
+
+### What changed
+- New migration `latam_v2/migrations/2026-12-14_add_app_deleted_columns.sql` (applied): `ADD COLUMN IF NOT EXISTS app_deleted_by varchar(100), app_deleted_at timestamptz` on the 30 LATAM_V2 tables that have `app_updated_at`. Nullable, no default, no data change.
+- Full redeploy (134 files) with `--before=` that migration; the 4 views filter `app_deleted_at IS NULL` again.
+
+### Why
+The DB team renamed app_deleted_* to app_updated_*; every function failed with "column ... app_deleted_at does not exist". The user asked Claude to add the columns.
+
+### Cross-repo impact
+- None in code. If the DB team's own audit-column script uses plain ADD COLUMN (no IF NOT EXISTS), it will fail on these 30 tables.
+
+## 2026-12-11 — LATAM_V2 tables renamed: app_config → application_config, app_user → application_user (Feature: latam-v2-migration)
+**Agent:** database-agent · **Status:** Partial (waits for the DB team's delete columns) · **Handoffs:** —
+
+### What changed
+- `postgres/latam_v2/migrations/2026-12-11_rename_app_config_app_user.sql` (new, guarded): the two `ALTER TABLE … RENAME TO`. Run on 2026-12-11 in one transaction with the function redeploy.
+- 46 function files and the mapping docs / README under `postgres/latam_v2/` use the new names (115 replacements). Old migrations were not edited.
+- `postgres/tools/deploy-latam-v2.cjs`: new flags `--before=<file>` (same transaction), `--exclude=<text>`, `--no-body-check`.
+
+### Why
+DB team schema change (table renames), requested by the user.
+
+### Cross-repo impact
+- backend / frontend: none. They call functions only (1 backend comment updated).
+- **Open:** the DB team renamed `app_deleted_by/at` to `app_updated_by/at` on all 30 tables and will add the audit columns back later.
+  Until then every function that reads or writes `app_deleted_*` fails (the app lists, master data, users, invoices, reports).
+  The functions were deployed with `--no-body-check`, and the views were not redeployed: they follow the renames automatically.
+  Before deploying, every body was compiled against "renamed tables + app_deleted_* columns" in a rolled-back dry-run (134 files OK).
+  Once the columns exist again, run a full `node postgres/tools/deploy-latam-v2.cjs`.
+- New table `app_invoice_attachments`: its `invoice_id` is uuid but invoice ids are varchar(18). Not used yet.
+
+## 2026-12-10 — Functions, views and types for schema "LATAM_V2" (Feature: latam-v2-migration)
+**Agent:** database-agent · **Status:** Done (deployed to LATAM_V2; no tables changed, no data written) · **Handoffs:** —
+
+### What changed
+- `postgres/latam_v2/**` (new) — foundation helpers / types, common (users, apps, settings, teams, lookups, master data),
+  GP, SJO, ROSPBU invoice functions and views, 20 report / view functions; `mapping/{gp,sjo,rospbu,common}.md` column maps with Excel labels.
+- `postgres/deploy_latam_v2.sql` + `postgres/tools/deploy-latam-v2.cjs` (node runner, one transaction, `--dry-run`, `--only=`).
+- Every function was tested in rolled-back transactions (GP, SJO, ROSPBU, common 95/95).
+
+### Why
+The app moved from schemas app / app_auth / gpp / sjo / rospbu to the single Salesforce-mirror schema "LATAM_V2".
+
+### Cross-repo impact
+- backend: calls `"LATAM_V2".usp_*` (BU functions `usp_gp_*`, `usp_sjo_*`, `usp_rospbu_*`).
+- DB team open points are listed in `latam_v2/README.md` / the mapping docs (no updated_by, team sort_order, attachment / mailbox / audit tables, duplicate columns, dates stored as text, PUBLIC execute).
+
+### New env vars / dependencies / commands for the user
+`node postgres/tools/deploy-latam-v2.cjs [--dry-run] [--only=<path part>]` (reads DB_* from the backend .env).
+
 ## 2026-11-25 — User team assignment (Feature: users-team)
 **Agent:** database-agent · **Status:** Done (not deployed; nothing executed against any DB) · **Handoffs:** none (BE + FE changed in the same task, user-requested)
 
