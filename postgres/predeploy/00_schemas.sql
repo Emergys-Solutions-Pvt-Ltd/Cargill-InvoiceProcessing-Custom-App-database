@@ -15,7 +15,10 @@ CREATE SCHEMA IF NOT EXISTS sjo;
 CREATE SCHEMA IF NOT EXISTS rospbu;
 CREATE SCHEMA IF NOT EXISTS "LATAM_V2";
 
--- New functions are not executable by everyone by default (applies to functions the deploying role creates)
+-- New functions are not executable by everyone (applies to functions the deploying role creates).
+-- The global form does the work: PostgreSQL's per-schema default privileges (below) can only ADD to the global
+-- defaults, so on their own they leave EXECUTE for PUBLIC. Kept for databases that already have them.
+ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA app      REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA app_auth REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES IN SCHEMA gpp      REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;

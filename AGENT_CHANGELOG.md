@@ -26,6 +26,57 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-16 — Invoice list: Process filter (Feature: gp-list-filters)
+**Agent:** database-agent · **Status:** Done in this project; latam_v3 pending · **Handoffs:** H-DB-V3-001 (latam_v3 owner), backend
+
+### What changed
+- `postgres/common/invoices/templates/procedures/usp_invoice_list.sql.tpl`: new last parameter `p_process_id uuid DEFAULT NULL` (NULL = every process), filter `v.process_id = p_process_id`; regenerated `gpp/`, `sjo/`, `rospbu/invoices/procedures/usp_invoice_list.sql`. Callers that don't pass it get the same result as before (signature change approved by the user).
+- `postgres/tests/test_invoice_list.sql` (new): process only, with status + search, NULL = all, unknown process = no row, sjo / rospbu accept it. Passes locally with test_invoice_views and test_reports.
+
+### Why
+GP Invoices page: Process dropdown, Status dropdown and search box instead of the View filter.
+
+### Cross-repo impact
+- backend: sends `p_process_id` only when filtering; 501 `processFilter` when the database function lacks it.
+- **H-DB-V3-001 (latam_v3, source not in this workspace):** `latam_v3.usp_gpp_invoice_list(p_module_id, p_search, p_status, p_page, p_page_size)` on Supabase has no process parameter. Add `p_process_id uuid DEFAULT NULL` as the LAST parameter with `AND (p_process_id IS NULL OR <invoice>.process_id = p_process_id)` (same for usp_sjo_ / usp_rospbu_invoice_list). Until then the GP Process dropdown hides itself on first use.
+
+### New env vars / dependencies / commands for the user
+- None. Deploy through the pipeline (plan shows a changed function in gpp, sjo, rospbu).
+
+### Still to do / known issues
+- H-DB-V3-001 above.
+
+---
+
+## 2026-12-16 — Pipeline runs ManualMigrations; targets switched to AWS RDS (Feature: deployment)
+**Agent:** database-agent · **Status:** Done (tested locally; not yet run in Vela or against RDS) · **Handoffs:** backend (connection settings)
+
+### What changed
+- `Build/migrate.sh` (new): runs each `ManualMigrations/{Schema,Data}` file once per database in file-name order, in one transaction with its row in `dbproject.migration_history` (sha256, phase, applied / baselined, when, who, commit); advisory lock; an edited applied file stops the run (exit 5); empty target = baselined. `-- Phase: post-deployment` runs at the end of apply; `-- Transaction: none` for batches. `baseline <file>` for databases migrated by hand.
+- `Build/deploy.sh`: new mode `migrate`; apply refuses while a pre-deployment migration is pending (exit 3), runs post-deployment migrations and runtime grants; in UAT / PROD a build that ran migrations re-plans and stops before applying.
+- `Build/generate-plan.sh`, `Build/lib/dbproject.py`: pending migrations are listed in the plan / `deployment.sql` and part of the plan digest; `migrations` sub-command; report lists migrations run.
+- `.vela.yml`: steps `dev-migrate` (push dev, deployment dev), `uat-migrate` / `prod-migrate` (deployments only); parameter `run_migrations`; RDS setup notes in the header.
+- AWS RDS: `Docker/Dockerfile` bakes in the RDS CA bundle (`/etc/ssl/certs/rds-global-bundle.pem`); `config/environments/{dev,uat,prod}.env` use `DB_SSLMODE=verify-full` + `DB_SSLROOTCERT`; `Build/common.sh` passes `PGSSLROOTCERT` and checks it.
+- `Build/grants.sh` (new): after every apply, `APP_RUNTIME_ROLE` (per environment, empty = off) gets schema USAGE, table DML, sequences and EXECUTE (all functions are SECURITY INVOKER). pgschema ignores that role's grants (generated `.pgschemaignore` `[privileges]`), so plans don't revoke them and verify sees no drift.
+- Security fix: `postgres/predeploy/00_schemas.sql` adds `ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` - the per-schema lines never removed PUBLIC's EXECUTE (a bootstrapped database had all 137 functions executable by PUBLIC). `ManualMigrations/Schema/2026-12-16_revoke_public_execute.sql` revokes it on existing databases.
+- Tests: `tests/deploy/scenarios.sh` 19 (migrations once / in order / rollback / edited file), 20 (UAT / PROD approval flow), 21 (runtime grants, no drift); 01 checks baselining and no PUBLIC EXECUTE. 21 of 21 pass (`bash tests/deploy/run-local.sh`).
+- Docs: `docs/DEPLOYMENT.md` (RDS section: endpoint, network, TLS, roles, first deployment, snapshots), `ManualMigrations/README.md`, `README.md`, `CLAUDE.md`.
+
+### Why
+User requests: "update vela file in database project to run in db migration on DB Project" and "We are going to deploy this DB on AWS RDS, Update vela accordingly."
+
+### Cross-repo impact
+- backend: on RDS connect as the runtime role (not the deployment role) with `DB_SSL=verify-full` and `DB_SSL_CA` = the RDS CA bundle (settings only, no code change).
+
+### New env vars / dependencies / commands for the user
+- Vela: deployment parameter `run_migrations`; same 15 secrets, now RDS endpoint / deployment role. `config/environments/<env>.env`: set `APP_RUNTIME_ROLE` once the DBA has created the role.
+- Rebuild and publish the tool image (contains the RDS CA bundle) and update `TOOLS_IMAGE`.
+
+### Still to do / known issues
+- Not yet run in Vela (`vela validate pipeline` not run here) or against an RDS instance: the first DEV run must confirm TLS verify-full and network access from the workers.
+- Supabase DEV: the next pipeline run there would run `2026-12-16_revoke_public_execute.sql` and re-run the two older migrations (both idempotent) unless baselined.
+- Data copy from Supabase to RDS is a one-time manual step (runbook).
+
 ## 2026-12-10 — Reports tab + invoice views moved to schema "LATAM_V2" (Feature: invoice-views)
 **Agent:** database-agent · **Status:** Done (applied to Supabase DEV) · **Handoffs:** None
 

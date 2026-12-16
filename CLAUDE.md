@@ -1,9 +1,9 @@
-# Database repo rules (PostgreSQL / Supabase)
+# Database repo rules (PostgreSQL: AWS RDS targets, Supabase DEV until the move)
 
 Also follow the workspace rules in `../CLAUDE.md`. Owner agent: database-agent (`DB`).
 
 ## What this repo is
-A DACPAC-style database project for Supabase / PostgreSQL 17 (see `README.md`, `docs/DEPLOYMENT.md`).
+A DACPAC-style database project for PostgreSQL 17 (DEV / UAT / PROD on AWS RDS; Supabase DEV until the move) (see `README.md`, `docs/DEPLOYMENT.md`).
 Object files are **declarative**; `postgres/objects.sql` lists them in dependency order. `Build/*.sh` (run in the
 `Docker/Dockerfile` tool image) builds `Artifacts/schema.sql`, validates it on a disposable PostgreSQL, compiles a
 pgschema model and generates reviewed per-schema diffs; `.vela.yml` deploys DEV / UAT / PROD.
@@ -14,7 +14,7 @@ Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gp
 ## Folder layout
 - `postgres/<module>/{tables,types,functions,procedures,views,triggers}`, one object per file; `postgres/objects.sql` manifest;
   `postgres/predeploy/` (schemas, privileges), `postgres/postdeploy/` (idempotent reference data);
-  `ManualMigrations/{Schema,Data}` (renames, backfills - run by hand); `Build/`, `config/`, `tests/deploy/`, `Docker/`.
+  `ManualMigrations/{Schema,Data}` (renames, backfills - run once per database by the pipeline, `Build/migrate.sh`); `Build/`, `config/`, `tests/deploy/`, `Docker/`.
   Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations}`, `latam_v2/{reports,invoice_views}`, `gpp/`, `sjo/`, `rospbu/`.
 - `common/invoices/templates/*.sql.tpl` → generated into `<app>/invoices/**`. **Edit templates only.**
 - `tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
@@ -44,7 +44,7 @@ Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gp
 
 ## Rules
 - Errors: `RAISE EXCEPTION '<user-facing message>' USING ERRCODE = 'CA400' | 'CA404' | 'CA409'` only.
-- Functions are not executable by PUBLIC. Compare search text and emails case-insensitively.
+- Functions are not executable by PUBLIC (predeploy sets the global default; per-schema defaults alone don't). The app's login role gets its rights from `Build/grants.sh` (`APP_RUNTIME_ROLE`), never from object files. Compare search text and emails case-insensitively.
 - Master data is deleted only when unreferenced (else CA409; deactivate instead).
 - Changing a `usp_*` / `udt_*` signature breaks the backend immediately on deploy → handoff to BE + user approval first.
 - Never drop/rename tables or columns without approval.

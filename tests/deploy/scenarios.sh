@@ -83,6 +83,8 @@ s01_initial() {           # 1. initial deployment to an empty database (bootstra
   expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname IN ('app','app_auth','gpp','sjo','rospbu')")" 42 "tables"
   expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'LATAM_V2'")" 4 "LATAM_V2 tables"
   expect "$(sql t_initial -c "SELECT count(*) FROM app.statuses")" 4 "reference data"
+  expect "$(sql t_initial -c "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                              WHERE n.nspname IN ('app','app_auth','gpp','sjo','rospbu','LATAM_V2') AND has_function_privilege(0::oid, p.oid, 'EXECUTE')")" 0 "functions executable by PUBLIC"
   grep -q '"status": "succeeded"' "$P/Artifacts/verify-report.json" || fail "verification did not succeed"
   # the repository's manual migrations are recorded, not run: the bootstrap installed the final schema
   expect "$(sql t_initial -c "SELECT count(*) FROM dbproject.migration_history WHERE status = 'baselined'")" \

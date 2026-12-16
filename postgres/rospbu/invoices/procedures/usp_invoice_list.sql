@@ -3,7 +3,8 @@
 -- rospbu.usp_invoice_list - ROSPBU Invoices grid for one module (newest reception date first)
 -- Request:  p_module_id (from usp_app_module_get_by_slug), p_search (invoice id, vendor,
 --           CUIT or station contains, case-insensitive),
---           p_status ('ALL' or a status), p_page (1-based, clamped), p_page_size (1-100)
+--           p_status ('ALL' or a status), p_page (1-based, clamped), p_page_size (1-100),
+--           p_process_id (NULL = every process; last so positional callers keep working)
 -- Response: SETOF rospbu.udt_invoice_list_result - invoice is an app.udt_invoice_result as JSON
 -- Errors:   CA400 invalid page size
 -- =====================================================================
@@ -12,7 +13,8 @@ CREATE OR REPLACE FUNCTION rospbu.usp_invoice_list(
     p_search        text    DEFAULT NULL,
     p_status        text    DEFAULT 'ALL',
     p_page          integer DEFAULT 1,
-    p_page_size     integer DEFAULT 5
+    p_page_size     integer DEFAULT 5,
+    p_process_id    uuid    DEFAULT NULL
 )
 RETURNS SETOF rospbu.udt_invoice_list_result
 LANGUAGE plpgsql
@@ -34,6 +36,7 @@ BEGIN
 
         WHERE v.module_id = p_module_id
           AND (coalesce(p_status, 'ALL') = 'ALL' OR v.status = p_status)
+          AND (p_process_id IS NULL OR v.process_id = p_process_id)
           AND (v_pattern IS NULL
                OR v.invoice_code    ILIKE v_pattern
                OR v.vendor_name     ILIKE v_pattern
