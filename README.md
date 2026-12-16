@@ -1,6 +1,6 @@
 # LATAM Invoice Workflow - PostgreSQL database project
 
-Source-controlled PostgreSQL schema (Supabase, PostgreSQL 17) deployed the "DACPAC way": the repository holds
+Source-controlled PostgreSQL schema (AWS RDS for PostgreSQL 17; Supabase DEV until the move) deployed the "DACPAC way": the repository holds
 one file per object, a build compiles them into a desired-state model, and every deployment is a reviewed,
 generated diff between that model and the target - never a hand-written migration of the schema.
 All tooling is open source: PostgreSQL, pgschema (Apache-2.0), SQLFluff (MIT), Bash, Python, Docker, Vela.
@@ -16,7 +16,7 @@ database/
     tests/                  SQL tests (ASSERT blocks, rolled back)
     deploy_schema.sql       LOCAL / docker bootstrap only (not used for DEV / UAT / PROD)
     seed*.sql               demo data (local / tests only)
-  Build/                    build-schema, validate-schema, generate-plan, deploy, verify, common, lib/dbproject.py
+  Build/                    build-schema, validate-schema, migrate, generate-plan, deploy, verify, common, lib/dbproject.py
   ManualMigrations/         one-time schema / data changes the diff cannot express (renames, backfills)
   Docker/Dockerfile         tool image: bash, psql 17, pgschema 1.14.1, SQLFluff 4.4.0
   config/                   project.conf (schemas, versions) + environments/{dev,uat,prod,local}.env (policy, no secrets)
@@ -32,9 +32,10 @@ database/
 |---|---|---|
 | Build | `Build/build-schema.sh` | `schema.sql` (complete desired state), `predeploy.sql`, `postdeploy.sql`, `object-manifest.json`, `build-report.json` |
 | Validate | `Build/validate-schema.sh` | SQLFluff, clean install on a disposable PostgreSQL, SQL tests, catalog checks, **model** (`model/<schema>/`, from `pgschema dump`), round-trip check, `validation-report.json` |
+| Migrate | `Build/migrate.sh` (`deploy.sh migrate`) | pending pre-deployment `ManualMigrations` files, once per database, history in `dbproject.migration_history`; `migrations.json` |
 | Plan | `Build/generate-plan.sh` (`deploy.sh plan`) | per schema `plans/<schema>.{json,sql,txt}`; `deployment-plan.json` (bundle + digest), `deployment.sql` (preview), `deployment-summary.json`, `destructive-changes.json` |
 | Validate plan | `Build/deploy.sh validate` | plan files intact, made for this environment and pgschema version, approval policy met |
-| Apply | `Build/deploy.sh apply` | pre-deployment -> `pgschema apply --plan` per schema (or `schema.sql` on an empty database) -> post-deployment -> verify |
+| Apply | `Build/deploy.sh apply` | pre-deployment -> `pgschema apply --plan` per schema (or `schema.sql` on an empty database) -> post-deployment -> post-deployment migrations -> verify |
 | Verify | `Build/verify.sh` (`deploy.sh verify`) | objects present, indexes valid, triggers enabled, routines readable, reference data, **no drift**; `verify-report.json` |
 | Report | (every `deploy.sh` run) | `deployment-report.json`, `deployment-report.md` |
 
@@ -114,7 +115,7 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the runbook, secrets, approvals
 | Modify view | drop + recreate in one transaction (flagged review) |
 | Modify function / procedure | `CREATE OR REPLACE` |
 | Drop table / column / function / view / trigger / index / type | **blocked** unless `ALLOW_DESTRUCTIVE=true` |
-| Rename column / table | the diff sees drop + add (blocked): do it as a manual migration (`ALTER ... RENAME`), then the plan is empty |
+| Rename column / table | the diff sees drop + add (blocked): do it as a manual migration (`ALTER ... RENAME`); the pipeline runs it before the plan, which is then empty |
 | Data backfill | manual migration (`ManualMigrations/Data`) |
 | Breaking changes | expand -> migrate -> contract over several releases (add new column, dual-write, backfill, switch readers, drop old) |
 

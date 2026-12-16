@@ -69,6 +69,9 @@ if [[ "$MODE" == incremental ]]; then
   done
 fi
 
+# pending ManualMigrations (read-only): listed in the plan and covered by its digest
+bash "$BUILD_DIR/migrate.sh" status
+
 DIGEST=$("$PY" "$BUILD_DIR/lib/dbproject.py" bundle --artifacts "$ARTIFACTS_DIR" --schemas "${SCHEMAS[*]}" \
           --environment "$DEPLOY_ENV" --mode "$MODE" --target-db "$DB_NAME" --target-host "$DB_HOST" \
           --server-version "$TARGET_VERSION" --repo "${REPO_NAME:-}" --branch "${GIT_BRANCH:-}" \
@@ -82,5 +85,6 @@ print("  mode / changes   : %s / %s" % (s["mode"], s["has_changes"]))
 print("  operations       : %s" % ", ".join("%s=%s" % kv for kv in s["operations"].items() if kv[1]))
 print("  destructive      : %s (approval required: %s)" % (s["destructive_changes"], s["approval_required"]))
 print("  non-transactional: %s" % s["non_transactional_steps"])
+print("  pending migrations: %s" % (", ".join(s.get("pending_migrations") or []) or "none"))
 EOF
 info "plan written: deployment-plan.json, deployment.sql, deployment-summary.json, destructive-changes.json"

@@ -27,7 +27,7 @@ Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gp
 | New table | New `NN_<table>.sql` in the right module's `tables/`; add an `\ir` line to `postgres/objects.sql` after its dependencies; demo data in `seed.sql`, reference data in `postdeploy/`. |
 | New/changed function, type, view, trigger | Edit/create the file (name = object name); new files go in `objects.sql` after dependencies. |
 | Per-app invoice structure | Edit `.sql.tpl`, run `node postgres/tools/generate-app-invoice-sql.cjs`, then `… --check`. |
-| Rename / one-time data move | New file in `ManualMigrations/Schema` or `/Data` (`YYYY-MM-DD_<name>.sql`). Never edit applied ones. |
+| Rename / one-time data move | New file in `ManualMigrations/Schema` or `/Data` (`YYYY-MM-DD_<name>.sql`); the pipeline runs it once per database (`Build/migrate.sh`, history `dbproject.migration_history`). No BEGIN/COMMIT; `-- Phase: post-deployment` to run after apply. Never edit applied ones. |
 | Check a change | `bash tests/deploy/run-local.sh` (Docker) or `Build/validate-schema.sh` against a disposable PostgreSQL. |
 
 ## Naming
@@ -58,7 +58,7 @@ Schemas: `app` (shared), `app_auth` (never `auth` — Supabase reserves it), `gp
 
 ## Commands
 - Generate: `node postgres/tools/generate-app-invoice-sql.cjs` · Check: `… --check`
-- Deploy: the Vela pipeline (`docs/DEPLOYMENT.md`); by hand: `Build/deploy.sh plan|validate|apply|verify <env>` in the tool image
+- Deploy: the Vela pipeline (`docs/DEPLOYMENT.md`); by hand: `Build/deploy.sh migrate|plan|validate|apply|verify <env>` in the tool image
 - Tests: `bash tests/deploy/run-local.sh [ids]` (Docker; scenario tests + SQL tests on disposable PostgreSQL)
 
 ## Known issues (don't "fix" without a task)

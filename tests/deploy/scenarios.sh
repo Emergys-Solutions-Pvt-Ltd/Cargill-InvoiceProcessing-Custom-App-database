@@ -84,6 +84,9 @@ s01_initial() {           # 1. initial deployment to an empty database (bootstra
   expect "$(sql t_initial -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'LATAM_V2'")" 4 "LATAM_V2 tables"
   expect "$(sql t_initial -c "SELECT count(*) FROM app.statuses")" 4 "reference data"
   grep -q '"status": "succeeded"' "$P/Artifacts/verify-report.json" || fail "verification did not succeed"
+  # the repository's manual migrations are recorded, not run: the bootstrap installed the final schema
+  expect "$(sql t_initial -c "SELECT count(*) FROM dbproject.migration_history WHERE status = 'baselined'")" \
+         "$(find "$P/ManualMigrations" -name '20*.sql' | wc -l)" "baselined migrations"
   dropdb_ base_target
   admin -c 'CREATE DATABASE base_target TEMPLATE t_initial' >/dev/null
 }
@@ -326,6 +329,83 @@ s18_target_changed() {    # the target changed between plan and apply: pgschema 
   expect "$(sql t_stale -c "SELECT to_regclass('app.ix_statuses_sort') IS NULL")" t "stale plan not applied"
 }
 
+history() { sql "$1" -c "SELECT coalesce(string_agg(file || ':' || status || ':' || phase, ',' ORDER BY file), '') FROM dbproject.migration_history WHERE file LIKE '%2099-%'"; }
+
+s19_migrations() {        # 19. manual migrations run by the pipeline: once, in order, recorded, rolled back on error
+  project
+  cat > "$P/ManualMigrations/Schema/2099-01-01_rename_erp_description.sql" <<'SQL'
+-- Rename sjo.erp_systems.description -> details (scenario). Pre-deployment.
+ALTER TABLE sjo.erp_systems RENAME COLUMN description TO details;
+SQL
+  printf -- '-- Phase: post-deployment\nUPDATE sjo.erp_systems SET details = details || \x27 (checked)\x27 WHERE code = \x27X1\x27;\n' \
+    > "$P/ManualMigrations/Data/2099-01-02_backfill_details.sql"
+  edit postgres/sjo/tables/30_erp_systems.sql 's.replace("    description varchar(500)", "    details     varchar(500)", 1)'
+  build; clone t_mig
+  sql t_mig -c "INSERT INTO sjo.erp_systems (code, name, description) VALUES ('X1', 'Scenario ERP', 'keep me')" >/dev/null
+  plan t_mig DB_SCHEMA=sjo
+  apply 3 t_mig DB_SCHEMA=sjo                         # apply refuses while a pre-deployment migration is pending
+  grep -q "pre-deployment migration(s) not run yet" "$LOG" || fail "pending migration not named"
+  run 0 env DB_NAME=t_mig bash Build/deploy.sh migrate
+  expect "$(history t_mig)" "Schema/2099-01-01_rename_erp_description.sql:applied:pre" "history after migrate"
+  plan t_mig
+  expect "$(summary 'd["pending_migrations"]')" "['Data/2099-01-02_backfill_details.sql']" "pending post migration in the plan"
+  expect "$(summary 'd["operations"]["drop"]')" 0 "no drop after the rename"
+  apply 0 t_mig
+  expect "$(history t_mig)" "Data/2099-01-02_backfill_details.sql:applied:post,Schema/2099-01-01_rename_erp_description.sql:applied:pre" "history after apply"
+  expect "$(sql t_mig -c "SELECT details FROM sjo.erp_systems WHERE code = 'X1'")" "keep me (checked)" "data kept and backfilled once"
+  run 0 env DB_NAME=t_mig bash Build/deploy.sh migrate   # nothing pending: no-op
+  plan t_mig; apply 0 t_mig
+  expect "$(sql t_mig -c "SELECT details FROM sjo.erp_systems WHERE code = 'X1'")" "keep me (checked)" "post migration not repeated"
+  # an applied file must never change
+  printf -- '-- edited\n' >> "$P/ManualMigrations/Schema/2099-01-01_rename_erp_description.sql"
+  run 5 env DB_NAME=t_mig bash Build/deploy.sh migrate
+  # a failing migration is rolled back with its history row
+  project; build; clone t_migfail
+  printf 'ALTER TABLE app.statuses ADD COLUMN scenario_col int;\nSELECT 1/0;\n' > "$P/ManualMigrations/Schema/2099-01-03_fails.sql"
+  run 1 env DB_NAME=t_migfail bash Build/deploy.sh migrate
+  expect "$(sql t_migfail -c "SELECT count(*) FROM information_schema.columns WHERE column_name = 'scenario_col'")" 0 "rolled back"
+  expect "$(history t_migfail)" "" "no history row for a failed migration"
+}
+
+s20_migration_approval() {  # 20. UAT / PROD: migrations need run_migrations=true, then the new plan is reviewed
+  project
+  printf 'UPDATE app.statuses SET sort_order = sort_order;\n' > "$P/ManualMigrations/Data/2099-02-01_touch_statuses.sql"
+  edit postgres/common/master-data/tables/18_statuses.sql 's + "CREATE INDEX IF NOT EXISTS ix_statuses_sort ON app.statuses (sort_order);\n"'
+  build; clone t_migappr
+  plan t_migappr DB_SCHEMA=app REQUIRE_PLAN_APPROVAL=true       # the push plan lists the migration
+  plan_sql_has '2099-02-01_touch_statuses.sql'
+  run 3 env DB_NAME=t_migappr REQUIRE_PLAN_APPROVAL=true bash Build/deploy.sh migrate
+  expect "$(history t_migappr)" "" "nothing run without run_migrations"
+  run 0 env DB_NAME=t_migappr REQUIRE_PLAN_APPROVAL=true RUN_MIGRATIONS=true bash Build/deploy.sh migrate
+  plan t_migappr DB_SCHEMA=app REQUIRE_PLAN_APPROVAL=true
+  local digest; digest=$(cat "$P/Artifacts/plan-digest.txt")
+  apply 0 t_migappr DB_SCHEMA=app REQUIRE_PLAN_APPROVAL=true APPROVED_PLAN_DIGEST="$digest"
+  expect "$(sql t_migappr -c "SELECT to_regclass('app.ix_statuses_sort') IS NULL")" t "same build: migrations only, plan not applied"
+  apply 0 t_migappr DB_SCHEMA=app REQUIRE_PLAN_APPROVAL=true APPROVED_PLAN_DIGEST="$digest"
+  expect "$(sql t_migappr -c "SELECT to_regclass('app.ix_statuses_sort') IS NOT NULL")" t "reviewed plan applied next"
+  expect "$(history t_migappr)" "Data/2099-02-01_touch_statuses.sql:applied:pre" "history"
+}
+
+s21_runtime_grants() {    # 21. AWS RDS: the application's login role gets runtime rights after apply, no drift from it
+  project
+  edit postgres/common/master-data/tables/18_statuses.sql 's + "CREATE INDEX IF NOT EXISTS ix_statuses_sort ON app.statuses (sort_order);\n"'
+  build; clone t_grants
+  admin -c "DROP ROLE IF EXISTS scenario_app; CREATE ROLE scenario_app LOGIN" >/dev/null
+  plan t_grants
+  apply 2 t_grants APP_RUNTIME_ROLE=missing_role                 # the role must exist
+  plan t_grants
+  apply 0 t_grants APP_RUNTIME_ROLE=scenario_app
+  local fn='"LATAM_V2".usp_report_list(uuid,uuid,uuid,text,text,text,integer,integer)'
+  sql t_grants -c "SELECT p.oid::regprocedure FROM pg_proc p WHERE proname = 'usp_report_list'" >> "$LOG"
+  expect "$(sql t_grants -c "SELECT has_function_privilege('scenario_app', (SELECT p.oid FROM pg_proc p WHERE proname = 'usp_report_list'), 'EXECUTE')")" t "execute granted"
+  expect "$(sql t_grants -c "SELECT has_table_privilege('scenario_app', 'app.statuses', 'SELECT') AND has_table_privilege('scenario_app', 'app.statuses', 'DELETE')")" t "table rights"
+  expect "$(sql t_grants -c "SELECT has_schema_privilege('scenario_app', 'app_auth', 'USAGE') AND has_schema_privilege('scenario_app', 'LATAM_V2', 'USAGE')")" t "schema usage"
+  expect "$(sql t_grants -c "SELECT acl::text LIKE '%=X/%' FROM (SELECT unnest(proacl) acl FROM pg_proc WHERE proname = 'usp_report_list') x WHERE acl::text LIKE '=%'")" "" "no PUBLIC execute"
+  plan t_grants APP_RUNTIME_ROLE=scenario_app
+  expect "$(summary 'd["has_changes"]')" False "grants are not drift"
+  run 0 env DB_NAME=t_grants APP_RUNTIME_ROLE=scenario_app bash Build/verify.sh
+}
+
 ALL=(
   "01|Initial deployment to an empty database|s01_initial"
   "15|Repeated deployment with no schema changes|s15_repeat"
@@ -345,6 +425,9 @@ ALL=(
   "16|Schema drift between source and target|s16_drift"
   "17|Approval gate (plan digest)|s17_approval_gate"
   "18|Target changed after the plan was reviewed|s18_target_changed"
+  "19|Manual migrations (once, in order, rollback)|s19_migrations"
+  "20|Manual migrations with approval (UAT / PROD)|s20_migration_approval"
+  "21|Runtime grants for the application role (RDS)|s21_runtime_grants"
 )
 
 for i in $(seq 1 60); do admin -c 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done

@@ -1,22 +1,42 @@
 # =====================================================================================================
-# Vela pipeline - PostgreSQL database project (build, validate, plan, apply, verify)
+# Vela pipeline - PostgreSQL database project (build, validate, migrate, plan, apply, verify)
 # Syntax checked against the Vela v0.26 docs and `vela validate pipeline` (CLI v0.28.2).
+#
+# Targets: AWS RDS for PostgreSQL 17, one instance (or Aurora cluster writer endpoint) per environment.
+#   - TLS verify-full against the RDS CA bundle in the tool image (config/environments/<env>.env)
+#   - the Vela workers must reach the RDS endpoint on 5432 (same VPC / peering; security group allows the
+#     worker subnets). Never through RDS Proxy or a reader endpoint: deployments need session state.
+#   - <env>_db_user = the deployment role that owns the managed schemas (not the RDS master user, not the
+#     application's login); the application's login role gets runtime grants after every apply
+#     (APP_RUNTIME_ROLE in config/environments/<env>.env, Build/grants.sh)
+#   - a new (empty) RDS database is bootstrapped from schema.sql by the first deployment
 #
 # Promotion: feature/* --PR--> dev --PR--> uat --PR--> main
 #   pull_request (any branch)  build + validate only (no target credentials)
-#   push dev                   plan + apply DEV automatically (destructive steps still blocked)
-#   push uat / main            plan only: the step log and artifacts show the plan digest to review
+#   push dev                   migrate + plan + apply DEV automatically (destructive steps still blocked)
+#   push uat / main            plan only: the step log and artifacts show the plan digest to review and
+#                              the ManualMigrations not yet run on that database (part of the digest)
 #   deployment target=dev|uat|prod  plan + apply. uat/prod require parameter approved_plan_digest = the
 #                              reviewed digest (the plan is re-generated and must be identical, otherwise the
 #                              deployment stops); allow_destructive=true is needed for drops.
+#
+# Manual migrations (ManualMigrations/{Schema,Data}/YYYY-MM-DD_*.sql, Build/migrate.sh): each file runs once
+# per database, in file-name order, recorded in dbproject.migration_history.
+#   pre-deployment  (default)  <env>-migrate step, before the plan. DEV: automatic. UAT / PROD: only in a
+#                              deployment with run_migrations=true; that build runs them, re-plans and stops
+#                              before applying: review the new digest, then create the normal deployment.
+#   post-deployment ("-- Phase: post-deployment" in the header)  at the end of apply, covered by the digest.
+#   Empty database: nothing runs, the files are recorded as baselined (the bootstrap installs the final schema).
 #   Create a deployment:  vela add deployment --org <org> --repo <repo> --target prod --ref main \
 #                           --parameter approved_plan_digest=<digest> [--parameter allow_destructive=true]
 #   Who may approve = who may create deployments for this repo (Vela inherits GitHub repo permissions):
 #   restrict "write" access accordingly. Vela has no built-in manual approval gate for deployments.
 #
 # External setup (repo admin): enable the push, pull_request and deployment events; create the 15 repo
-# secrets below (dev|uat|prod _db_host/_db_port/_db_name/_db_user/_db_password) allowing only the push and
-# deployment events; publish the tool image (Docker/Dockerfile) and replace TOOLS_IMAGE below.
+# secrets below (dev|uat|prod _db_host/_db_port/_db_name/_db_user/_db_password: RDS endpoint, 5432, database,
+# deployment role and its password - e.g. copied from AWS Secrets Manager; rotate both together) allowing only
+# the push and deployment events; publish the tool image (Docker/Dockerfile, contains the RDS CA bundle) and
+# replace TOOLS_IMAGE below.
 # =====================================================================================================
 version: "1"
 
@@ -29,6 +49,10 @@ deployment:
       required: false
     allow_destructive:
       description: true to apply a reviewed plan that drops tables, columns, routines or other objects
+      type: bool
+      required: false
+    run_migrations:
+      description: true to run the reviewed pending pre-deployment ManualMigrations (uat and prod); the build then re-plans and stops before applying
       type: bool
       required: false
 
@@ -155,6 +179,33 @@ stages:
   dev:
     needs: [ build ]
     steps:
+      - name: dev-migrate
+        image: TOOLS_IMAGE
+        pull: not_present
+        secrets:
+          - source: dev_db_host
+            target: db_host
+          - source: dev_db_port
+            target: db_port
+          - source: dev_db_name
+            target: db_name
+          - source: dev_db_user
+            target: db_user
+          - source: dev_db_password
+            target: db_password
+        environment:
+          DEPLOY_ENV: dev
+        commands:
+          - bash Build/deploy.sh migrate
+        artifacts:
+          paths:
+            - Artifacts/migrations.json
+            - Artifacts/migrations-run.txt
+            - Artifacts/deployment-report.*
+            - Artifacts/logs/*.log
+        ruleset:
+          branch: [ dev ]
+          event: [ push, deployment ]
       - name: dev-plan
         image: TOOLS_IMAGE
         pull: not_present
@@ -176,6 +227,7 @@ stages:
         artifacts:
           paths:
             - Artifacts/deployment.sql
+            - Artifacts/migrations.json
             - Artifacts/deployment-plan.json
             - Artifacts/deployment-summary.json
             - Artifacts/destructive-changes.json
@@ -241,6 +293,34 @@ stages:
   uat:
     needs: [ build ]
     steps:
+      - name: uat-migrate
+        image: TOOLS_IMAGE
+        pull: not_present
+        secrets:
+          - source: uat_db_host
+            target: db_host
+          - source: uat_db_port
+            target: db_port
+          - source: uat_db_name
+            target: db_name
+          - source: uat_db_user
+            target: db_user
+          - source: uat_db_password
+            target: db_password
+        environment:
+          DEPLOY_ENV: uat
+        commands:
+          - bash Build/deploy.sh migrate
+        artifacts:
+          paths:
+            - Artifacts/migrations.json
+            - Artifacts/migrations-run.txt
+            - Artifacts/deployment-report.*
+            - Artifacts/logs/*.log
+        ruleset:
+          event: [ deployment ]
+          target: [ uat ]
+          branch: [ uat ]
       - name: uat-plan
         image: TOOLS_IMAGE
         pull: not_present
@@ -262,6 +342,7 @@ stages:
         artifacts:
           paths:
             - Artifacts/deployment.sql
+            - Artifacts/migrations.json
             - Artifacts/deployment-plan.json
             - Artifacts/deployment-summary.json
             - Artifacts/destructive-changes.json
@@ -301,6 +382,34 @@ stages:
   prod:
     needs: [ build ]
     steps:
+      - name: prod-migrate
+        image: TOOLS_IMAGE
+        pull: not_present
+        secrets:
+          - source: prod_db_host
+            target: db_host
+          - source: prod_db_port
+            target: db_port
+          - source: prod_db_name
+            target: db_name
+          - source: prod_db_user
+            target: db_user
+          - source: prod_db_password
+            target: db_password
+        environment:
+          DEPLOY_ENV: prod
+        commands:
+          - bash Build/deploy.sh migrate
+        artifacts:
+          paths:
+            - Artifacts/migrations.json
+            - Artifacts/migrations-run.txt
+            - Artifacts/deployment-report.*
+            - Artifacts/logs/*.log
+        ruleset:
+          event: [ deployment ]
+          target: [ prod ]
+          branch: [ main ]
       - name: prod-plan
         image: TOOLS_IMAGE
         pull: not_present
@@ -322,6 +431,7 @@ stages:
         artifacts:
           paths:
             - Artifacts/deployment.sql
+            - Artifacts/migrations.json
             - Artifacts/deployment-plan.json
             - Artifacts/deployment-summary.json
             - Artifacts/destructive-changes.json

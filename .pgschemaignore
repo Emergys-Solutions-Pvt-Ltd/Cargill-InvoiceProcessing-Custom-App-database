@@ -1,7 +1,8 @@
 # pgschema 1.x ignore file (read from the current directory: run Build/*.sh from the repository root, as the
 # tool image does). Objects matched here are never planned, created or dropped by pgschema.
 #
-# Schema "LATAM_V2" is shared: this project manages only its Reports tab and invoice list view objects there
+# Schema "LATAM_V2" is shared on Supabase DEV: this project manages only its Reports tab and invoice list view objects there.
+# On a new AWS RDS database these tables do not exist and the patterns match nothing.
 # (postgres/latam_v2/). The tables below belong to another data model that already lived in LATAM_V2 on Supabase
 # (found 2026-12-10). They are listed by name, schema-qualified, so they are never touched; a table added to
 # LATAM_V2 by someone else later shows up in the plan as a destructive change (blocked without ALLOW_DESTRUCTIVE):

@@ -3,7 +3,9 @@
 # Shared functions for the Build/*.sh scripts. Source it; do not run it.
 #
 # Connection variables (never printed):
-#   target database      DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD [DB_SSLMODE] [DB_SCHEMA]
+#   target database      DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD [DB_SSLMODE] [DB_SSLROOTCERT] [DB_SCHEMA]
+#     DB_SSLMODE verify-full + DB_SSLROOTCERT (CA bundle, e.g. the AWS RDS bundle in the tool image) checks the
+#     server certificate and host name; require only encrypts.
 #   build / plan server  BUILD_DB_HOST BUILD_DB_PORT BUILD_DB_USER [BUILD_DB_PASSWORD] [BUILD_DB_SSLMODE] [BUILD_DB_NAME]
 #     A disposable PostgreSQL server (Vela service / local container). The build database on it is
 #     dropped and recreated by validate-schema.sh and used as pgschema's plan database.
@@ -87,8 +89,8 @@ schemas() { echo "${DB_SCHEMA:-$MANAGED_SCHEMAS}" | tr ',' ' '; }
 # ---- connections: credentials are passed through the environment of the single command only ----
 _target_env() {
   env PGHOST="$DB_HOST" PGPORT="${DB_PORT:-5432}" PGDATABASE="$DB_NAME" PGUSER="$DB_USER" \
-      PGPASSWORD="$DB_PASSWORD" PGSSLMODE="${DB_SSLMODE:-require}" PGAPPNAME="dbproject-${SCRIPT_NAME}" \
-      PGCONNECT_TIMEOUT="${DB_CONNECT_TIMEOUT:-15}" "$@"
+      PGPASSWORD="$DB_PASSWORD" PGSSLMODE="${DB_SSLMODE:-require}" ${DB_SSLROOTCERT:+PGSSLROOTCERT=$DB_SSLROOTCERT} \
+      PGAPPNAME="dbproject-${SCRIPT_NAME}" PGCONNECT_TIMEOUT="${DB_CONNECT_TIMEOUT:-15}" "$@"
 }
 _build_env() {
   local db="${1}"; shift
@@ -124,6 +126,10 @@ wait_for() {  # wait_for <psql function> <label>
 
 check_target_connection() {
   require_target
+  if [[ "${DB_SSLMODE:-require}" =~ ^verify- ]]; then
+    [[ -n "${DB_SSLROOTCERT:-}" && -r "$DB_SSLROOTCERT" ]] \
+      || die "$EXIT_USAGE" "DB_SSLMODE=${DB_SSLMODE} needs DB_SSLROOTCERT (a readable CA bundle, e.g. \$RDS_CA_BUNDLE in the tool image)"
+  fi
   local out
   if ! out=$(psql_target -Atc "SELECT current_database() || '|' || current_user || '|' || current_setting('server_version')" 2>&1); then
     err "$(printf '%s' "$out" | redact | tail -1)"
@@ -140,11 +146,23 @@ check_target_connection() {
 }
 
 # ---- pgschema (one schema per call); connection through env vars, never flags with secrets ----
+# pgschema reads .pgschemaignore from its working directory: the repository file plus, when the environment
+# names one, the application's runtime role (APP_RUNTIME_ROLE): its grants are environment policy
+# (grants.sh), not part of the model, so plans and drift checks must neither revoke nor report them.
+pgschema_workdir() {
+  local d="$ARTIFACTS_DIR/.pgschema"
+  mkdir -p "$d"
+  { [[ ! -f "$ROOT_DIR/.pgschemaignore" ]] || cat "$ROOT_DIR/.pgschemaignore"
+    [[ -z "${APP_RUNTIME_ROLE:-}" ]] || printf '\n# runtime role of this environment (Build/common.sh)\n[privileges]\npatterns = ["%s"]\n' "$APP_RUNTIME_ROLE"
+  } > "$d/.pgschemaignore"
+  echo "$d"
+}
 pgschema_target() {
-  _target_env env PGSCHEMA_PLAN_HOST="$BUILD_DB_HOST" PGSCHEMA_PLAN_PORT="${BUILD_DB_PORT:-5432}" \
+  local wd; wd=$(pgschema_workdir)
+  ( cd "$wd" && _target_env env PGSCHEMA_PLAN_HOST="$BUILD_DB_HOST" PGSCHEMA_PLAN_PORT="${BUILD_DB_PORT:-5432}" \
       PGSCHEMA_PLAN_DB="${BUILD_DB_NAME:-$BUILD_DB_NAME_DEFAULT}" PGSCHEMA_PLAN_USER="$BUILD_DB_USER" \
       PGSCHEMA_PLAN_PASSWORD="$BUILD_DB_PASSWORD" PGSCHEMA_PLAN_SSLMODE="${BUILD_DB_SSLMODE:-disable}" \
-      "$PGSCHEMA_BIN" "$@"
+      "$PGSCHEMA_BIN" "$@" )
 }
 pgschema_build() {  # the build database as both target and plan database (validation round trip)
   _build_env "${BUILD_DB_NAME:-$BUILD_DB_NAME_DEFAULT}" env PGSCHEMA_PLAN_HOST="$BUILD_DB_HOST" \

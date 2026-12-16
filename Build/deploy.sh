@@ -2,7 +2,7 @@
 # =====================================================================================================
 # deploy.sh - plan / validate / apply / verify a database deployment.
 #
-#   Build/deploy.sh <mode> [env]        mode: plan | validate | apply | verify | predeploy
+#   Build/deploy.sh <mode> [env]        mode: migrate | plan | validate | apply | verify | predeploy
 #
 # Inputs (environment):
 #   DEPLOY_ENV                 dev | uat | prod | local   (policy: config/environments/<env>.env)
@@ -11,10 +11,14 @@
 #   APPROVED_PLAN_DIGEST       digest of the reviewed plan (required where REQUIRE_PLAN_APPROVAL=true)
 #   ALLOW_DESTRUCTIVE=true     required when the plan drops tables / columns / routines / ...
 #
-#   plan      generate-plan.sh (read-only on the target)
+#   migrate   migrate.sh run pre: pending pre-deployment ManualMigrations (before plan; see migrate.sh)
+#   plan      generate-plan.sh (read-only on the target; pending migrations are part of the plan digest)
 #   validate  plan artifacts intact, made for this environment and pgschema version, approval policy met
 #   apply     validate, then: pre-deployment -> bootstrap (schema.sql) or `pgschema apply --plan` per schema
-#             in MANAGED_SCHEMAS order -> post-deployment -> verify. The plan files applied are the ones the
+#             in MANAGED_SCHEMAS order -> post-deployment -> post-deployment migrations -> runtime grants
+#             (grants.sh, APP_RUNTIME_ROLE) -> verify.
+#             Stops (exit 3) while a pre-deployment migration is pending; ends without applying after
+#             this build ran pre-deployment migrations where the plan needs approval (re-review). The plan files applied are the ones the
 #             digest was computed from; pgschema refuses a plan whose target fingerprint changed.
 #   verify    verify.sh
 #   predeploy only the idempotent pre-deployment script (create new schemas)
@@ -23,7 +27,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 MODE="${1:-}"; ENV_ARG="${2:-}"
-[[ "$MODE" =~ ^(plan|validate|apply|verify|predeploy)$ ]] || die "$EXIT_USAGE" "usage: Build/deploy.sh plan|validate|apply|verify|predeploy [env]"
+[[ "$MODE" =~ ^(migrate|plan|validate|apply|verify|predeploy)$ ]] || die "$EXIT_USAGE" "usage: Build/deploy.sh migrate|plan|validate|apply|verify|predeploy [env]"
 load_environment "$ENV_ARG"
 git_info
 STATUS=failed
@@ -67,11 +71,18 @@ run_sql_file() {  # run_sql_file <file> <label>   (one transaction)
 
 apply_plan() {
   check_target_connection
+  [[ -f "$ARTIFACTS_DIR/deployment-plan.json" ]] || die "$EXIT_USAGE" "no deployment plan: run 'Build/deploy.sh plan' first"
+  local mode; mode=$(plan_field mode)
+  if [[ "$mode" != bootstrap ]]; then
+    bash "$BUILD_DIR/migrate.sh" status
+    local pre; pre=$("$PY" -c 'import json,sys; print(" ".join(m["file"] for m in json.load(open(sys.argv[1]))["pending"] if m["phase"] == "pre"))' "$ARTIFACTS_DIR/migrations.json")
+    [[ -z "$pre" ]] || die "$EXIT_APPROVAL" "pre-deployment migration(s) not run yet: $pre - run 'Build/deploy.sh migrate' first, then plan again"
+  fi
   check_plan
   require_tools "$PGSCHEMA_BIN"
-  local mode; mode=$(plan_field mode)
   : > "$LOG_DIR/apply.log"
   if [[ "$mode" == bootstrap ]]; then
+    bash "$BUILD_DIR/migrate.sh" run pre      # empty target: records the migrations as baselined, runs none
     local n; n=$(psql_target -Atc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                                    WHERE n.nspname IN ('$(echo "$MANAGED_SCHEMAS" | sed "s/ /','/g")')")
     [[ "$n" == "0" ]] || die "$EXIT_VALIDATION" "bootstrap plan, but the target is no longer empty ($n relations): plan again"
@@ -92,10 +103,16 @@ apply_plan() {
 for s in json.load(open(sys.argv[1]))["schemas"]: print("%s|%s" % (s["schema"], s["status"]))' "$ARTIFACTS_DIR/deployment-plan.json")
   fi
   run_sql_file "$ARTIFACTS_DIR/postdeploy.sql" "post-deployment (reference data)"
+  bash "$BUILD_DIR/migrate.sh" run post
+  bash "$BUILD_DIR/grants.sh"                # APP_RUNTIME_ROLE (environment policy): the application's login role
   STATUS=succeeded
 }
 
 case "$MODE" in
+  migrate)
+    rm -f "$ARTIFACTS_DIR/migrations-ran" "$ARTIFACTS_DIR/migrations-run.txt"
+    bash "$BUILD_DIR/migrate.sh" run pre
+    STATUS=migrated ;;
   plan)
     bash "$BUILD_DIR/generate-plan.sh"
     STATUS=planned ;;
@@ -104,6 +121,13 @@ case "$MODE" in
     check_plan
     STATUS=validated ;;
   apply)
+    if [[ -f "$ARTIFACTS_DIR/migrations-ran" ]]; then
+      # uat / prod: the reviewed digest was planned before these migrations; the plan of this build is new
+      warn "pre-deployment migrations ran in this build ($(tr '\n' ' ' < "$ARTIFACTS_DIR/migrations-run.txt")): nothing else is applied." \
+           "Review the new plan (digest $(cat "$ARTIFACTS_DIR/plan-digest.txt" 2>/dev/null || echo '?')) and create the deployment with it."
+      rm -f "$ARTIFACTS_DIR/migrations-ran"   # one stop per migration run: the next apply needs the new digest
+      STATUS=migrated; exit 0
+    fi
     apply_plan
     step "post-deployment verification"
     bash "$BUILD_DIR/verify.sh" || die "$EXIT_VALIDATION" "post-deployment verification failed (Artifacts/verify-report.json)"

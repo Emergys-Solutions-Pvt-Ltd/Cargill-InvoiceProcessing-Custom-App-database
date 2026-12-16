@@ -9,6 +9,7 @@ Sub-commands
                 deployment-summary.json and destructive-changes.json
   check         enforce the approval policy on deployment-plan.json (digest, destructive changes)
   report        write deployment-report.json / deployment-report.md
+  migrations    compare ManualMigrations/** with the target's migration history (pending / applied / changed)
 
 Exit codes: 0 ok, 1 error, 2 usage, 3 approval required / plan rejected, 5 validation failed.
 """
@@ -429,6 +430,14 @@ def cmd_bundle(a):
             preview.append('SET search_path TO %s;\n%s\n' % (schema, body))
     preview.append('\n-- ===== Post-deployment (idempotent reference data) =====\n' + read_text(os.path.join(art, 'postdeploy.sql')))
 
+    migrations = []
+    mig_path = os.path.join(art, 'migrations.json')
+    if os.path.isfile(mig_path):
+        migrations = load_json(mig_path)['pending']
+        if migrations:
+            preview.insert(1, '\n-- ===== Manual migrations not yet run on this target (ManualMigrations, file order) =====\n'
+                           + ''.join('--   %s  phase=%s  sha256=%s\n' % (m['file'], m['phase'], m['sha256'][:12]) for m in migrations)
+                           + '-- pre: Build/deploy.sh migrate, before this plan is applied; post: at the end of apply\n')
     approval_needed = [d for d in destructive if d['approval_required']]
     # Digest: everything that decides what will run, nothing time-dependent (created_at is excluded)
     digest_src = {
@@ -436,9 +445,10 @@ def cmd_bundle(a):
         'schema_sql_sha256': build['schema_sql_sha256'], 'predeploy_sql_sha256': build['predeploy_sql_sha256'],
         'postdeploy_sql_sha256': build['postdeploy_sql_sha256'],
         'schemas': [{'schema': s['schema'], 'status': s['status'], 'fingerprint': s.get('source_fingerprint'),
-                     'steps': [x['sql'] for x in steps_all if x['schema'] == s['schema']]} for s in schemas_out]}
+                     'steps': [x['sql'] for x in steps_all if x['schema'] == s['schema']]} for s in schemas_out],
+        'migrations': [[m['file'], m['phase'], m['sha256']] for m in migrations]}
     digest = sha256_bytes(canonical(digest_src).encode())
-    has_changes = a.mode == 'bootstrap' or any(s['status'] == 'changes' for s in schemas_out)
+    has_changes = a.mode == 'bootstrap' or any(s['status'] == 'changes' for s in schemas_out) or bool(migrations)
 
     plan_doc = {
         'format': PLAN_FORMAT, 'digest': digest, 'created_at': now_utc(), 'environment': a.environment,
@@ -449,6 +459,7 @@ def cmd_bundle(a):
                    'schema_sql_sha256': build['schema_sql_sha256'], 'predeploy_sql_sha256': build['predeploy_sql_sha256'],
                    'postdeploy_sql_sha256': build['postdeploy_sql_sha256']},
         'pgschema_version': pgschema_version, 'schemas': schemas_out,
+        'migrations': migrations,
         'destructive': {'count': len(destructive), 'approval_required': len(approval_needed) > 0},
         'non_transactional_steps': sum(1 for s in steps_all if s['non_transactional'])}
     write_json(os.path.join(art, 'deployment-plan.json'), plan_doc)
@@ -460,6 +471,7 @@ def cmd_bundle(a):
         'operations': counts, 'by_type': dict(sorted(by_type.items())),
         'schemas': [{k: s.get(k) for k in ('schema', 'status', 'steps')} for s in schemas_out],
         'destructive_changes': len(destructive), 'approval_required': len(approval_needed) > 0,
+        'pending_migrations': [m['file'] for m in migrations],
         'non_transactional_steps': plan_doc['non_transactional_steps']})
     write_text(os.path.join(art, 'deployment.sql'), ''.join(preview))
     print(digest)
@@ -503,6 +515,65 @@ def cmd_check(a):
     return 0
 
 
+# ------------------------------------------------------------------------------------------- migrations
+MIGRATION_NAME = re.compile(r'^\d{4}-\d{2}-\d{2}_[A-Za-z0-9_.-]+\.sql$')
+
+
+def migration_files(root):
+    """ManualMigrations/{Schema,Data}/*.sql in run order: file name (date first), then folder."""
+    out = []
+    for folder in ('Schema', 'Data'):
+        for path in glob.glob(os.path.join(root, folder, '*.sql')):
+            out.append((os.path.basename(path), folder, path))
+    return [(folder + '/' + name, path) for name, folder, path in sorted(out)]
+
+
+def migration_header(text):
+    head = '\n'.join(text.splitlines()[:40])
+    phase = re.search(r'^--\s*Phase:\s*(pre|post)-?deployment\b', head, re.I | re.M)
+    no_tx = re.search(r'^--\s*Transaction:\s*none\b', head, re.I | re.M)
+    return (phase.group(1).lower() if phase else 'pre'), not no_tx
+
+
+def cmd_migrations(a):
+    applied = {}
+    if a.applied and os.path.isfile(a.applied):
+        for line in open(a.applied, encoding='utf-8').read().splitlines():
+            if '|' in line:
+                f, sha, status = (line.split('|') + [''])[:3]
+                applied[f] = (sha, status)
+    files, problems = [], []
+    for rel, path in migration_files(a.dir):
+        if not MIGRATION_NAME.match(os.path.basename(rel)):
+            problems.append('%s: file name must be YYYY-MM-DD_<name>.sql' % rel)
+        raw = open(path, 'rb').read()
+        text = raw.decode('utf-8').replace('\r\n', '\n')
+        sha = sha256_bytes(text.encode())          # line endings do not count (Windows checkouts)
+        phase, tx = migration_header(text)
+        if tx and re.search(r'^\s*(BEGIN|COMMIT|ROLLBACK|START\s+TRANSACTION)\s*;', strip_sql(text), re.I | re.M):
+            problems.append('%s: no BEGIN / COMMIT in a migration (it runs in one transaction), or mark it '
+                            '"-- Transaction: none"' % rel)
+        if rel in applied:
+            status = 'applied' if applied[rel][0] == sha else 'changed'
+            if status == 'changed':
+                problems.append('%s was changed after it ran on this database (%s): never edit an applied '
+                                'migration, add a new file' % (rel, applied[rel][1] or 'applied'))
+        else:
+            status = 'pending'
+        files.append({'file': rel, 'path': os.path.relpath(path, a.root).replace(os.sep, '/'), 'phase': phase, 'transaction': tx,
+                      'sha256': sha, 'status': status})
+    on_disk = {f['file'] for f in files}
+    missing = sorted(f for f in applied if f not in on_disk)
+    for m in missing:
+        log('WARN', 'migration %s is recorded on the target but no longer in the repository' % m)
+    doc = {'files': files, 'missing': missing, 'problems': problems,
+           'pending': [{k: f[k] for k in ('file', 'phase', 'sha256')} for f in files if f['status'] == 'pending']}
+    write_json(a.out, doc)
+    for p in problems:
+        log('ERROR', p)
+    return EXIT_VALIDATION if problems else 0
+
+
 # ----------------------------------------------------------------------------------------------- report
 def cmd_report(a):
     art = os.path.abspath(a.artifacts)
@@ -510,6 +581,9 @@ def cmd_report(a):
     plan, summary, destr = opt('deployment-plan.json'), opt('deployment-summary.json'), opt('destructive-changes.json')
     build, verify = opt('build-report.json'), opt('verify-report.json')
     tools = opt('tool-versions.json') or {}
+    ran_path = os.path.join(art, 'migrations-run.txt')
+    migrations_run = [l.strip() for l in open(ran_path, encoding='utf-8').read().splitlines() if l.strip()] \
+        if os.path.isfile(ran_path) else []
     errors = [l.strip() for l in (open(a.errors_file, encoding='utf-8').read().splitlines() if a.errors_file and os.path.isfile(a.errors_file) else []) if l.strip()]
     created = modified = deleted = []
     if plan:
@@ -530,6 +604,7 @@ def cmd_report(a):
         'bootstrap': bool(plan and plan['mode'] == 'bootstrap'),
         'destructive_operations': (destr or {}).get('changes', []),
         'summary': summary, 'build': build and {k: build[k] for k in ('status', 'files', 'objects', 'schema_sql_sha256')},
+        'migrations_run': migrations_run, 'pending_migrations': (summary or {}).get('pending_migrations', []),
         'verification': verify, 'errors': errors, 'tool_versions': tools}
     write_json(os.path.join(art, 'deployment-report.json'), rep)
     md = ['# Database deployment report', '',
@@ -543,6 +618,8 @@ def cmd_report(a):
         md += ['Empty target: the complete schema (schema.sql) was installed.', '']
     for title, items in (('Created', created), ('Modified', modified), ('Deleted', deleted)):
         md += ['## %s (%d)' % (title, len(items)), ''] + ['- `%s`' % i for i in items[:200]] + ([''] if items else ['None.', ''])
+    md += ['## Manual migrations', '', 'Run in this build: %s' % (', '.join('`%s`' % m for m in migrations_run) or 'none'),
+           'Pending when planned: %s' % (', '.join('`%s`' % m for m in rep['pending_migrations']) or 'none'), '']
     md += ['## Destructive / review items (%d)' % len(rep['destructive_operations']), '']
     for d in rep['destructive_operations']:
         md.append('- **%s** `%s` %s - %s%s' % (d['category'], d['path'], d['operation'], d['reason'],
@@ -587,6 +664,10 @@ def main(argv):
     c.add_argument('--require-approval', action='store_true')
     c.add_argument('--allow-destructive', action='store_true')
     c.add_argument('--pgschema-version', default='')
+    m = sub.add_parser('migrations')
+    for opt in ('--root', '--dir', '--out'):
+        m.add_argument(opt, required=True)
+    m.add_argument('--applied', default='')
     r = sub.add_parser('report')
     for opt in ('--artifacts', '--environment', '--mode', '--status'):
         r.add_argument(opt, required=True)
@@ -594,7 +675,7 @@ def main(argv):
         r.add_argument(opt, default='')
     a = p.parse_args(argv)
     return {'build': cmd_build, 'expected-sql': cmd_expected_sql, 'bundle': cmd_bundle,
-            'check': cmd_check, 'report': cmd_report}[a.cmd](a)
+            'check': cmd_check, 'report': cmd_report, 'migrations': cmd_migrations}[a.cmd](a)
 
 
 if __name__ == '__main__':
