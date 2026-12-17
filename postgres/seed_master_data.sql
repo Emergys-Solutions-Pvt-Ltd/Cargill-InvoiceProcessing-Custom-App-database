@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cargill Custom Apps - demo master data for Settings > Configuration
+-- Cargill LATAM Invoice Workflow - demo master data for Settings > Configuration
 -- (countries, states, cities, business units, team codes, processes).
 -- Re-runnable: rows that already exist (same code / name) are left alone, so it can be
 -- applied to an existing database. Included by seed.sql; can also be run on its own:

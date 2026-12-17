@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cargill Custom Apps - seed / demo data (mirrors the frontend mock data)
+-- Cargill LATAM Invoice Workflow - seed / demo data (mirrors the frontend mock data)
 -- Expects empty tables: run after reset_schema.sql (or a fresh deploy_schema.sql).
 -- Demo LOCAL users all use the password:  password
 -- (bcrypt hash below; generate new ones with `npm run hash-password` in backend/)

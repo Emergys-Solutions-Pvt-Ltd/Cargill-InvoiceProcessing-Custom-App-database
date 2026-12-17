@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cargill Custom Apps - DESTRUCTIVE reset for dev / demo databases.
+-- Cargill LATAM Invoice Workflow - DESTRUCTIVE reset for dev / demo databases.
 -- Drops schema latam_v3 ONLY (ALL latam_v3 DATA IS LOST) and recreates it via deploy_schema.sql.
 -- The old schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2") and public / auth / storage are never touched.
 -- Follow with seed.sql for demo data (or migrate_to_latam_v3.sql to copy the old data in):

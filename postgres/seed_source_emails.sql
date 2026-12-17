@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cargill Custom Apps - demo "received by email" data for the Invoice Details page
+-- Cargill LATAM Invoice Workflow - demo "received by email" data for the Invoice Details page
 -- (Email button of the PDF preview). One email per invoice that has an
 -- email_reception_date; the invoice PDF and tax certificate are linked as the
 -- email's attachments, the transport manifest stays a user upload.

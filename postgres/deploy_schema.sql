@@ -1,5 +1,5 @@
 -- =====================================================================
--- Cargill Custom Apps - create OR update the PostgreSQL schema (Supabase / PostgreSQL 14+)
+-- Cargill LATAM Invoice Workflow - create OR update the PostgreSQL schema (Supabase / PostgreSQL 14+)
 --
 -- Safe to run repeatedly and atomic (one transaction): table scripts create
 -- missing tables and apply their guarded UPGRADES sections; no data is dropped.
