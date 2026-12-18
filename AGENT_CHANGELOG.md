@@ -26,6 +26,28 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Process filter on the invoice list (Feature: latam-v3)
+**Agent:** database-agent (PD) · **Status:** Done on LOCAL scratch; hosted apply pending user go-ahead · **Handoffs:** H-PO-PD-015
+
+### What changed
+- `common/invoices/templates/procedures/usp_invoice_list.sql.tpl` + generated `{gpp,sjo,rospbu}/invoices/procedures/usp_invoice_list.sql`: new LAST parameter `p_process_id uuid DEFAULT NULL`; filter `(p_process_id IS NULL OR v.process_id = p_process_id)`
+- NEW `tests/test_invoice_list_process.sql` (NULL = all, a process filters, unknown id = 0 rows, combines with status, exactly one signature per app)
+- `postgres/README.md`: signature row updated
+
+### Why
+The backend sends `p_process_id` only when the user picks a Process; the function did not accept it, so the API answered 501.
+
+### Cross-repo impact
+- backend: `usp_<app>_invoice_list` takes `p_process_id` (named argument, last). Old 5-parameter signature is gone after deploy (the deploy drops every `usp_` function first, so no overload remains).
+
+### New env vars / dependencies / commands for the user
+- Re-run `deploy_schema.sql` on hosted latam_v3 (user approval).
+
+### Still to do / known issues
+- Hosted apply + `pg_proc` check (one signature per app).
+
+---
+
 ## 2026-12-14 — LATAM_V3: one schema `latam_v3`, old schemas untouched (Feature: latam-v3)
 **Agent:** database-agent (PD) · **Status:** Done on LOCAL (scratch + cargill_dev) · **Handoffs:** H-PO-PD-012, H-PD-PB-011
 

@@ -102,7 +102,7 @@ psql "<connection>" -f database/postgres/seed.sql
 | `usp_user_list` | `p_search`, `p_app_code`, `p_role`, `p_page`, `p_page_size` | `SETOF udt_user_list_result` |
 | `usp_user_create` | user fields, `p_app_codes text[]` | `udt_user_result` |
 | `usp_user_update` | `p_user_id`, optional fields, `p_app_codes text[]` (NULL = keep) | `udt_user_result` |
-| `usp_invoice_list` | `p_module_id`, `p_search`, `p_status`, `p_page`, `p_page_size` | `SETOF udt_invoice_list_result` |
+| `usp_invoice_list` | `p_module_id`, `p_search`, `p_status`, `p_page`, `p_page_size`, `p_process_id` (optional, NULL = all processes) | `SETOF udt_invoice_list_result` |
 | `usp_invoice_get_by_code` | `p_invoice_code` | `SETOF udt_invoice_detail_result` |
 | `usp_invoice_create_batch` | `p_module_id`, `p_created_by`, `p_invoices jsonb` | `SETOF udt_code_result` |
 | `usp_invoice_update_status` | `p_invoice_code`, `p_status` | `udt_row_count_result` |
