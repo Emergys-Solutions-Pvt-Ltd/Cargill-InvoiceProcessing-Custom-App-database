@@ -111,7 +111,7 @@ INSERT INTO latam_v3.app_country_stations (country_code, station_name) VALUES
     ('ARG', 'Rosario Port'), ('ARG', 'Bahía Blanca'), ('BRA', 'Santos Terminal'),
     ('URU', 'Nueva Palmira'), ('PAR', 'Villeta Dock');
 
--- ---------------- Invoices: one table set per app (generated from common/invoices/templates) ----------------
+-- ---------------- Invoices: one table set per app (generated from tools/templates) ----------------
 \ir seed_gpp_invoices.sql
 \ir seed_sjo_invoices.sql
 \ir seed_rospbu_invoices.sql

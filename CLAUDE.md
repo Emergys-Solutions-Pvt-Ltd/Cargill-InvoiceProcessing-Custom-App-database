@@ -40,13 +40,13 @@ Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as
 - Constraints/indexes `<prefix>_<table>_<detail>`: `pk_ fk_ ck_ uq_ ix_` (e.g. `fk_cities_state`).
   `uq_` vs `ux_` is undecided — see `../DECISIONS.md` "To confirm"; ask before choosing.
 
-## Workflow engine (phase 1, `common/workflow/`)
+## Workflow engine (phase 1, `app_workflow_*` tables and `usp_workflow_*` / `usp_invoice_transition` in `latam_v3/`)
 - Status moves go only through `app.usp_invoice_transition(p_app, p_invoice_id, p_transition_id, p_to_status, p_user_id,
   p_payload, p_expected_version)`; options via `app.usp_workflow_options_get(p_app, p_invoice_id, p_user_id)`; field access via
   `app.usp_field_access_get(p_app, p_invoice_id, p_user_id, p_screen)`; history via `app.usp_invoice_status_history_list(p_app, p_invoice_id)`.
   Full list in `postgres/README.md`. `<app>.usp_invoice_update_status` / `usp_invoice_send_to_previous_team` are deprecated.
 - Every invoice write bumps `row_version`. Writes that should be audited set `set_config('app.user_id', p_user_id::text, true)`.
-- Workflow rules are rows: change the reference files (`common/workflow/reference/*.sql`, insert-only, each row with `source_ref`), never hard-code a status in a function.
+- Workflow rules are rows: change the reference files (`seed/workflow_reference_*.sql` and `seed/field_access_*.sql`, insert-only, each row with `source_ref`), never hard-code a status in a function.
 
 ## Rules
 - Errors: `RAISE EXCEPTION '<user-facing message>' USING ERRCODE = 'CA400' | 'CA404' | 'CA409'` only.

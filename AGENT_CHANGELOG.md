@@ -26,6 +26,26 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Stale path comments after the restructure (Feature: db-folder-restructure)
+**Agent:** database-agent (PD) · **Status:** Done (comments/docs only, uncommitted) · **Handoffs:** H-PO-PD-021
+
+### What changed
+- `postgres/seed/seed.sql` (1 comment), `postgres/tools/patch_users_team_standalone.sql` (9 `-- >>>` markers of inlined files), `postgres/tests/test_field_access.sql` and `test_workflow_engine.sql` (header comment), `postgres/README.md` (6 mentions), `CLAUDE.md` (2): old folder names (`common/...`, `auth/...`, `<app>/procedures/`) replaced by the `latam_v3/`, `seed/`, `tools/templates` paths. No SQL statement changed (only `--` comment lines and docs).
+
+### Why
+The restructure (5284bf4) left a few comment/doc mentions of the old folders; found by PO's grep and a second grep over the whole repo.
+
+### Cross-repo impact
+- None.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- `tools/patch_users_team_standalone.sql` is a one-off patch from 2026-11-25 for the old schemas (`app_auth.users`, `app.teams`); it looks obsolete for latam_v3. Not deleted: PO to decide.
+
+---
+
 ## 2026-12-18 — Restructure: postgres/ mirrors the Postgres catalog (Feature: db-folder-restructure)
 **Agent:** database-agent (PD) · **Status:** Done on LOCAL (branch `restructure-latam-v3-folders`, not pushed, not applied anywhere) · **Handoffs:** H-PO-PD-016, H-PO-PD-017
 

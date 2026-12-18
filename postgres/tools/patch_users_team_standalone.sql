@@ -12,7 +12,7 @@ BEGIN;
 
 -- Tables (idempotent: only the guarded UPGRADES sections do anything on an existing DB)
 
--- >>> ../auth/tables/01_users.sql
+-- >>> ../latam_v3/tables/app_auth_users.sql
 -- =====================================================================
 -- app_auth.users - platform users (Login, Settings / User Access Management)
 -- Idempotent: creates the table when missing; the UPGRADES section brings
@@ -47,7 +47,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username ON app_auth.users (lower(use
 ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS team_id uuid NULL;
 CREATE INDEX IF NOT EXISTS ix_users_team ON app_auth.users (team_id);
 
--- >>> ../common/master-data/tables/05_teams.sql
+-- >>> ../latam_v3/tables/app_teams.sql
 -- =====================================================================
 -- app.teams - team names used on the Admin Configuration screen
 -- Idempotent: creates the table when missing; the UPGRADES section brings
@@ -94,7 +94,7 @@ DROP TYPE IF EXISTS app_auth.udt_user_result CASCADE;
 DROP FUNCTION IF EXISTS app_auth.usp_user_create(text, text, text, text, text, text, text[]);
 DROP FUNCTION IF EXISTS app_auth.usp_user_update(uuid, text, text, text, text[], text);
 
--- >>> ../auth/types/udt_user_result.sql
+-- >>> ../latam_v3/types/udt_user_result.sql
 -- =====================================================================
 -- app_auth.udt_user_result - RESPONSE type: user row (Settings / UAM, auth context)
 -- Returned by: usp_user_get_by_id, usp_user_create, usp_user_update
@@ -114,7 +114,7 @@ CREATE TYPE app_auth.udt_user_result AS (
     team_name        varchar(150)
 );
 
--- >>> ../auth/types/udt_user_list_result.sql
+-- >>> ../latam_v3/types/udt_user_list_result.sql
 -- =====================================================================
 -- app_auth.udt_user_list_result - RESPONSE type: one page of users plus paging metadata
 -- Returned by: usp_user_list. Paging columns repeat on every row; no rows = no matches.
@@ -137,7 +137,7 @@ CREATE TYPE app_auth.udt_user_list_result AS (
     page_size        integer
 );
 
--- >>> ../auth/views/vw_user_summary.sql
+-- >>> ../latam_v3/views/vw_user_summary.sql
 -- =====================================================================
 -- app_auth.vw_user_summary - users with their assigned application codes aggregated
 -- into a comma separated list, plus the user's team (app.teams). The first nine columns
@@ -163,7 +163,7 @@ SELECT
 FROM app_auth.users u
 LEFT JOIN app.teams t ON t.id = u.team_id;
 
--- >>> ../auth/procedures/usp_user_get_by_id.sql
+-- >>> ../latam_v3/functions/usp_user_get_by_id.sql
 -- =====================================================================
 -- app_auth.usp_user_get_by_id - one user (auth middleware reload, Settings detail)
 -- Request:  p_user_id; p_active_only = true returns nothing for suspended users
@@ -183,7 +183,7 @@ AS $$
       AND (NOT p_active_only OR status = 'Active');
 $$;
 
--- >>> ../auth/procedures/usp_user_list.sql
+-- >>> ../latam_v3/functions/usp_user_list.sql
 -- =====================================================================
 -- app_auth.usp_user_list - Settings / User Access Management grid (newest first)
 -- Request:  p_search (name or email contains, case-insensitive), p_app_code ('ALL' or a code),
@@ -235,7 +235,7 @@ BEGIN
 END;
 $$;
 
--- >>> ../auth/procedures/usp_user_create.sql
+-- >>> ../latam_v3/functions/usp_user_create.sql
 -- =====================================================================
 -- app_auth.usp_user_create - "Add New User" (Settings / UAM)
 -- Request:  user fields + p_app_codes (application codes to grant) + p_team_id (optional,
@@ -303,7 +303,7 @@ BEGIN
 END;
 $$;
 
--- >>> ../auth/procedures/usp_user_update.sql
+-- >>> ../latam_v3/functions/usp_user_update.sql
 -- =====================================================================
 -- app_auth.usp_user_update - edit a user / Suspend-Activate toggle (Settings / UAM)
 -- Request:  p_user_id; NULL p_name / p_email / p_role / p_status keep the current value.

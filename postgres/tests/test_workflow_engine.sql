@@ -1,5 +1,5 @@
 -- =====================================================================
--- Database tests for the phase 1 workflow configuration and status engine (common/workflow).
+-- Database tests for the phase 1 workflow configuration and status engine.
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_workflow_engine.sql
 -- Each block uses ASSERT; the first failure aborts the script with a message.

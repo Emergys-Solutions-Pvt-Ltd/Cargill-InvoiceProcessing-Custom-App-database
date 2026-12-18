@@ -1,5 +1,5 @@
 -- =====================================================================
--- Database tests for field access with conditions / REQUIRED (H-OR-DB-004, common/workflow).
+-- Database tests for field access with conditions / REQUIRED (H-OR-DB-004, workflow engine).
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f postgres/tests/test_field_access.sql
 -- Creates its own test application (code ZZFA, invoices in the rospbu schema), processes, statuses, teams,
