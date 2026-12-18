@@ -195,7 +195,7 @@ CREATE TEMP TABLE t_gp_count ON COMMIT DROP AS
 SELECT count(*) AS n FROM latam_v3.app_field_access_rules f JOIN latam_v3.app_applications a ON a.id = f.application_id
 WHERE a.code = 'GP' AND f.source = 'page_logic';
 
-\ir ../common/workflow/reference/field_access_reference_gp.sql
+\ir ../seed/field_access_reference_gp.sql
 
 DO $$
 DECLARE

@@ -4,8 +4,8 @@
 -- folders + sharing, report entries (Malt rule). test_reports.sql covers the v1 behaviour.
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   PGCLIENTENCODING=UTF8 psql "<connection>" -v ON_ERROR_STOP=1 -f postgres/tests/test_report_builder_v2.sql
--- Needs seed.sql (users admin / GP, modules GP / sjo), the workflow reference data (GP teams) and the report reference data
--- (deploy_schema.sql after seed.sql), and at least two GP invoices.
+-- Needs seed/seed.sql (users admin / GP, modules GP / sjo), the workflow reference data (GP teams) and the report reference data
+-- (deploy_schema.sql after seed/seed.sql), and at least two GP invoices.
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;

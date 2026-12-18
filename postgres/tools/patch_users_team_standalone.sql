@@ -43,7 +43,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_users_username ON app_auth.users (lower(use
 -- Example:
 -- ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS phone varchar(30) NULL;
 -- A user belongs to at most one team (app.teams, Settings > Configuration > Teams).
--- The FK fk_users_team is added in common/master-data/tables/05_teams.sql (app.teams is created after this file).
+-- The FK fk_users_team is added in latam_v3/tables/app_teams.sql (app.teams is created after this file).
 ALTER TABLE app_auth.users ADD COLUMN IF NOT EXISTS team_id uuid NULL;
 CREATE INDEX IF NOT EXISTS ix_users_team ON app_auth.users (team_id);
 
@@ -75,7 +75,7 @@ BEGIN
     END IF;
 END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_teams_code ON app.teams (lower(code)) WHERE code IS NOT NULL;
--- Settings > Users: a user's single team (app_auth.users.team_id, added in auth/tables/01_users.sql).
+-- Settings > Users: a user's single team (app_auth.users.team_id, added in latam_v3/tables/app_auth_users.sql).
 -- Teams are only deactivated, never deleted; SET NULL is a safety net.
 DO $$
 BEGIN

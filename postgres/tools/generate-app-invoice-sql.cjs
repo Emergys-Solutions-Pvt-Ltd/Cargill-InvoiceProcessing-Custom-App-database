@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // =====================================================================
-// Generates each app's invoice objects (tables, types, view, functions, seed, migration) from the
-// templates in common/invoices/templates, so GPP, SJO and ROSPBU keep separate invoice tables
-// (gpp.gpp_invoices, sjo.sjo_invoices, rospbu.rospbu_invoices and their child tables) while the
-// shared SQL is written once.
+// Generates each app's invoice objects (tables, types, view, functions, trigger, seed) from the
+// templates in tools/templates, so GPP, SJO and ROSPBU keep separate invoice tables
+// (latam_v3.gpp_invoices, sjo_invoices, rospbu_invoices and their child tables) while the
+// shared SQL is written once. One template = one object = one file; the template's folder and
+// file name give the output: tools/templates/<folder>/<name>.sql.tpl -> latam_v3/<folder>/<name>.sql
+// (folders: tables, types, views, functions, triggers) and tools/templates/seed/ -> seed/.
 //
-//   node database/postgres/tools/generate-app-invoice-sql.cjs          (writes <app>/invoices/**)
-//   node database/postgres/tools/generate-app-invoice-sql.cjs --check  (fails if out of date)
+//   node database/postgres/tools/generate-app-invoice-sql.cjs          (writes the generated files)
+//   node database/postgres/tools/generate-app-invoice-sql.cjs --check  (fails if out of date; line endings ignored)
 //
 // Template syntax:
 //   {{S}}    schema (gpp | sjo | rospbu)          {{T}}    invoices table (gpp_invoices ...)
@@ -18,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const TEMPLATES = path.join(ROOT, 'common', 'invoices', 'templates');
+const TEMPLATES = path.join(ROOT, 'tools', 'templates');
 const APPS = [
   { S: 'gpp', T: 'gpp_invoices', APP: 'GPP', CODE: 'GP' },
   { S: 'sjo', T: 'sjo_invoices', APP: 'SJO', CODE: 'sjo' },
@@ -49,10 +51,10 @@ for (const file of walk(TEMPLATES).filter((f) => f.endsWith('.sql.tpl'))) {
   const template = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   for (const app of APPS) {
     const outRel = rel.replace(/\.tpl$/, '').replace(/\{\{(S|T)\}\}/g, (_, k) => app[k]);
-    const target = path.join(ROOT, app.S, 'invoices', outRel);
-    const header = `-- GENERATED from common/invoices/templates/${rel} by tools/generate-app-invoice-sql.cjs - do not edit.\n`;
+    const target = outRel.startsWith('seed/') ? path.join(ROOT, outRel) : path.join(ROOT, 'latam_v3', outRel);
+    const header = `-- GENERATED from tools/templates/${rel} by tools/generate-app-invoice-sql.cjs - do not edit.\n`;
     const content = header + render(template, app);
-    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;
     if (current === content) continue;
     stale += 1;
     if (check) {

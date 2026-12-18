@@ -26,6 +26,30 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Restructure: postgres/ mirrors the Postgres catalog (Feature: db-folder-restructure)
+**Agent:** database-agent (PD) · **Status:** Done on LOCAL (branch `restructure-latam-v3-folders`, not pushed, not applied anywhere) · **Handoffs:** H-PO-PD-016, H-PO-PD-017
+
+### What changed
+- ALL `postgres/` SQL moved with `git mv` into `postgres/latam_v3/{extensions,types,tables,views,materialized_views,functions,trigger_functions,triggers,sequences}/` (FLAT, one object per file, file name = object name), plus `seed/`, `migrations/`, `docs/`; `tests/`, `dev/`, `tools/` stay. The old folders (`auth/`, `common/`, `gpp/`, `sjo/`, `rospbu/`, `latam_v2/`, top-level `tables|types|functions|procedures`) are gone. Old -> new for every file: `shared/project-details/latam-v3/DB-PATH-MAP.csv`.
+- Files that created several objects are split: 3 x `usp_attachment` (5 functions), 3 x `usp_sync_invoice_apply` (2), `report_folders` (+ the `reports.folder_id` upgrade block, which now sits in `report_folder_shares.sql`), `report_entries` (4 tables). The 2 templates are split the same way. Table numbers left the file names; the order lives in `deploy_schema.sql` (every `\ir` rewritten, same order).
+- `tools/templates/<folder>/<name>.sql.tpl` (one template per generated object) -> `latam_v3/<folder>/` and `seed/`; `--check` ignores line endings. Triggers stay in their own `triggers/` folder: they must run after the functions (deploy drops the functions CASCADE, which drops the triggers).
+- Docs: README, CLAUDE.md, DECISIONS.md, docker-init.sh, header comments; path mentions in comments rewritten from the map. No SQL logic changed.
+
+### Why
+User + Ashish decision (2026-12-18): the folders should look like what pgAdmin / Supabase show for schema latam_v3.
+
+### Cross-repo impact
+- backend / frontend: no code uses these paths (nothing changes in the database). `shared/tools/*-seed.py` now write to `postgres/seed/`.
+- Ashish's `feature/database-devops-pgschema` must be rebased onto the new layout (see DB-PATH-MAP.csv).
+
+### New env vars / dependencies / commands for the user
+- psql commands: `seed/seed.sql` (was `seed.sql`), `migrations/migrate_to_latam_v3.sql`.
+
+### Still to do / known issues
+- Nothing applied to hosted (not needed: identical deploy).
+
+---
+
 ## 2026-12-18 — Process filter on the invoice list (Feature: latam-v3)
 **Agent:** database-agent (PD) · **Status:** Done on LOCAL scratch; hosted apply pending user go-ahead · **Handoffs:** H-PO-PD-015
 

@@ -1,5 +1,5 @@
 -- =====================================================================
--- test_latam_v3_copy - the data copy migrate_to_latam_v3.sql (old schemas -> latam_v3)
+-- test_latam_v3_copy - the data copy migrations/migrate_to_latam_v3.sql (old schemas -> latam_v3)
 -- Needs the old schemas AND a loaded latam_v3: skipped (NOTICE) on a database without the old schemas / without the copy.
 -- Read-only: only SELECTs. Run: psql -v ON_ERROR_STOP=1 -f tests/test_latam_v3_copy.sql
 -- =====================================================================
@@ -13,7 +13,7 @@ BEGIN
         RETURN;
     END IF;
     IF (SELECT count(*) FROM latam_v3.app_applications) = 0 THEN
-        RAISE NOTICE 'latam_v3 not loaded (migrate_to_latam_v3.sql not run): copy test skipped.';
+        RAISE NOTICE 'latam_v3 not loaded (migrations/migrate_to_latam_v3.sql not run): copy test skipped.';
         RETURN;
     END IF;
 

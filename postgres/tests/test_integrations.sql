@@ -23,7 +23,7 @@ DECLARE
     -- A synced invoice starts in GP's initial workflow state (H-OR-DB-002); 'Pending' only when GP has none
     v_start     text    := coalesce(latam_v3.ufn_workflow_initial_status((SELECT application_id FROM latam_v3.app_modules WHERE slug = 'GP'), NULL), 'Pending');
 BEGIN
-    ASSERT v_module IS NOT NULL, 'GP module missing (run seed.sql first)';
+    ASSERT v_module IS NOT NULL, 'GP module missing (run seed/seed.sql first)';
     INSERT INTO t_ctx VALUES ('start', v_start);
 
     -- invalid status in profile -> CA400

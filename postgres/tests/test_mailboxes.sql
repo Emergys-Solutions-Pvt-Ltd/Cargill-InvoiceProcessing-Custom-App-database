@@ -4,7 +4,7 @@
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_mailboxes.sql
 -- Each block uses ASSERT; the first failure aborts the script with a message.
--- Creates its own test application and modules (code ZZMBX), so it does not need seed.sql.
+-- Creates its own test application and modules (code ZZMBX), so it does not need seed/seed.sql.
 -- Covers: 1 create + get, 2 validation, 3 inactive module on create, 4 duplicates,
 -- 5 not found, 6 list (search / order / paging), 7 current inactive module on update (D-016),
 -- 8 poll status reset on address / folder change (D-017), 9 delete rules (D-013).

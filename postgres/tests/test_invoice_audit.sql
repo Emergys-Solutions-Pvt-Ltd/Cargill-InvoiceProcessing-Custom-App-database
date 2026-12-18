@@ -24,7 +24,7 @@ DECLARE
     v_rows      latam_v3.udt_invoice_audit_result[];
     v_change    jsonb;
 BEGIN
-    ASSERT v_module IS NOT NULL AND v_admin IS NOT NULL AND v_user IS NOT NULL, 'seed data missing (run seed.sql first)';
+    ASSERT v_module IS NOT NULL AND v_admin IS NOT NULL AND v_user IS NOT NULL, 'seed data missing (run seed/seed.sql first)';
     ASSERT v_process IS NOT NULL AND v_status IS NOT NULL, 'master data missing (process / status)';
 
     -- every app invoice table is audited

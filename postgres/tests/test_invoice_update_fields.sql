@@ -2,7 +2,7 @@
 -- Database tests for latam_v3.usp_gpp_invoice_update_fields (GP details save with field access, H-BE-DB-003).
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f postgres/tests/test_invoice_update_fields.sql
--- Needs the GP application with its workflow reference data and the GP field access seed (deploy after seed.sql);
+-- Needs the GP application with its workflow reference data and the GP field access seed (deploy after seed/seed.sql);
 -- skipped with a notice otherwise. Covers: patch + version + audit, no-op save, not-allowed key, invalid / negative /
 -- empty values, read-only field refused (nothing written), Admin passes, REQUIRED on sent fields only, CUIT -> vendor,
 -- stale version (CA409), user without team.

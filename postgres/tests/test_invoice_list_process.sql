@@ -3,7 +3,7 @@
 -- (latam_v3.usp_gpp_invoice_list / usp_sjo_invoice_list / usp_rospbu_invoice_list, parameter p_process_id).
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_invoice_list_process.sql
--- Needs the module seed (seed.sql) and at least 2 invoices per app in one module.
+-- Needs the module seed (seed/seed.sql) and at least 2 invoices per app in one module.
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
@@ -29,7 +29,7 @@ BEGIN
     FOREACH v_app IN ARRAY ARRAY['gpp', 'sjo', 'rospbu'] LOOP
         v_slug := CASE v_app WHEN 'gpp' THEN 'GP' ELSE v_app END;
         v_module := (SELECT id FROM latam_v3.app_modules WHERE slug = v_slug);
-        ASSERT v_module IS NOT NULL, v_app || ': module missing (run seed.sql first)';
+        ASSERT v_module IS NOT NULL, v_app || ': module missing (run seed/seed.sql first)';
 
         -- exactly one signature, process id is the last parameter
         SELECT count(*) INTO v_n FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace

@@ -8,8 +8,8 @@
 > Unchanged names: the report tables and `usp_report_*` / `usp_invoice_view_*` (`"LATAM_V2"` -> `latam_v3`), all common `usp_*` / `ufn_*` / `udt_*` (they only change schema),
 > objects that already contain the app (`gpp_invoices`, `ufn_invoice_sjo_fields` ...). ONE `latam_v3.invoice_attachments` for all apps (`app_code` = gpp | sjo | rospbu, no FK to the invoice tables).
 > Complete old -> new list: `shared/project-details/latam-v3/NAME-MAP.csv`. `applications.db_schema` keeps its values (gpp | sjo | rospbu) and now means "app key / name prefix".
-> The audit trigger gets the app key as its argument (`TG_ARGV[0]`). Data: `migrate_to_latam_v3.sql` copies the old schemas into `latam_v3`
-> (`psql -f deploy_schema.sql`, then `psql -f migrate_to_latam_v3.sql`; `-v reload=1` to run it again; old schemas are only read).
+> The audit trigger gets the app key as its argument (`TG_ARGV[0]`). Data: `migrations/migrate_to_latam_v3.sql` copies the old schemas into `latam_v3`
+> (`psql -f deploy_schema.sql`, then `psql -f migrations/migrate_to_latam_v3.sql`; `-v reload=1` to run it again; old schemas are only read).
 > No role restrictions yet (functions stay executable by PUBLIC, as before).
 > The one-time migrations of old databases (`ids_to_uuid`, `repoint_legacy_fks`, `widen_status_codes`, `rospbu_*`, `cancel_rule_starting_status`) are not part of the v3 deploy.
 > The text below still says `app.`, `gpp.` ... in places: read it with the prefix rule above.
@@ -31,7 +31,7 @@ The auth schema is `app_auth`, not `auth`: Supabase reserves `auth` for Supabase
 **Keys are uuids.** Every table's `id` (and every column that references one) is `uuid DEFAULT
 gen_random_uuid()`; the API and the frontend pass ids around as strings. External ids (SAP / OnBase
 keys, `invoice_code`) are unchanged. Databases deployed with integer keys are converted by
-`deploy_schema.sql` itself through `common/shared/migrations/ids_to_uuid.sql`: it adds uuid columns,
+`deploy_schema.sql` itself through `migrations/ids_to_uuid.sql`: it adds uuid columns,
 remaps every foreign key (and the ids inside `integration_profiles.profile_stats`), recreates the
 constraints and indexes, then swaps the columns (so on such a database `id` is the last column).
 It is a no-op once no integer keys remain. Sign-in tokens issued before the conversion carry an
@@ -40,30 +40,33 @@ Master-data lists record their table's schema in `app.master_data_entities.schem
 
 ```
 postgres/
-  deploy_schema.sql      Create OR update the schema: one transaction, safe to re-run, never drops data
-  reset_schema.sql       DESTRUCTIVE: DROP SCHEMA app CASCADE, then deploy (dev / demo only)
-  seed.sql               Demo data mirroring the frontend mock (expects empty tables)
-  seed_master_data.sql   Demo Configuration data (countries, states, cities, BUs, team codes, processes);
-                         re-runnable, so it can be applied to an existing database
-  auth/                  users, user_applications, usp_user_*, vw_user_summary (sign-in, User Access Management)
-  common/                objects every app shares
-    shared/              udt_code_result, udt_row_count_result, ufn_like_contains; migrations/ids_to_uuid.sql
-    apps/                applications, app_modules, app_settings, app_team_members
-    master-data/         teams, countries, states, cities, business_units, statuses, processes, registry
-    lookups/             usp_lookup_get_all (dropdown sources)
-    invoices/            vendors, country_stations, shared invoice result types, templates/ (the per-app
-                         invoice SQL, see below)
-    attachments/         udt_attachment_result (attachment tables are per app)
-    integrations/        integrations, profiles, sync jobs / errors, audit log, usp_sync_page_apply
-  gpp/                   General Payments: invoices/ (generated), invoice_ccpps + usp_ccpp_*
-  sjo/                   SJO Invoice Processing: invoices/ (generated), erp_systems, SJO field functions
-  rospbu/                ROSPBU Invoice Processing: invoices/ (generated)
-  tools/                 generate-app-invoice-sql.cjs (writes <app>/invoices/** from the templates)
-
-Each module folder holds tables/ (one file per table, globally numbered in dependency order),
-types/ (udt_*_input request and udt_*_result response composite types), functions/ (ufn_*),
-procedures/ (usp_* functions, in the module's schema) and views/ (vw_*). deploy_schema.sql includes them all.
+  deploy_schema.sql      Create OR update the schema: one transaction, safe to re-run, never drops data;
+                         the only entry point, it includes latam_v3/** in dependency order
+  reset_schema.sql       DESTRUCTIVE: DROP SCHEMA latam_v3 CASCADE, then deploy (dev / demo only)
+  latam_v3/              mirrors the Postgres catalog of schema latam_v3: FLAT folders, one object per file,
+                         file name = object name (e.g. functions/usp_gpp_invoice_list.sql)
+    extensions/          (none today)
+    types/               udt_*.sql           composite types (udt_*_input requests, udt_*_result responses)
+    tables/              <table>.sql         a table with its own indexes, constraints and guarded UPGRADES
+    views/               vw_*.sql
+    materialized_views/  (none today)
+    functions/           usp_*.sql, ufn_*.sql   (non-trigger functions; usp_<app>_* = per-app)
+    procedures/          (none today: all usp_* are functions; see its README.md)
+    trigger_functions/   ufn_invoice_audit_trigger.sql, ufn_workflow_config_audit.sql
+    triggers/            trg_*.sql           CREATE TRIGGER files (deployed last: the functions are dropped and
+                         recreated on every run, which drops the triggers)
+    sequences/           (none today)
+  seed/                  seed.sql (demo data), seed_master_data.sql, seed_source_emails.sql, generated seed_<app>_*.sql,
+                         and the reference data included by deploy_schema.sql (workflow / field access / report reference)
+  migrations/            one-time data moves (migrate_to_latam_v3.sql, ids_to_uuid, ...); never part of the deploy
+  tests/                 test_<area>.sql
+  dev/                   dev-only test data and logins (workflow_test_*.sql)
+  docs/                  extra notes (rospbu-fields.md)
+  tools/                 generate-app-invoice-sql.cjs, templates/ (one template per generated object), patch_users_team*.sql
 ```
+
+Old path -> new path for every moved file: `shared/project-details/latam-v3/DB-PATH-MAP.csv`.
+`deploy_schema.sql` lists every file explicitly, in dependency order (tables first; table numbers are no longer in file names).
 
 ## Running
 
@@ -144,9 +147,9 @@ its schema.
   CCPP rows (`gpp.invoice_ccpps`) belong to GPP invoices only.
 - **Shared shapes** stay in `app`: `udt_invoice_result`, `udt_attachment_result`, `udt_line_item_result`,
   `udt_invoice_email_result`; each app has its own `udt_invoice_input` / `_list_result` / `_detail_result`.
-- **Generated, not copied**: the per-app SQL is written once in `common/invoices/templates/*.sql.tpl`
+- **Generated, not copied**: the per-app SQL is written once in `tools/templates/<folder>/<name>.sql.tpl` (one template per object)
   (placeholders `{{S}}` schema, `{{T}}` table, sections `{{#sjo}}...{{/sjo}}`) and generated into
-  `<app>/invoices/` by `node database/postgres/tools/generate-app-invoice-sql.cjs` (`--check` fails
+  `latam_v3/<folder>/` (and `seed/`) by `node database/postgres/tools/generate-app-invoice-sql.cjs` (`--check` fails
   when the generated files are out of date). Edit the templates, then regenerate and deploy.
 - **Integrations**: `app.usp_sync_page_apply` keeps the job, counters, errors and watermark and calls
   the profile module's `<app>.usp_sync_invoice_apply` for each row. A new synced invoice starts in the app's initial workflow state
@@ -166,7 +169,7 @@ with members, a status used by invoices) raises `CA409`; deactivate it instead.
 
 **Statuses drive invoices**: `invoices.status` references `statuses.code` (`ON UPDATE CASCADE`),
 replacing the old fixed CHECK list. Invoice functions accept any active status, matched
-case-insensitively. The four core statuses are created by `common/master-data/tables/18_statuses.sql`.
+case-insensitively. The four core statuses are created by `latam_v3/tables/app_statuses.sql`.
 
 **Errors**: functions `RAISE` with custom SQLSTATEs `CA400`, `CA404` and `CA409`. The backend
 maps them to HTTP 400/404/409 and returns the message, which is written to be shown to users.
@@ -197,7 +200,7 @@ Name and the Flow Turn Down / Critical Vendor / Urgent Invoice flags are columns
 `assigned_user_id`. A new invoice starts in an initial workflow state of its application (`app.workflow_states.is_initial`; GP `None`, SJO / ROSPBU `Indexing`); no status = that state, another status = CA400. `sjo.usp_invoice_create_batch` requires country / BU / ERP (code or name) and
 `id_fiscal` (vendor / CUIT / amount optional); `sjo.usp_invoice_list` (column `sjo_fields`, searchable
 by ID Fiscal / A.B.) and `sjo.usp_invoice_get_by_code` return them via `sjo.ufn_invoice_sjo_fields`;
-`sjo.usp_invoice_get_by_code` also returns column `sjo_details` (`sjo.ufn_invoice_sjo_details`, type `sjo.udt_invoice_sjo_details_result`: 27 stored detail values, users as `{id, name}`; detail only, not in the list) (H-PO-PD-008); `sjo.usp_invoice_sjo_fields_save` is the Invoice Details "Save". `seed_master_data.sql` adds the
+`sjo.usp_invoice_get_by_code` also returns column `sjo_details` (`sjo.ufn_invoice_sjo_details`, type `sjo.udt_invoice_sjo_details_result`: 27 stored detail values, users as `{id, name}`; detail only, not in the list) (H-PO-PD-008); `sjo.usp_invoice_sjo_fields_save` is the Invoice Details "Save". `seed/seed_master_data.sql` adds the
 Central American countries, BU `CFN` and ERPs `JDE` / `SAP`.
 
 ### CCPP tab (GP Invoice Detail page)
@@ -256,7 +259,7 @@ vocabulary; per-application tables (`50` … `60`) add the workflow:
 | `workflow_config_audit` | every insert / update / delete on the config tables (actor from `SET LOCAL app.user_id`) |
 
 Every invoice table has `row_version` (optimistic lock; every write adds 1); `gpp_invoices` has `stage`; `rospbu_invoices`
-has `flow_turn_down`. Status codes are `varchar(60)` (`common/workflow/migrations/widen_status_codes.sql`).
+has `flow_turn_down`. Status codes are `varchar(60)` (`migrations/widen_status_codes.sql`).
 `p_app` is an application code (case-insensitive) or an active module slug (exact).
 
 | Function | Purpose |
@@ -276,16 +279,16 @@ has `flow_turn_down`. Status codes are `varchar(60)` (`common/workflow/migration
 Save functions take a `jsonb` matching the `udt_*_input` type; `id` NULL = create, keys left out keep their value.
 Reference data (`common/workflow/reference/workflow_reference_{gp,sjo,rospbu}.sql`, from the BRD sections 5.3 / 5.4.7 / 5.6)
 is insert-only and runs in every deploy; it is skipped for an application that does not exist yet (on a fresh database run
-the deploy again after `seed.sql`). `{gpp,sjo,rospbu}.usp_invoice_update_status` and `usp_invoice_send_to_previous_team`
+the deploy again after `seed/seed.sql`). `{gpp,sjo,rospbu}.usp_invoice_update_status` and `usp_invoice_send_to_previous_team`
 are **deprecated** (no role / team check): use `app.usp_invoice_transition`. `tests/test_workflow_engine.sql` covers it.
-GP field access rules (Salesforce page logic, provisional): `common/workflow/reference/field_access_reference_gp.sql`, GENERATED by
+GP field access rules (Salesforce page logic, provisional): `seed/field_access_reference_gp.sql`, GENERATED by
 `../shared/tools/gp-field-access-seed.py` (label map `../shared/project-details/field-access/GP-field-map.csv`); insert-only like the
 workflow reference data. Tests: `tests/test_field_access.sql`.
 GP Invoice Details save: `gpp.usp_invoice_update_fields(p_invoice_code, p_fields jsonb, p_updated_by, p_expected_version)`
 (`gpp/procedures/`, hand-written, GP only): patch of ~45 whitelisted columns + `cuit` (re-points `vendor_id`), field access checked in the
 database (Admin passes), REQUIRED for sent fields, CA400 with `DETAIL = {"fieldErrors": {...}}`, CA409 stale version.
 Tests: `tests/test_invoice_update_fields.sql`. SJO / ROSPBU keep `usp_invoice_update_details`.
-GP field visibility per team (Salesforce page blocks): `common/workflow/reference/field_access_visibility_gp.sql`, GENERATED by
+GP field visibility per team (Salesforce page blocks): `seed/field_access_visibility_gp.sql`, GENERATED by
 `../shared/tools/gp-visibility-seed.py` (catalog of the 108 GP detail fields, default HIDDEN, READ_ONLY / HIDDEN rules per team;
 extract `../shared/project-details/field-access/GP-visibility-by-team.csv`). Tests: `tests/test_field_visibility_gp.sql` (generated too).
 SJO the same way (H-OR-DB-007): `field_access_reference_sjo.sql` + `field_access_visibility_sjo.sql` GENERATED by
@@ -302,7 +305,7 @@ Local test users and invoices for every workflow step: `dev/workflow_test_data.s
 - **Types / functions / views**: edit the file and re-run `deploy_schema.sql`. It drops every
   `usp_*` / `ufn_*` function, `vw_*` view and `udt_*` type of every module schema and recreates them in one transaction.
 - **New files** must be added to `deploy_schema.sql`, after anything they depend on. New tables also go in
-  `seed.sql` if they need demo data.
+  `seed/seed.sql` if they need demo data.
 - Functions are not executable by `PUBLIC`. The backend connects as the database owner; if you use
   a dedicated role, grant it `USAGE ON SCHEMA app` and `EXECUTE ON ALL FUNCTIONS IN SCHEMA app`.
 
@@ -310,7 +313,7 @@ Local test users and invoices for every workflow step: `dev/workflow_test_data.s
 - Deploy with `PGCLIENTENCODING=UTF8` (accents are double-encoded otherwise).
 - New tables: `gpp.gpp_po_numbers`, `gpp.gpp_po_imputations`, `"LATAM_V2".report_folders` / `report_folder_shares`,
   `report_user_groups` / `report_user_group_rules`, `report_entry_options` / `report_entry_targets`; `reports.folder_id`; report kinds
-  `GP_PO_LINES`, `GP_PO_IMPUTATION`. Reference data: `latam_v2/reports/reference/report_reference.sql` (folders, GP groups + entries).
+  `GP_PO_LINES`, `GP_PO_IMPUTATION`. Reference data: `seed/report_reference.sql` (folders, GP groups + entries).
 - `usp_report_run(..., p_page_size 0 = all rows, p_overrides jsonb)` returns the extra fields `groupings, group_headers, grand_total, options`.
 - New: `usp_report_range_list`, `usp_report_folder_list/save/delete`, `usp_report_entry_list`. Changed (new trailing params, new result fields):
   `usp_report_create(+p_folder_id)`, `usp_report_update(+p_set_folder, p_folder_id)`, `usp_report_list(+p_folder_id)`.

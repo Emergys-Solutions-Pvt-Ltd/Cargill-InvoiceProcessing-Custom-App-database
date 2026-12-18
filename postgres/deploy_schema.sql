@@ -8,15 +8,14 @@
 --   psql "host=... port=5432 dbname=postgres user=... sslmode=require" -f database/postgres/deploy_schema.sql
 --
 -- Everything lives in ONE schema, latam_v3 (LATAM_V3 design). Names carry the module / app prefix:
---   auth/      app_auth_users, app_auth_user_applications, usp_user_*            (sign-in, User Access Management)
---   common/    app_* tables (shared/ apps/ master-data/ lookups/ invoices/ attachments/ integrations/ workflow/)
---   gpp/       gpp_* tables and usp_gpp_* / vw_gpp_* / udt_gpp_* objects (General Payments)
---   sjo/       sjo_* tables and usp_sjo_* ... (SJO Invoice Processing, ERP systems list)
---   rospbu/    rospbu_* tables and usp_rospbu_* ... (ROSPBU Invoice Processing)
---   latam_v2/  report tables, invoice_views and usp_report_* / usp_invoice_view_* (names unchanged; folder name unchanged)
--- Scripts are still grouped by module in the repo folders, each with tables/ types/ functions/ procedures/ views/.
--- This file is the only entry point: it includes them in dependency order (tables by number). It never touches the old
--- schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2"); migrate_to_latam_v3.sql copies their data into latam_v3.
+--   app_*        shared tables / functions (apps, teams, master data, workflow, integrations, ...)
+--   app_auth_*   users, user applications, usp_user_*   (sign-in, User Access Management)
+--   gpp_*  sjo_*  rospbu_*   per-app tables and usp_<app>_* / vw_<app>_* / udt_<app>_* objects
+--   report_*, invoice_views, usp_report_*, usp_invoice_view_*   report builder and saved list views
+-- The files mirror the Postgres catalog: latam_v3/{extensions,types,tables,views,materialized_views,functions,trigger_functions,
+-- triggers,sequences}/ (FLAT, one object per file, file name = object name); reference data in seed/.
+-- This file is the only entry point: it lists every file explicitly, in dependency order (tables first). It never touches the old
+-- schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2"); migrations/migrate_to_latam_v3.sql copies their data into latam_v3.
 --
 -- latam_v3 is not exposed through Supabase's auto-generated REST API (only "public" is): tables are reachable only via this backend.
 -- =====================================================================
@@ -29,91 +28,95 @@ BEGIN;
 -- ONE schema for everything: latam_v3 (LATAM_V3 single-schema design). Object names carry the module / app
 -- prefix instead (app_*, app_auth_*, gpp_*, sjo_*, rospbu_*; the report tables and invoice_views keep their names).
 -- The old schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2") are NOT touched by this file: they keep working side by side
--- and are filled into latam_v3 by migrate_to_latam_v3.sql.
+-- and are filled into latam_v3 by migrations/migrate_to_latam_v3.sql.
 CREATE SCHEMA IF NOT EXISTS latam_v3;
 -- New functions are not executable by everyone by default (no effect on PUBLIC today: see cargill-blockers.md; no role restrictions yet)
 ALTER DEFAULT PRIVILEGES IN SCHEMA latam_v3 REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 
 -- ---- Tables (dependency order) ----
-\ir auth/tables/01_users.sql
-\ir common/apps/tables/02_applications.sql
-\ir common/apps/tables/03_app_modules.sql
-\ir auth/tables/04_user_applications.sql
-\ir common/master-data/tables/05_teams.sql
-\ir common/apps/tables/06_app_settings.sql
-\ir common/apps/tables/07_app_team_members.sql
-\ir common/invoices/tables/08_vendors.sql
-\ir common/invoices/tables/09_country_stations.sql
+\ir latam_v3/tables/app_auth_users.sql
+\ir latam_v3/tables/app_applications.sql
+\ir latam_v3/tables/app_modules.sql
+\ir latam_v3/tables/app_auth_user_applications.sql
+\ir latam_v3/tables/app_teams.sql
+\ir latam_v3/tables/app_settings.sql
+\ir latam_v3/tables/app_team_members.sql
+\ir latam_v3/tables/app_vendors.sql
+\ir latam_v3/tables/app_country_stations.sql
 
 -- ---- Master data (Settings > Configuration) ----
-\ir common/master-data/tables/14_countries.sql
-\ir common/master-data/tables/15_states.sql
-\ir common/master-data/tables/16_cities.sql
-\ir common/master-data/tables/17_business_units.sql
-\ir common/master-data/tables/18_statuses.sql
-\ir common/master-data/tables/19_processes.sql
-\ir common/master-data/tables/20_master_data_entities.sql
+\ir latam_v3/tables/app_countries.sql
+\ir latam_v3/tables/app_states.sql
+\ir latam_v3/tables/app_cities.sql
+\ir latam_v3/tables/app_business_units.sql
+\ir latam_v3/tables/app_statuses.sql
+\ir latam_v3/tables/app_processes.sql
+\ir latam_v3/tables/app_master_data_entities.sql
 
 -- ---- Invoice integrations (Settings > SAP Configuration, background sync) ----
-\ir common/integrations/tables/23_integrations.sql
-\ir common/integrations/tables/24_integration_profiles.sql
-\ir common/integrations/tables/25_integration_sync_jobs.sql
-\ir common/integrations/tables/26_integration_sync_errors.sql
-\ir common/integrations/tables/28_integration_audit_log.sql
-\ir sjo/tables/30_erp_systems.sql
+\ir latam_v3/tables/app_integrations.sql
+\ir latam_v3/tables/app_integration_profiles.sql
+\ir latam_v3/tables/app_integration_sync_jobs.sql
+\ir latam_v3/tables/app_integration_sync_errors.sql
+\ir latam_v3/tables/app_integration_audit_log.sql
+\ir latam_v3/tables/sjo_erp_systems.sql
 
--- ---- Invoices: one set of tables per app (generated from common/invoices/templates by
+-- ---- Invoices: one set of tables per app (generated from tools/templates by
 -- tools/generate-app-invoice-sql.cjs); invoice ids are unique per app ----
-\ir gpp/invoices/tables/40_gpp_invoices.sql
-\ir gpp/invoices/tables/41_invoice_line_items.sql
-\ir gpp/invoices/tables/42_invoice_source_emails.sql
-\ir gpp/invoices/tables/44_invoice_external_refs.sql
+\ir latam_v3/tables/gpp_invoices.sql
+\ir latam_v3/tables/gpp_invoice_line_items.sql
+\ir latam_v3/tables/gpp_invoice_source_emails.sql
+\ir latam_v3/tables/gpp_invoice_external_refs.sql
 -- ONE attachments table for all apps (app_code)
-\ir common/invoices/tables/43_invoice_attachments.sql
-\ir gpp/po/tables/45_gpp_po_numbers.sql
-\ir gpp/po/tables/46_gpp_po_imputations.sql
-\ir sjo/invoices/tables/40_sjo_invoices.sql
-\ir sjo/invoices/tables/41_invoice_line_items.sql
-\ir sjo/invoices/tables/42_invoice_source_emails.sql
-\ir sjo/invoices/tables/44_invoice_external_refs.sql
-\ir rospbu/invoices/tables/40_rospbu_invoices.sql
-\ir rospbu/invoices/tables/41_invoice_line_items.sql
-\ir rospbu/invoices/tables/42_invoice_source_emails.sql
-\ir rospbu/invoices/tables/44_invoice_external_refs.sql
-\ir gpp/tables/45_invoice_ccpps.sql
-\ir common/invoices/tables/46_invoice_audit_log.sql
+\ir latam_v3/tables/invoice_attachments.sql
+\ir latam_v3/tables/gpp_po_numbers.sql
+\ir latam_v3/tables/gpp_po_imputations.sql
+\ir latam_v3/tables/sjo_invoices.sql
+\ir latam_v3/tables/sjo_invoice_line_items.sql
+\ir latam_v3/tables/sjo_invoice_source_emails.sql
+\ir latam_v3/tables/sjo_invoice_external_refs.sql
+\ir latam_v3/tables/rospbu_invoices.sql
+\ir latam_v3/tables/rospbu_invoice_line_items.sql
+\ir latam_v3/tables/rospbu_invoice_source_emails.sql
+\ir latam_v3/tables/rospbu_invoice_external_refs.sql
+\ir latam_v3/tables/gpp_invoice_ccpps.sql
+\ir latam_v3/tables/app_invoice_audit_log.sql
 
 -- ---- Reports tab and invoice list views (schema "LATAM_V2") ----
-\ir latam_v2/reports/tables/47_reports.sql
-\ir latam_v2/reports/tables/48_report_views.sql
-\ir latam_v2/reports/tables/49_report_subscriptions.sql
-\ir latam_v2/invoice_views/tables/50_invoice_views.sql
-\ir latam_v2/reports/tables/51_report_folders.sql
-\ir latam_v2/reports/tables/52_report_entries.sql
-\ir latam_v2/reports/tables/53_report_settings.sql
+\ir latam_v3/tables/reports.sql
+\ir latam_v3/tables/report_views.sql
+\ir latam_v3/tables/report_subscriptions.sql
+\ir latam_v3/tables/invoice_views.sql
+\ir latam_v3/tables/report_folders.sql
+\ir latam_v3/tables/report_folder_shares.sql
+\ir latam_v3/tables/report_user_groups.sql
+\ir latam_v3/tables/report_user_group_rules.sql
+\ir latam_v3/tables/report_entry_options.sql
+\ir latam_v3/tables/report_entry_targets.sql
+\ir latam_v3/tables/report_settings.sql
 
 
 -- ---- Mailbox inbox (background email reading, Inbox page) ----
-\ir tables/29_mailboxes.sql
-\ir tables/30_mailbox_emails.sql
-\ir tables/31_mailbox_email_attachments.sql
+\ir latam_v3/tables/app_mailboxes.sql
+\ir latam_v3/tables/app_mailbox_emails.sql
+\ir latam_v3/tables/app_mailbox_email_attachments.sql
 
 
 -- ---- Workflow configuration and status engine (phase 1) ----
-\ir common/workflow/tables/50_workflow_settings.sql
-\ir common/workflow/tables/51_application_teams.sql
-\ir common/workflow/tables/52_application_processes.sql
-\ir common/workflow/tables/53_workflow_roles.sql
-\ir common/workflow/tables/54_workflow_states.sql
-\ir common/workflow/tables/55_workflow_guards.sql
-\ir common/workflow/tables/56_workflow_transitions.sql
-\ir common/workflow/tables/57_field_access_rules.sql
-\ir common/workflow/tables/58_invoice_assignees.sql
-\ir common/workflow/tables/59_invoice_status_history.sql
-\ir common/workflow/tables/60_workflow_config_audit.sql
-\ir common/workflow/tables/61_field_access_screens.sql
-\ir common/workflow/tables/62_field_access_fields.sql
+\ir latam_v3/tables/app_workflow_settings.sql
+\ir latam_v3/tables/app_application_teams.sql
+\ir latam_v3/tables/app_application_processes.sql
+\ir latam_v3/tables/app_workflow_roles.sql
+\ir latam_v3/tables/app_workflow_states.sql
+\ir latam_v3/tables/app_workflow_guards.sql
+\ir latam_v3/tables/app_workflow_transitions.sql
+\ir latam_v3/tables/app_field_access_rules.sql
+\ir latam_v3/tables/app_invoice_assignees.sql
+\ir latam_v3/tables/app_invoice_status_history.sql
+\ir latam_v3/tables/app_workflow_config_audit.sql
+\ir latam_v3/tables/app_field_access_screens.sql
+\ir latam_v3/tables/app_field_access_fields.sql
 
 
 -- ---- Rebuild programmability: functions, views and composite types ----
@@ -140,311 +143,326 @@ END $$;
 
 
 -- ---- Request types ----
-\ir common/integrations/types/udt_integration_profile_input.sql
-\ir common/integrations/types/udt_external_invoice_input.sql
-\ir common/integrations/types/udt_sync_error_input.sql
-\ir common/workflow/types/udt_application_team_input.sql
-\ir common/workflow/types/udt_workflow_role_input.sql
-\ir common/workflow/types/udt_workflow_state_input.sql
-\ir common/workflow/types/udt_workflow_transition_input.sql
-\ir common/workflow/types/udt_field_access_rule_input.sql
+\ir latam_v3/types/udt_integration_profile_input.sql
+\ir latam_v3/types/udt_external_invoice_input.sql
+\ir latam_v3/types/udt_sync_error_input.sql
+\ir latam_v3/types/udt_application_team_input.sql
+\ir latam_v3/types/udt_workflow_role_input.sql
+\ir latam_v3/types/udt_workflow_state_input.sql
+\ir latam_v3/types/udt_workflow_transition_input.sql
+\ir latam_v3/types/udt_field_access_rule_input.sql
 
 -- ---- Response types (nested types first) ----
-\ir common/shared/types/udt_code_result.sql
-\ir common/shared/types/udt_row_count_result.sql
-\ir common/apps/types/udt_application_result.sql
-\ir common/apps/types/udt_app_module_result.sql
-\ir auth/types/udt_user_result.sql
-\ir auth/types/udt_user_login_result.sql
-\ir auth/types/udt_user_list_result.sql
-\ir auth/types/udt_user_preferences_result.sql
-\ir common/invoices/types/udt_invoice_audit_result.sql
-\ir common/invoices/types/udt_invoice_result.sql
-\ir common/attachments/types/udt_attachment_result.sql
-\ir common/invoices/types/udt_line_item_result.sql
-\ir gpp/types/udt_ccpp_result.sql
-\ir common/invoices/types/udt_invoice_email_result.sql
-\ir gpp/types/udt_invoice_sf_fields_result.sql
-\ir sjo/types/udt_invoice_sjo_fields_result.sql
-\ir sjo/types/udt_invoice_sjo_details_result.sql
-\ir rospbu/types/udt_invoice_rospbu_details_result.sql
-\ir gpp/invoices/types/udt_invoice_input.sql
-\ir gpp/invoices/types/udt_invoice_list_result.sql
-\ir gpp/invoices/types/udt_invoice_detail_result.sql
-\ir sjo/invoices/types/udt_invoice_input.sql
-\ir sjo/invoices/types/udt_invoice_list_result.sql
-\ir sjo/invoices/types/udt_invoice_detail_result.sql
-\ir rospbu/invoices/types/udt_invoice_input.sql
-\ir rospbu/invoices/types/udt_invoice_list_result.sql
-\ir rospbu/invoices/types/udt_invoice_detail_result.sql
-\ir common/apps/types/udt_app_settings_result.sql
-\ir common/apps/types/udt_team_member_result.sql
-\ir common/apps/types/udt_team_member_list_result.sql
-\ir common/apps/types/udt_app_member_list_result.sql
-\ir common/lookups/types/udt_lookup_value_result.sql
-\ir common/lookups/types/udt_vendor_result.sql
-\ir common/lookups/types/udt_lookups_result.sql
-\ir common/master-data/types/udt_master_data_entity_result.sql
-\ir common/master-data/types/udt_master_data_result.sql
-\ir common/master-data/types/udt_master_data_list_result.sql
-\ir common/master-data/types/udt_master_data_option_result.sql
-\ir common/integrations/types/udt_integration_profile_result.sql
-\ir common/integrations/types/udt_integration_result.sql
-\ir common/integrations/types/udt_integration_secret_result.sql
-\ir common/integrations/types/udt_sync_job_result.sql
-\ir common/integrations/types/udt_sync_job_list_result.sql
-\ir common/integrations/types/udt_sync_error_list_result.sql
-\ir common/integrations/types/udt_sync_row_outcome_result.sql
-\ir common/integrations/types/udt_sync_invoice_apply_result.sql
-\ir common/integrations/types/udt_integration_summary_result.sql
-\ir types/response/udt_mailbox_result.sql
-\ir types/response/udt_mailbox_attachment_result.sql
-\ir types/response/udt_mailbox_email_result.sql
-\ir types/response/udt_mailbox_detail_result.sql
-\ir types/response/udt_mailbox_list_result.sql
-\ir types/response/udt_mailbox_email_list_result.sql
-\ir types/response/udt_mailbox_email_detail_result.sql
-\ir types/response/udt_mailbox_option_result.sql
-\ir common/workflow/types/udt_workflow_settings_result.sql
-\ir common/workflow/types/udt_application_team_result.sql
-\ir common/workflow/types/udt_application_process_result.sql
-\ir common/workflow/types/udt_workflow_role_result.sql
-\ir common/workflow/types/udt_workflow_state_result.sql
-\ir common/workflow/types/udt_workflow_transition_result.sql
-\ir common/workflow/types/udt_workflow_transition_list_result.sql
-\ir common/workflow/types/udt_field_access_rule_result.sql
-\ir common/workflow/types/udt_field_access_rule_list_result.sql
-\ir common/workflow/types/udt_workflow_config_audit_list_result.sql
-\ir common/workflow/types/udt_workflow_option_result.sql
-\ir common/workflow/types/udt_invoice_transition_result.sql
-\ir common/workflow/types/udt_field_access_result.sql
-\ir common/workflow/types/udt_invoice_status_history_result.sql
+\ir latam_v3/types/udt_code_result.sql
+\ir latam_v3/types/udt_row_count_result.sql
+\ir latam_v3/types/udt_application_result.sql
+\ir latam_v3/types/udt_app_module_result.sql
+\ir latam_v3/types/udt_user_result.sql
+\ir latam_v3/types/udt_user_login_result.sql
+\ir latam_v3/types/udt_user_list_result.sql
+\ir latam_v3/types/udt_user_preferences_result.sql
+\ir latam_v3/types/udt_invoice_audit_result.sql
+\ir latam_v3/types/udt_invoice_result.sql
+\ir latam_v3/types/udt_attachment_result.sql
+\ir latam_v3/types/udt_line_item_result.sql
+\ir latam_v3/types/udt_gpp_ccpp_result.sql
+\ir latam_v3/types/udt_invoice_email_result.sql
+\ir latam_v3/types/udt_gpp_invoice_sf_fields_result.sql
+\ir latam_v3/types/udt_invoice_sjo_fields_result.sql
+\ir latam_v3/types/udt_invoice_sjo_details_result.sql
+\ir latam_v3/types/udt_invoice_rospbu_details_result.sql
+\ir latam_v3/types/udt_gpp_invoice_input.sql
+\ir latam_v3/types/udt_gpp_invoice_list_result.sql
+\ir latam_v3/types/udt_gpp_invoice_detail_result.sql
+\ir latam_v3/types/udt_sjo_invoice_input.sql
+\ir latam_v3/types/udt_sjo_invoice_list_result.sql
+\ir latam_v3/types/udt_sjo_invoice_detail_result.sql
+\ir latam_v3/types/udt_rospbu_invoice_input.sql
+\ir latam_v3/types/udt_rospbu_invoice_list_result.sql
+\ir latam_v3/types/udt_rospbu_invoice_detail_result.sql
+\ir latam_v3/types/udt_app_settings_result.sql
+\ir latam_v3/types/udt_team_member_result.sql
+\ir latam_v3/types/udt_team_member_list_result.sql
+\ir latam_v3/types/udt_app_member_list_result.sql
+\ir latam_v3/types/udt_lookup_value_result.sql
+\ir latam_v3/types/udt_vendor_result.sql
+\ir latam_v3/types/udt_lookups_result.sql
+\ir latam_v3/types/udt_master_data_entity_result.sql
+\ir latam_v3/types/udt_master_data_result.sql
+\ir latam_v3/types/udt_master_data_list_result.sql
+\ir latam_v3/types/udt_master_data_option_result.sql
+\ir latam_v3/types/udt_integration_profile_result.sql
+\ir latam_v3/types/udt_integration_result.sql
+\ir latam_v3/types/udt_integration_secret_result.sql
+\ir latam_v3/types/udt_sync_job_result.sql
+\ir latam_v3/types/udt_sync_job_list_result.sql
+\ir latam_v3/types/udt_sync_error_list_result.sql
+\ir latam_v3/types/udt_sync_row_outcome_result.sql
+\ir latam_v3/types/udt_sync_invoice_apply_result.sql
+\ir latam_v3/types/udt_integration_summary_result.sql
+\ir latam_v3/types/udt_mailbox_result.sql
+\ir latam_v3/types/udt_mailbox_attachment_result.sql
+\ir latam_v3/types/udt_mailbox_email_result.sql
+\ir latam_v3/types/udt_mailbox_detail_result.sql
+\ir latam_v3/types/udt_mailbox_list_result.sql
+\ir latam_v3/types/udt_mailbox_email_list_result.sql
+\ir latam_v3/types/udt_mailbox_email_detail_result.sql
+\ir latam_v3/types/udt_mailbox_option_result.sql
+\ir latam_v3/types/udt_workflow_settings_result.sql
+\ir latam_v3/types/udt_application_team_result.sql
+\ir latam_v3/types/udt_application_process_result.sql
+\ir latam_v3/types/udt_workflow_role_result.sql
+\ir latam_v3/types/udt_workflow_state_result.sql
+\ir latam_v3/types/udt_workflow_transition_result.sql
+\ir latam_v3/types/udt_workflow_transition_list_result.sql
+\ir latam_v3/types/udt_field_access_rule_result.sql
+\ir latam_v3/types/udt_field_access_rule_list_result.sql
+\ir latam_v3/types/udt_workflow_config_audit_list_result.sql
+\ir latam_v3/types/udt_workflow_option_result.sql
+\ir latam_v3/types/udt_invoice_transition_result.sql
+\ir latam_v3/types/udt_field_access_result.sql
+\ir latam_v3/types/udt_invoice_status_history_result.sql
 
 -- ---- Helper functions & views ----
-\ir common/shared/functions/ufn_like_contains.sql
-\ir common/invoices/functions/ufn_invoice_audit_label.sql
-\ir common/invoices/functions/ufn_invoice_audit_trigger.sql
-\ir common/master-data/functions/ufn_master_data_select_sql.sql
-\ir sjo/functions/ufn_invoice_sjo_fields.sql
-\ir sjo/functions/ufn_invoice_sjo_details.sql
-\ir rospbu/functions/ufn_invoice_rospbu_fields.sql
-\ir rospbu/functions/ufn_invoice_rospbu_details.sql
-\ir common/integrations/functions/ufn_integration_row.sql
-\ir common/integrations/functions/ufn_sync_job_row.sql
-\ir common/integrations/functions/ufn_external_ref_count.sql
-\ir functions/ufn_mailbox_row.sql
-\ir common/workflow/functions/ufn_workflow_app_resolve.sql
-\ir common/workflow/functions/ufn_workflow_invoice_get.sql
-\ir common/workflow/functions/ufn_workflow_user_roles.sql
-\ir common/workflow/functions/ufn_workflow_guard_check.sql
-\ir common/workflow/functions/ufn_workflow_options.sql
-\ir common/workflow/functions/ufn_workflow_has_initial_status.sql
-\ir common/workflow/functions/ufn_workflow_initial_status.sql
-\ir common/workflow/functions/ufn_workflow_config_audit.sql
-\ir common/workflow/functions/ufn_field_access_condition_check.sql
-\ir common/workflow/functions/ufn_field_access_condition_match.sql
-\ir common/workflow/views/vw_workflow_transitions.sql
-\ir common/workflow/views/vw_field_access_rules.sql
-\ir auth/views/vw_user_summary.sql
-\ir gpp/invoices/views/vw_invoice_summary.sql
-\ir sjo/invoices/views/vw_invoice_summary.sql
-\ir rospbu/invoices/views/vw_invoice_summary.sql
+\ir latam_v3/functions/ufn_like_contains.sql
+\ir latam_v3/functions/ufn_invoice_audit_label.sql
+\ir latam_v3/trigger_functions/ufn_invoice_audit_trigger.sql
+\ir latam_v3/functions/ufn_master_data_select_sql.sql
+\ir latam_v3/functions/ufn_invoice_sjo_fields.sql
+\ir latam_v3/functions/ufn_invoice_sjo_details.sql
+\ir latam_v3/functions/ufn_invoice_rospbu_fields.sql
+\ir latam_v3/functions/ufn_invoice_rospbu_details.sql
+\ir latam_v3/functions/ufn_integration_row.sql
+\ir latam_v3/functions/ufn_sync_job_row.sql
+\ir latam_v3/functions/ufn_external_ref_count.sql
+\ir latam_v3/functions/ufn_mailbox_row.sql
+\ir latam_v3/functions/ufn_workflow_app_resolve.sql
+\ir latam_v3/functions/ufn_workflow_invoice_get.sql
+\ir latam_v3/functions/ufn_workflow_user_roles.sql
+\ir latam_v3/functions/ufn_workflow_guard_check.sql
+\ir latam_v3/functions/ufn_workflow_options.sql
+\ir latam_v3/functions/ufn_workflow_has_initial_status.sql
+\ir latam_v3/functions/ufn_workflow_initial_status.sql
+\ir latam_v3/trigger_functions/ufn_workflow_config_audit.sql
+\ir latam_v3/functions/ufn_field_access_condition_check.sql
+\ir latam_v3/functions/ufn_field_access_condition_match.sql
+\ir latam_v3/views/vw_workflow_transitions.sql
+\ir latam_v3/views/vw_field_access_rules.sql
+\ir latam_v3/views/vw_user_summary.sql
+\ir latam_v3/views/vw_gpp_invoice_summary.sql
+\ir latam_v3/views/vw_sjo_invoice_summary.sql
+\ir latam_v3/views/vw_rospbu_invoice_summary.sql
 
 -- ---- Stored functions ("procedures") ----
-\ir common/apps/procedures/usp_application_list.sql
-\ir common/apps/procedures/usp_app_module_get_by_slug.sql
-\ir common/apps/procedures/usp_app_module_list.sql
+\ir latam_v3/functions/usp_application_list.sql
+\ir latam_v3/functions/usp_app_module_get_by_slug.sql
+\ir latam_v3/functions/usp_app_module_list.sql
 
-\ir auth/procedures/usp_user_get_for_login.sql
-\ir auth/procedures/usp_user_get_by_id.sql
-\ir auth/procedures/usp_user_touch_last_login.sql
-\ir auth/procedures/usp_user_list.sql
-\ir auth/procedures/usp_user_create.sql
-\ir auth/procedures/usp_user_update.sql
-\ir auth/procedures/usp_user_delete.sql
-\ir auth/procedures/usp_user_preferences_get.sql
-\ir auth/procedures/usp_user_preferences_update.sql
+\ir latam_v3/functions/usp_user_get_for_login.sql
+\ir latam_v3/functions/usp_user_get_by_id.sql
+\ir latam_v3/functions/usp_user_touch_last_login.sql
+\ir latam_v3/functions/usp_user_list.sql
+\ir latam_v3/functions/usp_user_create.sql
+\ir latam_v3/functions/usp_user_update.sql
+\ir latam_v3/functions/usp_user_delete.sql
+\ir latam_v3/functions/usp_user_preferences_get.sql
+\ir latam_v3/functions/usp_user_preferences_update.sql
 
-\ir gpp/invoices/procedures/usp_invoice_list.sql
-\ir gpp/invoices/procedures/usp_invoice_get_by_code.sql
-\ir gpp/invoices/procedures/usp_invoice_create_batch.sql
-\ir gpp/invoices/procedures/usp_invoice_update_status.sql
-\ir gpp/invoices/procedures/usp_invoice_update_details.sql
-\ir gpp/invoices/procedures/usp_invoice_send_to_previous_team.sql
-\ir gpp/invoices/procedures/usp_attachment.sql
-\ir gpp/invoices/procedures/usp_sync_invoice_apply.sql
-\ir gpp/invoices/procedures/usp_invoice_audit_list.sql
-\ir sjo/invoices/procedures/usp_invoice_list.sql
-\ir sjo/invoices/procedures/usp_invoice_get_by_code.sql
-\ir sjo/invoices/procedures/usp_invoice_create_batch.sql
-\ir sjo/invoices/procedures/usp_invoice_update_status.sql
-\ir sjo/invoices/procedures/usp_invoice_update_details.sql
-\ir sjo/invoices/procedures/usp_invoice_send_to_previous_team.sql
-\ir sjo/invoices/procedures/usp_attachment.sql
-\ir sjo/invoices/procedures/usp_sync_invoice_apply.sql
-\ir sjo/invoices/procedures/usp_invoice_audit_list.sql
-\ir rospbu/invoices/procedures/usp_invoice_list.sql
-\ir rospbu/invoices/procedures/usp_invoice_get_by_code.sql
-\ir rospbu/invoices/procedures/usp_invoice_create_batch.sql
-\ir rospbu/invoices/procedures/usp_invoice_update_status.sql
-\ir rospbu/invoices/procedures/usp_invoice_update_details.sql
-\ir rospbu/invoices/procedures/usp_invoice_send_to_previous_team.sql
-\ir rospbu/invoices/procedures/usp_attachment.sql
-\ir rospbu/invoices/procedures/usp_sync_invoice_apply.sql
-\ir rospbu/invoices/procedures/usp_invoice_audit_list.sql
-\ir gpp/procedures/usp_ccpp_list.sql
-\ir gpp/procedures/usp_ccpp_save.sql
-\ir gpp/procedures/usp_invoice_update_fields.sql
-\ir sjo/procedures/usp_invoice_sjo_fields_save.sql
-\ir sjo/procedures/usp_invoice_update_fields.sql
-\ir rospbu/procedures/usp_invoice_update_fields.sql
+\ir latam_v3/functions/usp_gpp_invoice_list.sql
+\ir latam_v3/functions/usp_gpp_invoice_get_by_code.sql
+\ir latam_v3/functions/usp_gpp_invoice_create_batch.sql
+\ir latam_v3/functions/usp_gpp_invoice_update_status.sql
+\ir latam_v3/functions/usp_gpp_invoice_update_details.sql
+\ir latam_v3/functions/usp_gpp_invoice_send_to_previous_team.sql
+\ir latam_v3/functions/usp_gpp_attachment_add.sql
+\ir latam_v3/functions/usp_gpp_attachment_get_by_id.sql
+\ir latam_v3/functions/usp_gpp_attachment_list_by_provider.sql
+\ir latam_v3/functions/usp_gpp_attachment_set_storage.sql
+\ir latam_v3/functions/usp_gpp_attachment_storage_context.sql
+\ir latam_v3/functions/usp_gpp_sync_invoice_apply.sql
+\ir latam_v3/functions/usp_gpp_integration_invoices_without_attachment.sql
+\ir latam_v3/functions/usp_gpp_invoice_audit_list.sql
+\ir latam_v3/functions/usp_sjo_invoice_list.sql
+\ir latam_v3/functions/usp_sjo_invoice_get_by_code.sql
+\ir latam_v3/functions/usp_sjo_invoice_create_batch.sql
+\ir latam_v3/functions/usp_sjo_invoice_update_status.sql
+\ir latam_v3/functions/usp_sjo_invoice_update_details.sql
+\ir latam_v3/functions/usp_sjo_invoice_send_to_previous_team.sql
+\ir latam_v3/functions/usp_sjo_attachment_add.sql
+\ir latam_v3/functions/usp_sjo_attachment_get_by_id.sql
+\ir latam_v3/functions/usp_sjo_attachment_list_by_provider.sql
+\ir latam_v3/functions/usp_sjo_attachment_set_storage.sql
+\ir latam_v3/functions/usp_sjo_attachment_storage_context.sql
+\ir latam_v3/functions/usp_sjo_sync_invoice_apply.sql
+\ir latam_v3/functions/usp_sjo_integration_invoices_without_attachment.sql
+\ir latam_v3/functions/usp_sjo_invoice_audit_list.sql
+\ir latam_v3/functions/usp_rospbu_invoice_list.sql
+\ir latam_v3/functions/usp_rospbu_invoice_get_by_code.sql
+\ir latam_v3/functions/usp_rospbu_invoice_create_batch.sql
+\ir latam_v3/functions/usp_rospbu_invoice_update_status.sql
+\ir latam_v3/functions/usp_rospbu_invoice_update_details.sql
+\ir latam_v3/functions/usp_rospbu_invoice_send_to_previous_team.sql
+\ir latam_v3/functions/usp_rospbu_attachment_add.sql
+\ir latam_v3/functions/usp_rospbu_attachment_get_by_id.sql
+\ir latam_v3/functions/usp_rospbu_attachment_list_by_provider.sql
+\ir latam_v3/functions/usp_rospbu_attachment_set_storage.sql
+\ir latam_v3/functions/usp_rospbu_attachment_storage_context.sql
+\ir latam_v3/functions/usp_rospbu_sync_invoice_apply.sql
+\ir latam_v3/functions/usp_rospbu_integration_invoices_without_attachment.sql
+\ir latam_v3/functions/usp_rospbu_invoice_audit_list.sql
+\ir latam_v3/functions/usp_gpp_ccpp_list.sql
+\ir latam_v3/functions/usp_gpp_ccpp_save.sql
+\ir latam_v3/functions/usp_gpp_invoice_update_fields.sql
+\ir latam_v3/functions/usp_invoice_sjo_fields_save.sql
+\ir latam_v3/functions/usp_sjo_invoice_update_fields.sql
+\ir latam_v3/functions/usp_rospbu_invoice_update_fields.sql
 
-\ir common/apps/procedures/usp_team_list.sql
-\ir common/apps/procedures/usp_app_settings_get.sql
-\ir common/apps/procedures/usp_app_settings_save.sql
-\ir common/apps/procedures/usp_team_member_list.sql
-\ir common/apps/procedures/usp_app_member_list.sql
-\ir common/apps/procedures/usp_team_member_add.sql
-\ir common/apps/procedures/usp_team_member_remove.sql
+\ir latam_v3/functions/usp_team_list.sql
+\ir latam_v3/functions/usp_app_settings_get.sql
+\ir latam_v3/functions/usp_app_settings_save.sql
+\ir latam_v3/functions/usp_team_member_list.sql
+\ir latam_v3/functions/usp_app_member_list.sql
+\ir latam_v3/functions/usp_team_member_add.sql
+\ir latam_v3/functions/usp_team_member_remove.sql
 
-\ir common/master-data/procedures/usp_master_data_entities.sql
-\ir common/master-data/procedures/usp_master_data_list.sql
-\ir common/master-data/procedures/usp_master_data_options.sql
-\ir common/master-data/procedures/usp_master_data_save.sql
+\ir latam_v3/functions/usp_master_data_entities.sql
+\ir latam_v3/functions/usp_master_data_list.sql
+\ir latam_v3/functions/usp_master_data_options.sql
+\ir latam_v3/functions/usp_master_data_save.sql
 
-\ir common/lookups/procedures/usp_lookup_get_all.sql
+\ir latam_v3/functions/usp_lookup_get_all.sql
 
-\ir common/integrations/procedures/usp_integration_list.sql
-\ir common/integrations/procedures/usp_integration_get.sql
-\ir common/integrations/procedures/usp_integration_save.sql
-\ir common/integrations/procedures/usp_integration_set_secret.sql
-\ir common/integrations/procedures/usp_integration_get_secret.sql
-\ir common/integrations/procedures/usp_integration_delete.sql
-\ir common/integrations/procedures/usp_integration_audit_add.sql
-\ir common/integrations/procedures/usp_integration_set_next_run.sql
-\ir common/integrations/procedures/usp_integration_due_list.sql
-\ir common/integrations/procedures/usp_integration_summary.sql
-\ir common/integrations/procedures/usp_integration_profile_reset_cursor.sql
-\ir common/integrations/procedures/usp_integration_purge_history.sql
-\ir common/integrations/procedures/usp_sync_job_enqueue.sql
-\ir common/integrations/procedures/usp_sync_job_claim.sql
-\ir common/integrations/procedures/usp_sync_job_heartbeat.sql
-\ir common/integrations/procedures/usp_sync_page_apply.sql
-\ir common/integrations/procedures/usp_sync_job_finish.sql
-\ir common/integrations/procedures/usp_sync_job_release.sql
-\ir common/integrations/procedures/usp_sync_job_cancel.sql
-\ir common/integrations/procedures/usp_sync_job_recover_stale.sql
-\ir common/integrations/procedures/usp_sync_job_list.sql
-\ir common/integrations/procedures/usp_sync_job_get.sql
-\ir common/integrations/procedures/usp_sync_error_add.sql
-\ir common/integrations/procedures/usp_sync_error_list.sql
+\ir latam_v3/functions/usp_integration_list.sql
+\ir latam_v3/functions/usp_integration_get.sql
+\ir latam_v3/functions/usp_integration_save.sql
+\ir latam_v3/functions/usp_integration_set_secret.sql
+\ir latam_v3/functions/usp_integration_get_secret.sql
+\ir latam_v3/functions/usp_integration_delete.sql
+\ir latam_v3/functions/usp_integration_audit_add.sql
+\ir latam_v3/functions/usp_integration_set_next_run.sql
+\ir latam_v3/functions/usp_integration_due_list.sql
+\ir latam_v3/functions/usp_integration_summary.sql
+\ir latam_v3/functions/usp_integration_profile_reset_cursor.sql
+\ir latam_v3/functions/usp_integration_purge_history.sql
+\ir latam_v3/functions/usp_sync_job_enqueue.sql
+\ir latam_v3/functions/usp_sync_job_claim.sql
+\ir latam_v3/functions/usp_sync_job_heartbeat.sql
+\ir latam_v3/functions/usp_sync_page_apply.sql
+\ir latam_v3/functions/usp_sync_job_finish.sql
+\ir latam_v3/functions/usp_sync_job_release.sql
+\ir latam_v3/functions/usp_sync_job_cancel.sql
+\ir latam_v3/functions/usp_sync_job_recover_stale.sql
+\ir latam_v3/functions/usp_sync_job_list.sql
+\ir latam_v3/functions/usp_sync_job_get.sql
+\ir latam_v3/functions/usp_sync_error_add.sql
+\ir latam_v3/functions/usp_sync_error_list.sql
 
 -- ---- Mailbox inbox ----
-\ir procedures/mailbox/usp_mailbox_email_upsert.sql
-\ir procedures/mailbox/usp_mailbox_get_active.sql
-\ir procedures/mailbox/usp_mailbox_attachment_add.sql
-\ir procedures/mailbox/usp_mailbox_attachments_done.sql
-\ir procedures/mailbox/usp_mailbox_set_cursor.sql
-\ir procedures/mailbox/usp_mailbox_list.sql
-\ir procedures/mailbox/usp_mailbox_get_by_id.sql
-\ir procedures/mailbox/usp_mailbox_save.sql
-\ir procedures/mailbox/usp_mailbox_delete.sql
-\ir procedures/mailbox/usp_mailbox_email_list.sql
-\ir procedures/mailbox/usp_mailbox_email_get_by_id.sql
-\ir procedures/mailbox/usp_mailbox_email_set_status.sql
-\ir procedures/mailbox/usp_mailbox_attachment_list.sql
-\ir procedures/mailbox/usp_mailbox_attachment_get_by_id.sql
-\ir procedures/mailbox/usp_mailbox_list_for_application.sql
+\ir latam_v3/functions/usp_mailbox_email_upsert.sql
+\ir latam_v3/functions/usp_mailbox_get_active.sql
+\ir latam_v3/functions/usp_mailbox_attachment_add.sql
+\ir latam_v3/functions/usp_mailbox_attachments_done.sql
+\ir latam_v3/functions/usp_mailbox_set_cursor.sql
+\ir latam_v3/functions/usp_mailbox_list.sql
+\ir latam_v3/functions/usp_mailbox_get_by_id.sql
+\ir latam_v3/functions/usp_mailbox_save.sql
+\ir latam_v3/functions/usp_mailbox_delete.sql
+\ir latam_v3/functions/usp_mailbox_email_list.sql
+\ir latam_v3/functions/usp_mailbox_email_get_by_id.sql
+\ir latam_v3/functions/usp_mailbox_email_set_status.sql
+\ir latam_v3/functions/usp_mailbox_attachment_list.sql
+\ir latam_v3/functions/usp_mailbox_attachment_get_by_id.sql
+\ir latam_v3/functions/usp_mailbox_list_for_application.sql
 
 -- ---- Workflow configuration and status engine (phase 1) ----
-\ir common/workflow/procedures/usp_workflow_settings_get.sql
-\ir common/workflow/procedures/usp_application_team_list.sql
-\ir common/workflow/procedures/usp_application_team_save.sql
-\ir common/workflow/procedures/usp_application_process_list.sql
-\ir common/workflow/procedures/usp_application_process_save.sql
-\ir common/workflow/procedures/usp_workflow_role_list.sql
-\ir common/workflow/procedures/usp_workflow_role_save.sql
-\ir common/workflow/procedures/usp_workflow_state_list.sql
-\ir common/workflow/procedures/usp_workflow_state_save.sql
-\ir common/workflow/procedures/usp_workflow_transition_list.sql
-\ir common/workflow/procedures/usp_workflow_transition_save.sql
-\ir common/workflow/procedures/usp_field_access_rule_list.sql
-\ir common/workflow/procedures/usp_field_access_rule_save.sql
-\ir common/workflow/procedures/usp_workflow_config_set_active.sql
-\ir common/workflow/procedures/usp_workflow_config_audit_list.sql
-\ir common/workflow/procedures/usp_invoice_assignee_set.sql
-\ir common/workflow/procedures/usp_workflow_options_get.sql
-\ir common/workflow/procedures/usp_invoice_transition.sql
-\ir common/workflow/procedures/usp_field_access_get.sql
-\ir common/workflow/procedures/usp_invoice_status_history_list.sql
+\ir latam_v3/functions/usp_workflow_settings_get.sql
+\ir latam_v3/functions/usp_application_team_list.sql
+\ir latam_v3/functions/usp_application_team_save.sql
+\ir latam_v3/functions/usp_application_process_list.sql
+\ir latam_v3/functions/usp_application_process_save.sql
+\ir latam_v3/functions/usp_workflow_role_list.sql
+\ir latam_v3/functions/usp_workflow_role_save.sql
+\ir latam_v3/functions/usp_workflow_state_list.sql
+\ir latam_v3/functions/usp_workflow_state_save.sql
+\ir latam_v3/functions/usp_workflow_transition_list.sql
+\ir latam_v3/functions/usp_workflow_transition_save.sql
+\ir latam_v3/functions/usp_field_access_rule_list.sql
+\ir latam_v3/functions/usp_field_access_rule_save.sql
+\ir latam_v3/functions/usp_workflow_config_set_active.sql
+\ir latam_v3/functions/usp_workflow_config_audit_list.sql
+\ir latam_v3/functions/usp_invoice_assignee_set.sql
+\ir latam_v3/functions/usp_workflow_options_get.sql
+\ir latam_v3/functions/usp_invoice_transition.sql
+\ir latam_v3/functions/usp_field_access_get.sql
+\ir latam_v3/functions/usp_invoice_status_history_list.sql
 
 -- ---- Workflow reference data (insert-only; skipped for an application that does not exist yet) ----
-\ir common/workflow/reference/workflow_reference_gp.sql
-\ir common/workflow/reference/workflow_reference_sjo.sql
-\ir common/workflow/reference/workflow_reference_rospbu.sql
-\ir common/workflow/reference/field_access_reference_gp.sql
-\ir common/workflow/reference/field_access_visibility_gp.sql
-\ir common/workflow/reference/field_access_reference_sjo.sql
-\ir common/workflow/reference/field_access_visibility_sjo.sql
-\ir common/workflow/reference/field_access_reference_rospbu.sql
-\ir common/workflow/reference/field_access_visibility_rospbu.sql
-\ir common/workflow/triggers/trg_workflow_config_audit.sql
+\ir seed/workflow_reference_gp.sql
+\ir seed/workflow_reference_sjo.sql
+\ir seed/workflow_reference_rospbu.sql
+\ir seed/field_access_reference_gp.sql
+\ir seed/field_access_visibility_gp.sql
+\ir seed/field_access_reference_sjo.sql
+\ir seed/field_access_visibility_sjo.sql
+\ir seed/field_access_reference_rospbu.sql
+\ir seed/field_access_visibility_rospbu.sql
+\ir latam_v3/triggers/trg_workflow_config_audit.sql
 
 -- ---- Reports tab, invoice list views, invoice audit (copied from feature/database-devops-pgschema) ----
-\ir latam_v2/reports/types/udt_report_result.sql
-\ir latam_v2/reports/types/udt_report_list_result.sql
-\ir latam_v2/reports/types/udt_report_field_result.sql
-\ir latam_v2/reports/types/udt_report_run_result.sql
-\ir latam_v2/reports/types/udt_report_range_result.sql
-\ir latam_v2/reports/types/udt_report_folder_result.sql
-\ir latam_v2/reports/types/udt_report_entry_result.sql
-\ir latam_v2/reports/types/udt_report_options_result.sql
-\ir latam_v2/reports/types/udt_report_setting_result.sql
-\ir latam_v2/invoice_views/types/udt_invoice_view_result.sql
-\ir latam_v2/reports/functions/ufn_report_folder_access.sql
-\ir latam_v2/reports/functions/ufn_report_folder_check.sql
-\ir latam_v2/reports/functions/ufn_report_user_groups.sql
-\ir latam_v2/reports/functions/ufn_report_row.sql
-\ir latam_v2/reports/functions/ufn_report_catalog.sql
-\ir latam_v2/reports/functions/ufn_report_setting.sql
-\ir latam_v2/reports/functions/ufn_report_user_week_start.sql
-\ir latam_v2/reports/functions/ufn_report_period_start.sql
-\ir latam_v2/reports/functions/ufn_report_period_add.sql
-\ir latam_v2/reports/functions/ufn_report_fiscal_label.sql
-\ir latam_v2/reports/functions/ufn_report_range.sql
-\ir latam_v2/reports/functions/ufn_report_condition.sql
-\ir latam_v2/reports/functions/ufn_report_logic.sql
-\ir latam_v2/reports/functions/ufn_report_apply_overrides.sql
-\ir latam_v2/reports/functions/ufn_report_build.sql
-\ir latam_v2/invoice_views/functions/ufn_invoice_view_default.sql
-\ir latam_v2/invoice_views/functions/ufn_invoice_view_row.sql
-\ir latam_v2/invoice_views/functions/ufn_invoice_view_check.sql
-\ir latam_v2/reports/procedures/usp_report_list.sql
-\ir latam_v2/reports/procedures/usp_report_get.sql
-\ir latam_v2/reports/procedures/usp_report_create.sql
-\ir latam_v2/reports/procedures/usp_report_subscribe.sql
-\ir latam_v2/reports/procedures/usp_report_update.sql
-\ir latam_v2/reports/procedures/usp_report_delete.sql
-\ir latam_v2/reports/procedures/usp_report_field_list.sql
-\ir latam_v2/reports/procedures/usp_report_run.sql
-\ir latam_v2/reports/procedures/usp_report_range_list.sql
-\ir latam_v2/reports/procedures/usp_report_options.sql
-\ir latam_v2/reports/procedures/usp_report_setting_list.sql
-\ir latam_v2/reports/procedures/usp_report_setting_save.sql
-\ir latam_v2/reports/procedures/usp_report_folder_list.sql
-\ir latam_v2/reports/procedures/usp_report_folder_save.sql
-\ir latam_v2/reports/procedures/usp_report_folder_delete.sql
-\ir latam_v2/reports/procedures/usp_report_entry_list.sql
-\ir latam_v2/reports/reference/report_reference.sql
-\ir latam_v2/invoice_views/procedures/usp_invoice_view_list.sql
-\ir latam_v2/invoice_views/procedures/usp_invoice_view_create.sql
-\ir latam_v2/invoice_views/procedures/usp_invoice_view_update.sql
-\ir latam_v2/invoice_views/procedures/usp_invoice_view_delete.sql
-\ir latam_v2/invoice_views/procedures/usp_invoice_view_run.sql
+\ir latam_v3/types/udt_report_result.sql
+\ir latam_v3/types/udt_report_list_result.sql
+\ir latam_v3/types/udt_report_field_result.sql
+\ir latam_v3/types/udt_report_run_result.sql
+\ir latam_v3/types/udt_report_range_result.sql
+\ir latam_v3/types/udt_report_folder_result.sql
+\ir latam_v3/types/udt_report_entry_result.sql
+\ir latam_v3/types/udt_report_options_result.sql
+\ir latam_v3/types/udt_report_setting_result.sql
+\ir latam_v3/types/udt_invoice_view_result.sql
+\ir latam_v3/functions/ufn_report_folder_access.sql
+\ir latam_v3/functions/ufn_report_folder_check.sql
+\ir latam_v3/functions/ufn_report_user_groups.sql
+\ir latam_v3/functions/ufn_report_row.sql
+\ir latam_v3/functions/ufn_report_catalog.sql
+\ir latam_v3/functions/ufn_report_setting.sql
+\ir latam_v3/functions/ufn_report_user_week_start.sql
+\ir latam_v3/functions/ufn_report_period_start.sql
+\ir latam_v3/functions/ufn_report_period_add.sql
+\ir latam_v3/functions/ufn_report_fiscal_label.sql
+\ir latam_v3/functions/ufn_report_range.sql
+\ir latam_v3/functions/ufn_report_condition.sql
+\ir latam_v3/functions/ufn_report_logic.sql
+\ir latam_v3/functions/ufn_report_apply_overrides.sql
+\ir latam_v3/functions/ufn_report_build.sql
+\ir latam_v3/functions/ufn_invoice_view_default.sql
+\ir latam_v3/functions/ufn_invoice_view_row.sql
+\ir latam_v3/functions/ufn_invoice_view_check.sql
+\ir latam_v3/functions/usp_report_list.sql
+\ir latam_v3/functions/usp_report_get.sql
+\ir latam_v3/functions/usp_report_create.sql
+\ir latam_v3/functions/usp_report_subscribe.sql
+\ir latam_v3/functions/usp_report_update.sql
+\ir latam_v3/functions/usp_report_delete.sql
+\ir latam_v3/functions/usp_report_field_list.sql
+\ir latam_v3/functions/usp_report_run.sql
+\ir latam_v3/functions/usp_report_range_list.sql
+\ir latam_v3/functions/usp_report_options.sql
+\ir latam_v3/functions/usp_report_setting_list.sql
+\ir latam_v3/functions/usp_report_setting_save.sql
+\ir latam_v3/functions/usp_report_folder_list.sql
+\ir latam_v3/functions/usp_report_folder_save.sql
+\ir latam_v3/functions/usp_report_folder_delete.sql
+\ir latam_v3/functions/usp_report_entry_list.sql
+\ir seed/report_reference.sql
+\ir latam_v3/functions/usp_invoice_view_list.sql
+\ir latam_v3/functions/usp_invoice_view_create.sql
+\ir latam_v3/functions/usp_invoice_view_update.sql
+\ir latam_v3/functions/usp_invoice_view_delete.sql
+\ir latam_v3/functions/usp_invoice_view_run.sql
 -- audit triggers last: dropped with ufn_invoice_audit_trigger (CASCADE) on every run, recreated here
-\ir gpp/invoices/triggers/trg_gpp_invoices_audit.sql
-\ir sjo/invoices/triggers/trg_sjo_invoices_audit.sql
-\ir rospbu/invoices/triggers/trg_rospbu_invoices_audit.sql
+\ir latam_v3/triggers/trg_gpp_invoices_audit.sql
+\ir latam_v3/triggers/trg_sjo_invoices_audit.sql
+\ir latam_v3/triggers/trg_rospbu_invoices_audit.sql
 
 
 

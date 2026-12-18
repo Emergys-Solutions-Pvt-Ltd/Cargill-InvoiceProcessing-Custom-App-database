@@ -18,7 +18,7 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-DB-xxx`.
 - Decided by: user, in the O2 chat ("Starting status"), requests H-BE-DB-002 / O2; extends D-DB-007
 - Decision: an empty / missing `cancellation_rule.onlyWhenStatusIn` means the application's starting status (was `Pending`).
   A profile saved without `default_status` stores the starting status. Stored rules `["Pending"]` are rewritten to `[]` by
-  `common/integrations/migrations/cancel_rule_starting_status.sql` (audited in `integration_audit_log`). `Pending` remains only for an app
+  `migrations/cancel_rule_starting_status.sql` (audited in `integration_audit_log`). `Pending` remains only for an app
   without a starting status.
 - Why: new invoices start in the starting status; a rule naming `Pending` would never cancel anything.
 
@@ -61,7 +61,7 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-DB-xxx`.
 
 ### D-DB-003 — existing — Per-app invoice SQL is generated
 - Decided by: inferred from code (confirm)
-- Decision: `<app>/invoices/**` is generated from `common/invoices/templates/*.sql.tpl`; never edited by hand.
+- Decision: the per-app invoice objects are generated from `postgres/tools/templates/**/*.sql.tpl` into `postgres/latam_v3/**` and `postgres/seed/`; never edited by hand.
 
 ### D-DB-002 — existing — Table changes only through UPGRADES sections
 - Decided by: inferred from README (confirm)

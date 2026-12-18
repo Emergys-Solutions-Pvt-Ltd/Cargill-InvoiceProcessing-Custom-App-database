@@ -3,7 +3,7 @@
 -- groupable fields (usp_report_options), settings, run-time placeholder filters, new date granularities.
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   PGCLIENTENCODING=UTF8 psql "<connection>" -v ON_ERROR_STOP=1 -f postgres/tests/test_report_options.sql
--- Needs seed.sql (users admin / GP, module GP) and the report reference data (deploy_schema.sql after seed.sql).
+-- Needs seed/seed.sql (users admin / GP, module GP) and the report reference data (deploy_schema.sql after seed/seed.sql).
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;

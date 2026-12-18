@@ -94,7 +94,7 @@ JOIN latam_v3.app_applications a ON a.code = u.app
 WHERE NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_user_applications ua WHERE ua.user_id = x.id AND ua.application_id = a.id);
 
 -- Team membership in the application's base module (slug = application code), linked by user id
--- (needs common/shared/migrations/repoint_legacy_fks.sql on databases that still had the legacy app.users key)
+-- (needs migrations/repoint_legacy_fks.sql on databases that still had the legacy app.users key)
 INSERT INTO latam_v3.app_team_members (module_id, team_id, user_id, name, email, alias)
 SELECT m.id, t.id, x.id, x.name, x.email, replace(u.k, '.', '')
 FROM wft_user u

@@ -4,7 +4,7 @@
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_reports.sql
 -- Each block uses ASSERT; the first failure aborts the script with a message.
--- Needs the users admin / GP and the modules GP / sjo (seed.sql); works with any invoice data.
+-- Needs the users admin / GP and the modules GP / sjo (seed/seed.sql); works with any invoice data.
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
@@ -30,7 +30,7 @@ DECLARE
     v_bad      jsonb;
 BEGIN
     ASSERT v_module IS NOT NULL AND v_other IS NOT NULL AND v_admin IS NOT NULL AND v_user IS NOT NULL,
-        'seed data missing (run seed.sql first)';
+        'seed data missing (run seed/seed.sql first)';
 
     -- ---------------------------------------------------------------- create
     v_pub := latam_v3.usp_report_create(v_module, v_admin, '  ZZ Public report ', '  ', true, 'invoices', v_def);

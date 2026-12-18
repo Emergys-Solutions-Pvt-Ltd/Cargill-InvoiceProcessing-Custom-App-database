@@ -7,26 +7,29 @@ SQL scripts for Supabase / PostgreSQL 14+. There is no migration tool: `postgres
 idempotent script that includes ~180 files via `\ir` in one transaction. It DROPS and RECREATES every
 `usp_` / `ufn_` / `vw_` / `udt_` object on each run.
 
-Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as prefix: `app_*`, `app_auth_*`, `gpp_*`, `sjo_*`, `rospbu_*`; see `shared/project-details/latam-v3/NAME-MAP.csv`). The old schemas `app`, `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`, `"LATAM_V2"` are not touched by the v3 deploy; `postgres/migrate_to_latam_v3.sql` copies their data.
+Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as prefix: `app_*`, `app_auth_*`, `gpp_*`, `sjo_*`, `rospbu_*`; see `shared/project-details/latam-v3/NAME-MAP.csv`). The old schemas `app`, `app_auth` (never `auth` — Supabase reserves it), `gpp`, `sjo`, `rospbu`, `"LATAM_V2"` are not touched by the v3 deploy; `postgres/migrations/migrate_to_latam_v3.sql` copies their data.
 
 ## Folder layout
-- `postgres/<module>/{tables,types,functions,procedures,views,migrations}`, one object per file.
-  Modules: `auth/`, `common/{shared,apps,master-data,lookups,invoices,attachments,integrations}`, `gpp/`, `sjo/`, `rospbu/`.
-- `common/invoices/templates/*.sql.tpl` → generated into `<app>/invoices/**`. **Edit templates only.**
-- `tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
-- `tools/generate-app-invoice-sql.cjs` — the generator.
+- `postgres/latam_v3/{extensions,types,tables,views,materialized_views,functions,trigger_functions,triggers,sequences}/` mirrors the
+  Postgres catalog: FLAT folders, ONE object per file, file name = object name without schema (`functions/usp_gpp_invoice_list.sql`).
+  A table file keeps its own indexes, constraints and guarded UPGRADES; `triggers/` holds the CREATE TRIGGER files (deployed last).
+- `postgres/seed/` demo + reference data; `postgres/migrations/` one-time data moves (not in the deploy); `postgres/dev/` dev-only data.
+- `postgres/tools/templates/<folder>/<name>.sql.tpl` → generated into `latam_v3/<folder>/` (seed → `seed/`). **Edit templates only.**
+- `postgres/tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
+- `postgres/tools/generate-app-invoice-sql.cjs` — the generator.
+- Old path → new path: `shared/project-details/latam-v3/DB-PATH-MAP.csv`.
 
 ## How to change things
 | Change | How |
 |---|---|
 | Add/alter a column, constraint, index | Append a guarded statement to the table file's `-- ---- UPGRADES ----` section (`ADD COLUMN IF NOT EXISTS`, `DO $$ IF NOT EXISTS …`). Never edit the CREATE block. |
-| New table | New `NN_<table>.sql` (next number, dependency order) in the right module's `tables/`; add to `deploy_schema.sql`; add seed data to `seed.sql` if demo data is wanted. |
-| New/changed function, type, view | Edit/create the file (name = object name); add new files to `deploy_schema.sql` after dependencies. |
+| New table | New `latam_v3/tables/<table>.sql`; add its `\ir` line to `deploy_schema.sql` in dependency order; add seed data to `seed/seed.sql` if demo data is wanted. |
+| New/changed function, type, view | Edit/create the file in the matching `latam_v3/` folder (one object, name = object name); add new files to `deploy_schema.sql` after dependencies. |
 | Per-app invoice structure | Edit `.sql.tpl`, run `node postgres/tools/generate-app-invoice-sql.cjs`, then `… --check`. |
-| One-time data move | New file in `<module>/migrations/`, descriptive name. Never edit applied ones. |
+| One-time data move | New file in `postgres/migrations/`, descriptive name. Never edit applied ones. |
 
 ## Naming
-- Tables `NN_<table>.sql`; tables snake_case plural, schema-qualified.
+- Table files `<table>.sql` (order lives in `deploy_schema.sql`); tables snake_case plural, schema-qualified.
 - PK `id uuid DEFAULT gen_random_uuid()` (converted from integer identity, D-025); FK `<entity>_id`; booleans `is_*` / `has_*`;
   timestamps `*_at timestamptz(0)`; actors `*_by`; `created_at` / `updated_at` default `now()`.
 - Functions `usp_<entity>_<action>` (e.g. `usp_team_member_add`); helpers `ufn_*`.
@@ -53,9 +56,9 @@ Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as
 - Never drop/rename tables or columns without approval.
 
 ## Protected — do not edit / do not run
-- Do not edit: `<app>/invoices/**` (generated), existing CREATE blocks, applied `*/migrations/*.sql`.
+- Do not edit: the generated files (`latam_v3/**/{usp,udt,vw,trg}_{gpp,sjo,rospbu}_*`, `{gpp,sjo,rospbu}_invoice*` tables, `seed/seed_<app>_*`), existing CREATE blocks, applied `migrations/*.sql`.
 - Sensitive data: `app_auth.users.password_hash`, `app.integrations.secret_ciphertext`.
-- Do not run: `reset_schema.sql` (drops all 5 schemas), `seed.sql` (known demo passwords), `drop_app_invoices.sql`,
+- Do not run: `reset_schema.sql` (drops all 5 schemas), `seed/seed.sql` (known demo passwords), `drop_app_invoices.sql`,
   `docker-init.sh`, `deploy_schema.sql` against Supabase. Every `psql` command needs the user's approval.
 
 ## Commands
@@ -65,5 +68,5 @@ Schemas: **`latam_v3` only on branch `latam-v3`** (names carry the old schema as
 
 ## Known issues (don't "fix" without a task)
 README is partly outdated (mailbox tables, `sqlserver/`, `../shared/handoffs/database.md`, location of
-`usp_integration_invoices_without_attachment`); stray design note at the end of `tables/31_mailbox_email_attachments.sql`;
-`postgres/functions/` is empty; table numbering has gaps (10–13, 21–22, 27).
+`usp_integration_invoices_without_attachment`); stray design note at the end of `latam_v3/tables/app_mailbox_email_attachments.sql`;
+table numbers are gone from file names (order = `deploy_schema.sql`).

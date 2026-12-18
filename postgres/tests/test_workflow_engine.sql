@@ -4,7 +4,7 @@
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_workflow_engine.sql
 -- Each block uses ASSERT; the first failure aborts the script with a message.
 -- Creates its own test application (code ZZWF, invoices in the rospbu schema), teams, users and statuses,
--- so it does not need seed.sql. Covers:
+-- so it does not need seed/seed.sql. Covers:
 --   1 config save + validation + audit / access_version, 2 options (owner team, current status),
 --   3 allowed move + history, 4 stale version, 5 disallowed move, 6 wrong team, 7 missing guard,
 --   8 required assignee, 9 role precedence (assignee first), 10 Super User acts as owning team,

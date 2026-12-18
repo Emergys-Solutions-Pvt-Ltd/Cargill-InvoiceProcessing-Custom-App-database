@@ -6,7 +6,7 @@
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f database/postgres/tests/test_mailbox_emails.sql
 -- Each block uses ASSERT; the first failure aborts the script with a message.
 -- Creates its own test applications, modules and mailboxes (codes ZZINB / ZZINB2), so it does not
--- need seed.sql. Emails via usp_mailbox_email_upsert, attachments via usp_mailbox_attachment_add.
+-- need seed/seed.sql. Emails via usp_mailbox_email_upsert, attachments via usp_mailbox_attachment_add.
 -- Covers: 1 scope per application, 2 status filter, 3 mailbox filter, 4 search, 5 order / paging /
 -- row content / attachment_count, 6 detail, 7 status changes and note rules, 8 attachments,
 -- 9 mailbox options per application.
