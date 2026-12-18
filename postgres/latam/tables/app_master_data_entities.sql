@@ -39,3 +39,5 @@ ON CONFLICT (entity) DO UPDATE
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
 -- Schema of the list's table: always latam now (the column stays: the generic master-data procedures read schema + table from here)
 ALTER TABLE latam.app_master_data_entities ADD COLUMN IF NOT EXISTS schema_name varchar(63) NOT NULL DEFAULT 'latam';
+-- Rows that still carry the old schema name (database renamed from latam_v3 on 2026-12-18): the generic procedures build %I.%I from schema_name
+UPDATE latam.app_master_data_entities SET schema_name = 'latam' WHERE schema_name = 'latam_v3';
