@@ -41,3 +41,5 @@ ON CONFLICT (entity) DO UPDATE
 ALTER TABLE latam.app_master_data_entities ADD COLUMN IF NOT EXISTS schema_name varchar(63) NOT NULL DEFAULT 'latam';
 -- Rows that still carry the old schema name (database renamed from latam_v3 on 2026-12-18): the generic procedures build %I.%I from schema_name
 UPDATE latam.app_master_data_entities SET schema_name = 'latam' WHERE schema_name = 'latam_v3';
+-- The column default of a database renamed from latam_v3 still says 'latam_v3' (ADD COLUMN IF NOT EXISTS above does not change an existing column): set it.
+ALTER TABLE latam.app_master_data_entities ALTER COLUMN schema_name SET DEFAULT 'latam';
