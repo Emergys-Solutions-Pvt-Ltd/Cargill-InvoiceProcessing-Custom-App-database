@@ -794,7 +794,7 @@ INSERT INTO fa_ref (screen, field_key, role, status, access, condition, source_r
 
 DO $$
 DECLARE
-    v_app   uuid := (SELECT id FROM latam_v3.app_applications WHERE code = 'GP');
+    v_app   uuid := (SELECT id FROM latam.app_applications WHERE code = 'GP');
     v_bad   text;
 BEGIN
     IF v_app IS NULL THEN
@@ -802,25 +802,25 @@ BEGIN
     END IF;
     SELECT string_agg(DISTINCT x, ', ') INTO v_bad FROM (
         SELECT 'role ' || r.role FROM fa_ref r
-        WHERE r.role IS NOT NULL AND NOT EXISTS (SELECT 1 FROM latam_v3.app_workflow_roles w WHERE w.application_id = v_app AND w.code = r.role)
+        WHERE r.role IS NOT NULL AND NOT EXISTS (SELECT 1 FROM latam.app_workflow_roles w WHERE w.application_id = v_app AND w.code = r.role)
         UNION ALL
         SELECT 'status ' || r.status FROM fa_ref r
-        WHERE r.status IS NOT NULL AND NOT EXISTS (SELECT 1 FROM latam_v3.app_workflow_states w
+        WHERE r.status IS NOT NULL AND NOT EXISTS (SELECT 1 FROM latam.app_workflow_states w
                                                    WHERE w.application_id = v_app AND w.kind = 'STATUS' AND w.status_code = r.status)
         UNION ALL
-        SELECT r.field_key || ': ' || latam_v3.ufn_field_access_condition_check(v_app, r.condition) FROM fa_ref r
-        WHERE latam_v3.ufn_field_access_condition_check(v_app, r.condition) IS NOT NULL
+        SELECT r.field_key || ': ' || latam.ufn_field_access_condition_check(v_app, r.condition) FROM fa_ref r
+        WHERE latam.ufn_field_access_condition_check(v_app, r.condition) IS NOT NULL
     ) bad (x);
     IF v_bad IS NOT NULL THEN
         RAISE EXCEPTION 'Field access reference data (GP): %', v_bad;
     END IF;
 
-    INSERT INTO latam_v3.app_field_access_rules (application_id, screen, field_key, role_id, state_id, access, condition,
+    INSERT INTO latam.app_field_access_rules (application_id, screen, field_key, role_id, state_id, access, condition,
                                         source, source_ref, source_note, is_provisional, is_active)
     SELECT v_app, r.screen, r.field_key, ro.id, st.id, r.access, r.condition, 'page_logic', r.source_ref, r.source_note, true, r.is_active
     FROM fa_ref r
-    LEFT JOIN latam_v3.app_workflow_roles ro  ON ro.application_id = v_app AND ro.code = r.role
-    LEFT JOIN latam_v3.app_workflow_states st ON st.application_id = v_app AND st.kind = 'STATUS' AND st.status_code = r.status
+    LEFT JOIN latam.app_workflow_roles ro  ON ro.application_id = v_app AND ro.code = r.role
+    LEFT JOIN latam.app_workflow_states st ON st.application_id = v_app AND st.kind = 'STATUS' AND st.status_code = r.status
     ON CONFLICT DO NOTHING;
 END $$;
 

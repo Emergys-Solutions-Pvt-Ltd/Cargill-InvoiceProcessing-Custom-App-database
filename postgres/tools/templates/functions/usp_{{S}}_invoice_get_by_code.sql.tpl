@@ -1,26 +1,26 @@
 -- =====================================================================
--- latam_v3.usp_{{S}}_invoice_get_by_code - {{APP}} Invoice Detail screen in one round trip
+-- latam.usp_{{S}}_invoice_get_by_code - {{APP}} Invoice Detail screen in one round trip
 -- Request:  p_invoice_code, e.g. 'INV-{{APP}}-1015' (unique within {{APP}})
--- Response: SETOF latam_v3.udt_{{S}}_invoice_detail_result (no row when not found):
---             invoice      = latam_v3.udt_invoice_result
---             attachments  = latam_v3.udt_attachment_result[] (primary first)
---             line_items   = latam_v3.udt_line_item_result[]
---             source_email = latam_v3.udt_invoice_email_result (NULL when not received by email)
+-- Response: SETOF latam.udt_{{S}}_invoice_detail_result (no row when not found):
+--             invoice      = latam.udt_invoice_result
+--             attachments  = latam.udt_attachment_result[] (primary first)
+--             line_items   = latam.udt_line_item_result[]
+--             source_email = latam.udt_invoice_email_result (NULL when not received by email)
 {{#gpp}}
---             ccpps        = latam_v3.udt_gpp_ccpp_result[]
---             sf_fields    = latam_v3.udt_gpp_invoice_sf_fields_result (legacy Salesforce fields)
+--             ccpps        = latam.udt_gpp_ccpp_result[]
+--             sf_fields    = latam.udt_gpp_invoice_sf_fields_result (legacy Salesforce fields)
 {{/gpp}}
 {{#sjo}}
---             sjo_fields   = latam_v3.udt_invoice_sjo_fields_result (NULL until the SJO fields are saved)
---             sjo_details  = latam_v3.udt_invoice_sjo_details_result (stored detail values; detail only)
+--             sjo_fields   = latam.udt_invoice_sjo_fields_result (NULL until the SJO fields are saved)
+--             sjo_details  = latam.udt_invoice_sjo_details_result (stored detail values; detail only)
 {{/sjo}}
 {{#rospbu}}
---             rospbu_fields = latam_v3.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
---             rospbu_details = latam_v3.udt_invoice_rospbu_details_result (stored detail values; detail only)
+--             rospbu_fields = latam.ufn_invoice_rospbu_fields (ROSPBU Invoice Edit fields)
+--             rospbu_details = latam.udt_invoice_rospbu_details_result (stored detail values; detail only)
 {{/rospbu}}
 -- =====================================================================
-CREATE OR REPLACE FUNCTION latam_v3.usp_{{S}}_invoice_get_by_code(p_invoice_code text)
-RETURNS SETOF latam_v3.udt_{{S}}_invoice_detail_result
+CREATE OR REPLACE FUNCTION latam.usp_{{S}}_invoice_get_by_code(p_invoice_code text)
+RETURNS SETOF latam.udt_{{S}}_invoice_detail_result
 LANGUAGE sql
 STABLE
 AS $$
@@ -35,21 +35,21 @@ AS $$
             v.destination_name, v.team_id, v.team_name, v.assigned_user_id, v.assigned_user_name,
             v.claim_number, v.additional_info, v.filenet_id, v.created_by, v.created_by_name,
             v.updated_by, v.updated_by_name, v.is_manual, v.row_version, v.stage
-        )::latam_v3.udt_invoice_result),
+        )::latam.udt_invoice_result),
         coalesce((
             SELECT jsonb_agg(to_jsonb(ROW(
                        att.id, att.invoice_id, att.file_name, att.title, att.category, att.mime_type, att.size_bytes,
                        att.storage_path, att.is_primary, att.uploaded_at, v.application_code,
                        att.storage_provider, att.storage_bucket, att.content_sha256
-                   )::latam_v3.udt_attachment_result) ORDER BY att.is_primary DESC, att.id)
-            FROM latam_v3.invoice_attachments att WHERE att.app_code = '{{S}}' AND att.invoice_id = v.id
+                   )::latam.udt_attachment_result) ORDER BY att.is_primary DESC, att.id)
+            FROM latam.invoice_attachments att WHERE att.app_code = '{{S}}' AND att.invoice_id = v.id
         ), '[]'::jsonb),
         coalesce((
             SELECT jsonb_agg(to_jsonb(ROW(
                        li.line_no, li.code, li.description, li.quantity, li.unit_of_measure, li.unit_price,
                        li.discount, li.subtotal, li.vat_rate, li.subtotal_with_vat
-                   )::latam_v3.udt_line_item_result) ORDER BY li.line_no)
-            FROM latam_v3.{{S}}_invoice_line_items li WHERE li.invoice_id = v.id
+                   )::latam.udt_line_item_result) ORDER BY li.line_no)
+            FROM latam.{{S}}_invoice_line_items li WHERE li.invoice_id = v.id
         ), '[]'::jsonb),
         (
             SELECT to_jsonb(ROW(
@@ -60,11 +60,11 @@ AS $$
                                       att.id, att.invoice_id, att.file_name, att.title, att.category, att.mime_type,
                                       att.size_bytes, att.storage_path, att.is_primary, att.uploaded_at, v.application_code,
                                       att.storage_provider, att.storage_bucket, att.content_sha256
-                                  )::latam_v3.udt_attachment_result) ORDER BY att.is_primary DESC, att.id)
-                           FROM latam_v3.invoice_attachments att WHERE att.app_code = '{{S}}' AND att.source_email_id = e.id
+                                  )::latam.udt_attachment_result) ORDER BY att.is_primary DESC, att.id)
+                           FROM latam.invoice_attachments att WHERE att.app_code = '{{S}}' AND att.source_email_id = e.id
                        ), '[]'::jsonb)
-                   )::latam_v3.udt_invoice_email_result)
-            FROM latam_v3.{{S}}_invoice_source_emails e WHERE e.invoice_id = v.id
+                   )::latam.udt_invoice_email_result)
+            FROM latam.{{S}}_invoice_source_emails e WHERE e.invoice_id = v.id
         ){{#gpp}},
         coalesce((
             SELECT jsonb_agg(to_jsonb(ROW(
@@ -78,10 +78,10 @@ AS $$
                        c.origin_destination_drei, c.owner_legacy_id, c.praclo, c.praptd, c.prdgl, c.province,
                        c.pruorg, c.suss, c.tax_area, c.order_type, c.receipt_type, c.take_line, c.unique_ccpp,
                        c.user_legacy_id, c.fiscal_zone
-                   )::latam_v3.udt_gpp_ccpp_result) ORDER BY c.id)
-            FROM latam_v3.gpp_invoice_ccpps c
-            LEFT JOIN latam_v3.app_auth_users ccb ON ccb.id = c.created_by
-            LEFT JOIN latam_v3.app_auth_users cub ON cub.id = c.updated_by
+                   )::latam.udt_gpp_ccpp_result) ORDER BY c.id)
+            FROM latam.gpp_invoice_ccpps c
+            LEFT JOIN latam.app_auth_users ccb ON ccb.id = c.created_by
+            LEFT JOIN latam.app_auth_users cub ON cub.id = c.updated_by
             WHERE c.invoice_id = v.id
         ), '[]'::jsonb),
         (
@@ -100,13 +100,13 @@ AS $$
                        sf.is_downloaded_invoice, sf.has_po, sf.is_high_priority, sf.is_invoice_paid, sf.need_approval,
                        sf.po_attached, sf.vip_control_done, sf.updated_at,
                        sf.cantidad, sf.description, sf.ros_cuit_legacy_id, sf.due_date_invoice, sf.producto
-                   )::latam_v3.udt_gpp_invoice_sf_fields_result)
-            FROM latam_v3.gpp_invoices sf WHERE sf.id = v.id
+                   )::latam.udt_gpp_invoice_sf_fields_result)
+            FROM latam.gpp_invoices sf WHERE sf.id = v.id
         ){{/gpp}}{{#sjo}},
-        latam_v3.ufn_invoice_sjo_fields(v.id),
-        latam_v3.ufn_invoice_sjo_details(v.id){{/sjo}}{{#rospbu}},
-        latam_v3.ufn_invoice_rospbu_fields(v.id),
-        latam_v3.ufn_invoice_rospbu_details(v.id){{/rospbu}}
-    FROM latam_v3.vw_{{S}}_invoice_summary v
+        latam.ufn_invoice_sjo_fields(v.id),
+        latam.ufn_invoice_sjo_details(v.id){{/sjo}}{{#rospbu}},
+        latam.ufn_invoice_rospbu_fields(v.id),
+        latam.ufn_invoice_rospbu_details(v.id){{/rospbu}}
+    FROM latam.vw_{{S}}_invoice_summary v
     WHERE v.invoice_code = p_invoice_code;
 $$;

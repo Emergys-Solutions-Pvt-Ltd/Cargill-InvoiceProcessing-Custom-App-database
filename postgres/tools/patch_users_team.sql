@@ -15,8 +15,8 @@ SET client_min_messages = warning;
 BEGIN;
 
 -- Tables (idempotent: only the guarded UPGRADES sections do anything on an existing DB)
-\ir ../latam_v3/tables/app_auth_users.sql
-\ir ../latam_v3/tables/app_teams.sql
+\ir ../latam/tables/app_auth_users.sql
+\ir ../latam/tables/app_teams.sql
 
 -- Drop the objects whose shape changed. CASCADE also drops usp_user_get_by_id / _list / _create /
 -- _update (they return these types); all of them are recreated below.
@@ -27,13 +27,13 @@ DROP TYPE IF EXISTS app_auth.udt_user_result CASCADE;
 DROP FUNCTION IF EXISTS app_auth.usp_user_create(text, text, text, text, text, text, text[]);
 DROP FUNCTION IF EXISTS app_auth.usp_user_update(uuid, text, text, text, text[], text);
 
-\ir ../latam_v3/types/udt_user_result.sql
-\ir ../latam_v3/types/udt_user_list_result.sql
-\ir ../latam_v3/views/vw_user_summary.sql
-\ir ../latam_v3/functions/usp_user_get_by_id.sql
-\ir ../latam_v3/functions/usp_user_list.sql
-\ir ../latam_v3/functions/usp_user_create.sql
-\ir ../latam_v3/functions/usp_user_update.sql
+\ir ../latam/types/udt_user_result.sql
+\ir ../latam/types/udt_user_list_result.sql
+\ir ../latam/views/vw_user_summary.sql
+\ir ../latam/functions/usp_user_get_by_id.sql
+\ir ../latam/functions/usp_user_list.sql
+\ir ../latam/functions/usp_user_create.sql
+\ir ../latam/functions/usp_user_update.sql
 
 -- Same rule as deploy_schema.sql: functions are not executable by PUBLIC
 REVOKE EXECUTE ON FUNCTION app_auth.usp_user_get_by_id(uuid, boolean) FROM PUBLIC;

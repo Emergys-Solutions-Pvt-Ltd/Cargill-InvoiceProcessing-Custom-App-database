@@ -2,9 +2,9 @@
 // =====================================================================
 // Generates each app's invoice objects (tables, types, view, functions, trigger, seed) from the
 // templates in tools/templates, so GPP, SJO and ROSPBU keep separate invoice tables
-// (latam_v3.gpp_invoices, sjo_invoices, rospbu_invoices and their child tables) while the
+// (latam.gpp_invoices, sjo_invoices, rospbu_invoices and their child tables) while the
 // shared SQL is written once. One template = one object = one file; the template's folder and
-// file name give the output: tools/templates/<folder>/<name>.sql.tpl -> latam_v3/<folder>/<name>.sql
+// file name give the output: tools/templates/<folder>/<name>.sql.tpl -> latam/<folder>/<name>.sql
 // (folders: tables, types, views, functions, triggers) and tools/templates/seed/ -> seed/.
 //
 //   node database/postgres/tools/generate-app-invoice-sql.cjs          (writes the generated files)
@@ -51,7 +51,7 @@ for (const file of walk(TEMPLATES).filter((f) => f.endsWith('.sql.tpl'))) {
   const template = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   for (const app of APPS) {
     const outRel = rel.replace(/\.tpl$/, '').replace(/\{\{(S|T)\}\}/g, (_, k) => app[k]);
-    const target = outRel.startsWith('seed/') ? path.join(ROOT, outRel) : path.join(ROOT, 'latam_v3', outRel);
+    const target = outRel.startsWith('seed/') ? path.join(ROOT, outRel) : path.join(ROOT, 'latam', outRel);
     const header = `-- GENERATED from tools/templates/${rel} by tools/generate-app-invoice-sql.cjs - do not edit.\n`;
     const content = header + render(template, app);
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;

@@ -20,13 +20,13 @@ WITH src AS (
         lower(regexp_replace(
             regexp_replace(translate(vd.legal_name, 'áéíóúñÁÉÍÓÚÑ', 'aeiounAEIOUN'), '\s+(S\.A\.I\.C\.|S\.A\.|S\.R\.L\.)$', ''),
             '[^A-Za-z0-9]+', '', 'g')) AS domain_name
-    FROM latam_v3.rospbu_invoices i
-    JOIN latam_v3.app_modules m ON m.id = i.module_id
-    JOIN latam_v3.app_vendors vd    ON vd.id = i.vendor_id
+    FROM latam.rospbu_invoices i
+    JOIN latam.app_modules m ON m.id = i.module_id
+    JOIN latam.app_vendors vd    ON vd.id = i.vendor_id
     WHERE i.email_reception_date IS NOT NULL
-      AND NOT EXISTS (SELECT 1 FROM latam_v3.rospbu_invoice_source_emails e WHERE e.invoice_id = i.id)
+      AND NOT EXISTS (SELECT 1 FROM latam.rospbu_invoice_source_emails e WHERE e.invoice_id = i.id)
 )
-INSERT INTO latam_v3.rospbu_invoice_source_emails
+INSERT INTO latam.rospbu_invoice_source_emails
     (invoice_id, message_id, from_name, from_address, to_addresses, cc_addresses, subject, body_text, received_at)
 SELECT
     s.id,
@@ -56,9 +56,9 @@ FROM src s
 ORDER BY s.id;
 
 -- The invoice PDF and the tax certificate arrived with the email
-UPDATE latam_v3.invoice_attachments att
+UPDATE latam.invoice_attachments att
 SET source_email_id = e.id
-FROM latam_v3.rospbu_invoice_source_emails e
+FROM latam.rospbu_invoice_source_emails e
 WHERE att.app_code = 'rospbu' AND e.invoice_id = att.invoice_id
   AND att.source_email_id IS NULL
   AND att.category IN ('Invoice Document', 'Tax Document');

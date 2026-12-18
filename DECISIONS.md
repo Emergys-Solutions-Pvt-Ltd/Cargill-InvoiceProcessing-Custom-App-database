@@ -61,7 +61,7 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-DB-xxx`.
 
 ### D-DB-003 — existing — Per-app invoice SQL is generated
 - Decided by: inferred from code (confirm)
-- Decision: the per-app invoice objects are generated from `postgres/tools/templates/**/*.sql.tpl` into `postgres/latam_v3/**` and `postgres/seed/`; never edited by hand.
+- Decision: the per-app invoice objects are generated from `postgres/tools/templates/**/*.sql.tpl` into `postgres/latam/**` and `postgres/seed/`; never edited by hand.
 
 ### D-DB-002 — existing — Table changes only through UPGRADES sections
 - Decided by: inferred from README (confirm)

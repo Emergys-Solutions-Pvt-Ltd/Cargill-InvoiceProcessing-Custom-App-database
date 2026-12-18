@@ -23,10 +23,10 @@ DECLARE
 BEGIN
     PERFORM pg_temp.wf_status(ARRAY['None', 'Indexing', 'Indexing BU', PC, PA, FOC, FOA, PAA, PV, 'Sent to VIM', PE, EX, 'Completed', 'Rejected']);
     -- Display names from the BRD for the two sandbox codes
-    UPDATE latam_v3.app_statuses SET name = 'Pending Financial Order Creation' WHERE code = FOC AND name = code
-      AND NOT EXISTS (SELECT 1 FROM latam_v3.app_statuses x WHERE lower(x.name) = 'pending financial order creation');
-    UPDATE latam_v3.app_statuses SET name = 'Pending Financial Order Approval' WHERE code = FOA AND name = code
-      AND NOT EXISTS (SELECT 1 FROM latam_v3.app_statuses x WHERE lower(x.name) = 'pending financial order approval');
+    UPDATE latam.app_statuses SET name = 'Pending Financial Order Creation' WHERE code = FOC AND name = code
+      AND NOT EXISTS (SELECT 1 FROM latam.app_statuses x WHERE lower(x.name) = 'pending financial order creation');
+    UPDATE latam.app_statuses SET name = 'Pending Financial Order Approval' WHERE code = FOA AND name = code
+      AND NOT EXISTS (SELECT 1 FROM latam.app_statuses x WHERE lower(x.name) = 'pending financial order approval');
 
 
     PERFORM pg_temp.wf_teams('sjo',

@@ -1,18 +1,18 @@
 -- =====================================================================
--- latam_v3.{{T}} - {{APP}} invoices (Invoices grid, Create / Bulk upload, Invoice Details)
+-- latam.{{T}} - {{APP}} invoices (Invoices grid, Create / Bulk upload, Invoice Details)
 -- Every app has its own invoice table; invoice ids are unique per app.
 -- Common core columns (identical in gpp / sjo / rospbu) + the {{APP}} fields.
--- Depends on: latam_v3.app_modules, latam_v3.app_vendors, latam_v3.app_country_stations, latam_v3.app_statuses, latam_v3.app_processes,
---             latam_v3.app_cities, latam_v3.app_teams, latam_v3.app_auth_users{{#rospbu}}, latam_v3.app_countries, latam_v3.app_business_units, latam_v3.sjo_erp_systems{{/rospbu}}{{#sjo}}, latam_v3.app_countries, latam_v3.app_business_units, latam_v3.sjo_erp_systems{{/sjo}}
+-- Depends on: latam.app_modules, latam.app_vendors, latam.app_country_stations, latam.app_statuses, latam.app_processes,
+--             latam.app_cities, latam.app_teams, latam.app_auth_users{{#rospbu}}, latam.app_countries, latam.app_business_units, latam.sjo_erp_systems{{/rospbu}}{{#sjo}}, latam.app_countries, latam.app_business_units, latam.sjo_erp_systems{{/sjo}}
 -- Idempotent: creates the table when missing; the UPGRADES section brings
 -- existing databases up to date. Run through deploy_schema.sql.
 -- =====================================================================
-CREATE TABLE IF NOT EXISTS latam_v3.{{T}} (
+CREATE TABLE IF NOT EXISTS latam.{{T}} (
     id                          uuid DEFAULT gen_random_uuid() CONSTRAINT pk_{{T}} PRIMARY KEY,
     invoice_code                varchar(60)     NOT NULL CONSTRAINT uq_{{T}}_code UNIQUE,   -- public id, unique within {{APP}}
-    module_id                   uuid         NOT NULL CONSTRAINT fk_{{T}}_module  REFERENCES latam_v3.app_modules (id),
-    vendor_id                   uuid         NULL     CONSTRAINT fk_{{T}}_vendor  REFERENCES latam_v3.app_vendors (id),
-    station_id                  uuid         NULL     CONSTRAINT fk_{{T}}_station REFERENCES latam_v3.app_country_stations (id),
+    module_id                   uuid         NOT NULL CONSTRAINT fk_{{T}}_module  REFERENCES latam.app_modules (id),
+    vendor_id                   uuid         NULL     CONSTRAINT fk_{{T}}_vendor  REFERENCES latam.app_vendors (id),
+    station_id                  uuid         NULL     CONSTRAINT fk_{{T}}_station REFERENCES latam.app_country_stations (id),
     invoice_1a                  varchar(30)     NULL,           -- "1a Invoice" column
     invoice_2a                  varchar(30)     NULL,           -- "2a Invoice" column
     first_invoice_number        varchar(20)     NULL,           -- 1° Invoice Number (point of sale)
@@ -28,15 +28,15 @@ CREATE TABLE IF NOT EXISTS latam_v3.{{T}} (
     invoice_subtotal            numeric(18,2)   NULL,
     invoice_subtotal_with_tax   numeric(18,2)   NULL,
     status                      varchar(60)     NOT NULL DEFAULT 'Pending'
-                                CONSTRAINT fk_{{T}}_status REFERENCES latam_v3.app_statuses (code) ON UPDATE CASCADE,
+                                CONSTRAINT fk_{{T}}_status REFERENCES latam.app_statuses (code) ON UPDATE CASCADE,
     reception_date              date            NOT NULL,
     email_reception_date        timestamptz(0)  NULL,
     -- Workflow / Super User fields (Invoice Details page)
-    process_id                  uuid         NULL CONSTRAINT fk_{{T}}_process          REFERENCES latam_v3.app_processes (id),
-    origin_city_id              uuid         NULL CONSTRAINT fk_{{T}}_origin_city      REFERENCES latam_v3.app_cities (id),
-    destination_city_id         uuid         NULL CONSTRAINT fk_{{T}}_destination_city REFERENCES latam_v3.app_cities (id),
-    team_id                     uuid         NULL CONSTRAINT fk_{{T}}_team             REFERENCES latam_v3.app_teams (id),   -- owning team (GP Stage is the separate stage column)
-    assigned_user_id            uuid         NULL CONSTRAINT fk_{{T}}_assigned_user    REFERENCES latam_v3.app_auth_users (id),
+    process_id                  uuid         NULL CONSTRAINT fk_{{T}}_process          REFERENCES latam.app_processes (id),
+    origin_city_id              uuid         NULL CONSTRAINT fk_{{T}}_origin_city      REFERENCES latam.app_cities (id),
+    destination_city_id         uuid         NULL CONSTRAINT fk_{{T}}_destination_city REFERENCES latam.app_cities (id),
+    team_id                     uuid         NULL CONSTRAINT fk_{{T}}_team             REFERENCES latam.app_teams (id),   -- owning team (GP Stage is the separate stage column)
+    assigned_user_id            uuid         NULL CONSTRAINT fk_{{T}}_assigned_user    REFERENCES latam.app_auth_users (id),
     claim_number                numeric(18,2)   NOT NULL DEFAULT 0 CONSTRAINT ck_{{T}}_claim_number CHECK (claim_number >= 0),
     additional_info             varchar(1000)   NULL,
     filenet_id                  varchar(60)     NULL,           -- document id in IBM FileNet
@@ -109,9 +109,9 @@ CREATE TABLE IF NOT EXISTS latam_v3.{{T}} (
 {{#sjo}}
     -- SJO fields (formerly sjo.invoice_sjo_fields). NULL for invoices imported by SAP / OnBase until
     -- saved in Invoice Details; Create Invoice and Details "Save" require country, BU, ERP, ID Fiscal.
-    country_id                  uuid         NULL CONSTRAINT fk_{{T}}_country REFERENCES latam_v3.app_countries (id),
-    business_unit_id            uuid         NULL CONSTRAINT fk_{{T}}_bu      REFERENCES latam_v3.app_business_units (id),
-    erp_system_id               uuid         NULL CONSTRAINT fk_{{T}}_erp     REFERENCES latam_v3.sjo_erp_systems (id),
+    country_id                  uuid         NULL CONSTRAINT fk_{{T}}_country REFERENCES latam.app_countries (id),
+    business_unit_id            uuid         NULL CONSTRAINT fk_{{T}}_bu      REFERENCES latam.app_business_units (id),
+    erp_system_id               uuid         NULL CONSTRAINT fk_{{T}}_erp     REFERENCES latam.sjo_erp_systems (id),
     id_fiscal                   varchar(30)     NULL,           -- vendor tax id, e.g. 135266470
     ab_number                   varchar(30)     NULL,           -- JDE Address Book number, e.g. 39102783
     ab_name                     varchar(255)    NULL,           -- Address Book name, e.g. CITIBANK NA
@@ -122,9 +122,9 @@ CREATE TABLE IF NOT EXISTS latam_v3.{{T}} (
 {{#rospbu}}
     -- ROSPBU fields ("ROSPBU Invoice Edit" page). Total de la FC = amount, Fecha de Fc = invoice_date,
     -- Moneda de la Fc = currency_code, Adicional Info = additional_info (common columns). All optional.
-    country_id                  uuid         NULL CONSTRAINT fk_{{T}}_country REFERENCES latam_v3.app_countries (id),        -- Pais
-    business_unit_id            uuid         NULL CONSTRAINT fk_{{T}}_bu      REFERENCES latam_v3.app_business_units (id),   -- BU
-    erp_system_id               uuid         NULL CONSTRAINT fk_{{T}}_erp     REFERENCES latam_v3.sjo_erp_systems (id),      -- ERP
+    country_id                  uuid         NULL CONSTRAINT fk_{{T}}_country REFERENCES latam.app_countries (id),        -- Pais
+    business_unit_id            uuid         NULL CONSTRAINT fk_{{T}}_bu      REFERENCES latam.app_business_units (id),   -- BU
+    erp_system_id               uuid         NULL CONSTRAINT fk_{{T}}_erp     REFERENCES latam.sjo_erp_systems (id),      -- ERP
     retencion                   varchar(50)     NOT NULL DEFAULT 'No aplica',
     codigo_imputacion           varchar(255)    NULL,
     nro_ar                      varchar(50)     NULL,
@@ -145,29 +145,29 @@ CREATE TABLE IF NOT EXISTS latam_v3.{{T}} (
     branch_plant                varchar(100)    NULL,
     tipo_operacion              varchar(100)    NULL,           -- G_TIPO_OPER
 {{/rospbu}}
-    created_by                  uuid         NULL CONSTRAINT fk_{{T}}_created_by REFERENCES latam_v3.app_auth_users (id),
-    updated_by                  uuid         NULL CONSTRAINT fk_{{T}}_updated_by REFERENCES latam_v3.app_auth_users (id),
+    created_by                  uuid         NULL CONSTRAINT fk_{{T}}_created_by REFERENCES latam.app_auth_users (id),
+    updated_by                  uuid         NULL CONSTRAINT fk_{{T}}_updated_by REFERENCES latam.app_auth_users (id),
     created_at                  timestamptz(0)  NOT NULL DEFAULT now(),
     updated_at                  timestamptz(0)  NOT NULL DEFAULT now(){{#sjo}},
     CONSTRAINT ck_{{T}}_id_fiscal CHECK (id_fiscal IS NULL OR btrim(id_fiscal) <> ''){{/sjo}}
 );
 
-CREATE INDEX IF NOT EXISTS ix_{{T}}_module_status   ON latam_v3.{{T}} (module_id, status) INCLUDE (reception_date, amount);
-CREATE INDEX IF NOT EXISTS ix_{{T}}_module_received ON latam_v3.{{T}} (module_id, reception_date DESC);
-CREATE INDEX IF NOT EXISTS ix_{{T}}_vendor          ON latam_v3.{{T}} (vendor_id);
-CREATE INDEX IF NOT EXISTS ix_{{T}}_team            ON latam_v3.{{T}} (team_id);
-CREATE INDEX IF NOT EXISTS ix_{{T}}_assigned_user   ON latam_v3.{{T}} (assigned_user_id);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_module_status   ON latam.{{T}} (module_id, status) INCLUDE (reception_date, amount);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_module_received ON latam.{{T}} (module_id, reception_date DESC);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_vendor          ON latam.{{T}} (vendor_id);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_team            ON latam.{{T}} (team_id);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_assigned_user   ON latam.{{T}} (assigned_user_id);
 {{#sjo}}
-CREATE INDEX IF NOT EXISTS ix_{{T}}_id_fiscal       ON latam_v3.{{T}} (id_fiscal);
+CREATE INDEX IF NOT EXISTS ix_{{T}}_id_fiscal       ON latam.{{T}} (id_fiscal);
 {{/sjo}}
 
 -- ---- UPGRADES (append guarded changes; never edit the CREATE above for existing DBs) ----
 {{#rospbu}}
 -- ROSPBU fields (databases created before they existed)
-ALTER TABLE latam_v3.{{T}}
-    ADD COLUMN IF NOT EXISTS country_id uuid NULL CONSTRAINT fk_{{T}}_country REFERENCES latam_v3.app_countries (id),
-    ADD COLUMN IF NOT EXISTS business_unit_id uuid NULL CONSTRAINT fk_{{T}}_bu REFERENCES latam_v3.app_business_units (id),
-    ADD COLUMN IF NOT EXISTS erp_system_id uuid NULL CONSTRAINT fk_{{T}}_erp REFERENCES latam_v3.sjo_erp_systems (id),
+ALTER TABLE latam.{{T}}
+    ADD COLUMN IF NOT EXISTS country_id uuid NULL CONSTRAINT fk_{{T}}_country REFERENCES latam.app_countries (id),
+    ADD COLUMN IF NOT EXISTS business_unit_id uuid NULL CONSTRAINT fk_{{T}}_bu REFERENCES latam.app_business_units (id),
+    ADD COLUMN IF NOT EXISTS erp_system_id uuid NULL CONSTRAINT fk_{{T}}_erp REFERENCES latam.sjo_erp_systems (id),
     ADD COLUMN IF NOT EXISTS retencion varchar(50) NOT NULL DEFAULT 'No aplica',
     ADD COLUMN IF NOT EXISTS codigo_imputacion varchar(255) NULL,
     ADD COLUMN IF NOT EXISTS nro_ar varchar(50) NULL,
@@ -189,31 +189,31 @@ ALTER TABLE latam_v3.{{T}}
     ADD COLUMN IF NOT EXISTS tipo_operacion varchar(100) NULL;
 {{/rospbu}}
 
--- Phase 1 workflow engine (latam_v3.usp_invoice_transition): optimistic-lock version, every write adds 1
-ALTER TABLE latam_v3.{{T}} ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
+-- Phase 1 workflow engine (latam.usp_invoice_transition): optimistic-lock version, every write adds 1
+ALTER TABLE latam.{{T}} ADD COLUMN IF NOT EXISTS row_version integer NOT NULL DEFAULT 1;
 {{#gpp}}
 -- GP Stage (BRD 5.6), set by the workflow engine. varchar(60) after migrations/widen_status_codes.sql
-ALTER TABLE latam_v3.{{T}} ADD COLUMN IF NOT EXISTS stage varchar(60) NULL;
+ALTER TABLE latam.{{T}} ADD COLUMN IF NOT EXISTS stage varchar(60) NULL;
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = 'latam_v3'::regnamespace AND conname = 'fk_{{T}}_stage') THEN
-        ALTER TABLE latam_v3.{{T}} ADD CONSTRAINT fk_{{T}}_stage FOREIGN KEY (stage) REFERENCES latam_v3.app_statuses (code) ON UPDATE CASCADE;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE connamespace = 'latam'::regnamespace AND conname = 'fk_{{T}}_stage') THEN
+        ALTER TABLE latam.{{T}} ADD CONSTRAINT fk_{{T}}_stage FOREIGN KEY (stage) REFERENCES latam.app_statuses (code) ON UPDATE CASCADE;
     END IF;
 END $$;
 {{/gpp}}
 {{#rospbu}}
 -- Fields of the Salesforce ROSPBU invoice that had no column (report fields, shared/handoffs H-PO-PD-005).
--- Empty for existing rows. Picklists are plain text like retencion / tipo_operacion; user lookups reference latam_v3.app_auth_users.
-ALTER TABLE latam_v3.{{T}}
+-- Empty for existing rows. Picklists are plain text like retencion / tipo_operacion; user lookups reference latam.app_auth_users.
+ALTER TABLE latam.{{T}}
     ADD COLUMN IF NOT EXISTS urgent boolean NOT NULL DEFAULT false,                 -- Urgente
     ADD COLUMN IF NOT EXISTS is_exception boolean NOT NULL DEFAULT false,           -- isException
     ADD COLUMN IF NOT EXISTS is_pending_exception boolean NOT NULL DEFAULT false,   -- is_pending_Exception
     ADD COLUMN IF NOT EXISTS contains_vat boolean NOT NULL DEFAULT false,           -- Contiene IVA
     ADD COLUMN IF NOT EXISTS advance_payment boolean NOT NULL DEFAULT false,        -- Anticipo
-    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_{{T}}_coding_user REFERENCES latam_v3.app_auth_users (id),   -- Specific User
-    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_{{T}}_bu_user REFERENCES latam_v3.app_auth_users (id),           -- Usuario BU
-    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_{{T}}_user REFERENCES latam_v3.app_auth_users (id),                 -- User
-    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_{{T}}_approver REFERENCES latam_v3.app_auth_users (id),         -- Approver
+    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_{{T}}_coding_user REFERENCES latam.app_auth_users (id),   -- Specific User
+    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_{{T}}_bu_user REFERENCES latam.app_auth_users (id),           -- Usuario BU
+    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_{{T}}_user REFERENCES latam.app_auth_users (id),                 -- User
+    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_{{T}}_approver REFERENCES latam.app_auth_users (id),         -- Approver
     ADD COLUMN IF NOT EXISTS ab_number varchar(255) NULL,            -- A/B Number
     ADD COLUMN IF NOT EXISTS cuit_ab_number varchar(255) NULL,       -- CUIT AB Number
     ADD COLUMN IF NOT EXISTS client_email varchar(255) NULL,
@@ -236,36 +236,36 @@ ALTER TABLE latam_v3.{{T}}
     ADD COLUMN IF NOT EXISTS document_type varchar(100) NULL,        -- Tipo de documento
     ADD COLUMN IF NOT EXISTS sub_process varchar(100) NULL;          -- Subproceso
 -- Turn Down path flag (as on SJO); read by the workflow engine
-ALTER TABLE latam_v3.{{T}} ADD COLUMN IF NOT EXISTS flow_turn_down boolean NOT NULL DEFAULT false;
+ALTER TABLE latam.{{T}} ADD COLUMN IF NOT EXISTS flow_turn_down boolean NOT NULL DEFAULT false;
 -- Salesforce ROSPBU fields drawn on the invoice details page that had no column (H-PO-PD-010; types from the field metadata).
 -- Empty for existing rows. OF Approver1..10 are user lookups; Benef. Alternativo is a Si / No picklist kept as text.
-ALTER TABLE latam_v3.{{T}}
+ALTER TABLE latam.{{T}}
     ADD COLUMN IF NOT EXISTS of_number numeric(18,0) NULL,           -- N de OF
-    ADD COLUMN IF NOT EXISTS of_approver_1_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_1 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 1
-    ADD COLUMN IF NOT EXISTS of_approver_2_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_2 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 2
-    ADD COLUMN IF NOT EXISTS of_approver_3_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_3 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 3
-    ADD COLUMN IF NOT EXISTS of_approver_4_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_4 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 4
-    ADD COLUMN IF NOT EXISTS of_approver_5_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_5 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 5
-    ADD COLUMN IF NOT EXISTS of_approver_6_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_6 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 6
-    ADD COLUMN IF NOT EXISTS of_approver_7_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_7 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 7
-    ADD COLUMN IF NOT EXISTS of_approver_8_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_8 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 8
-    ADD COLUMN IF NOT EXISTS of_approver_9_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_9 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 9
-    ADD COLUMN IF NOT EXISTS of_approver_10_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_10 REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 10
+    ADD COLUMN IF NOT EXISTS of_approver_1_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_1 REFERENCES latam.app_auth_users (id),   -- OF Approver 1
+    ADD COLUMN IF NOT EXISTS of_approver_2_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_2 REFERENCES latam.app_auth_users (id),   -- OF Approver 2
+    ADD COLUMN IF NOT EXISTS of_approver_3_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_3 REFERENCES latam.app_auth_users (id),   -- OF Approver 3
+    ADD COLUMN IF NOT EXISTS of_approver_4_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_4 REFERENCES latam.app_auth_users (id),   -- OF Approver 4
+    ADD COLUMN IF NOT EXISTS of_approver_5_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_5 REFERENCES latam.app_auth_users (id),   -- OF Approver 5
+    ADD COLUMN IF NOT EXISTS of_approver_6_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_6 REFERENCES latam.app_auth_users (id),   -- OF Approver 6
+    ADD COLUMN IF NOT EXISTS of_approver_7_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_7 REFERENCES latam.app_auth_users (id),   -- OF Approver 7
+    ADD COLUMN IF NOT EXISTS of_approver_8_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_8 REFERENCES latam.app_auth_users (id),   -- OF Approver 8
+    ADD COLUMN IF NOT EXISTS of_approver_9_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_9 REFERENCES latam.app_auth_users (id),   -- OF Approver 9
+    ADD COLUMN IF NOT EXISTS of_approver_10_id uuid NULL CONSTRAINT fk_{{T}}_of_approver_10 REFERENCES latam.app_auth_users (id),   -- OF Approver 10
     ADD COLUMN IF NOT EXISTS benef_alternativo varchar(100) NULL,    -- Benef. Alternativo (Si / No)
     ADD COLUMN IF NOT EXISTS benef_alternativo_name text NULL,       -- Benef. Alternativo name
     ADD COLUMN IF NOT EXISTS payment_term numeric(18,0) NULL;        -- Plazo de Pago
 {{/rospbu}}
 {{#sjo}}
 -- Fields of the Salesforce SJO invoice that had no column (report fields, H-PO-PD-007). Empty for existing rows.
--- Picklists are plain text; user lookups reference latam_v3.app_auth_users; the "of the fiscal id" ones are copies of the fiscal-id record's value.
-ALTER TABLE latam_v3.{{T}}
+-- Picklists are plain text; user lookups reference latam.app_auth_users; the "of the fiscal id" ones are copies of the fiscal-id record's value.
+ALTER TABLE latam.{{T}}
     ADD COLUMN IF NOT EXISTS record_type varchar(100),   -- Tipo de registro
     ADD COLUMN IF NOT EXISTS po_number text,   -- PO Number
     ADD COLUMN IF NOT EXISTS of_number numeric(18,0),   -- N de OF
     ADD COLUMN IF NOT EXISTS cuit_due_date date,   -- CUIT Fecha de vencimiento de la fact
     ADD COLUMN IF NOT EXISTS numero_documento varchar(50),   -- N de documento
     ADD COLUMN IF NOT EXISTS general_comment varchar(1000),   -- General Comments
-    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_{{T}}_bu_user REFERENCES latam_v3.app_auth_users (id),   -- Usuario BU
+    ADD COLUMN IF NOT EXISTS bu_user_id uuid NULL CONSTRAINT fk_{{T}}_bu_user REFERENCES latam.app_auth_users (id),   -- Usuario BU
     ADD COLUMN IF NOT EXISTS exception_comment text,
     ADD COLUMN IF NOT EXISTS exception_category varchar(100),   -- Categoria Excepcion
     ADD COLUMN IF NOT EXISTS pending_exception_comment text,
@@ -273,14 +273,14 @@ ALTER TABLE latam_v3.{{T}}
     ADD COLUMN IF NOT EXISTS sub_process varchar(100),   -- Subproceso
     ADD COLUMN IF NOT EXISTS rejection_category varchar(100),   -- Categoria Rechazo
     ADD COLUMN IF NOT EXISTS payment_instrument_cuit varchar(255),   -- Inst Pago (of the fiscal id)
-    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_{{T}}_coding_user REFERENCES latam_v3.app_auth_users (id),   -- Specific User
+    ADD COLUMN IF NOT EXISTS coding_user_id uuid NULL CONSTRAINT fk_{{T}}_coding_user REFERENCES latam.app_auth_users (id),   -- Specific User
     ADD COLUMN IF NOT EXISTS coding_completed boolean NOT NULL DEFAULT false,   -- Coding Completed
     ADD COLUMN IF NOT EXISTS reject_reason text,
     ADD COLUMN IF NOT EXISTS rfc_receptor varchar(255),   -- RFC Receptor
     ADD COLUMN IF NOT EXISTS client_email varchar(255),
     ADD COLUMN IF NOT EXISTS instruction varchar(100),   -- Instruction
-    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_{{T}}_user REFERENCES latam_v3.app_auth_users (id),   -- User
-    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_{{T}}_approver REFERENCES latam_v3.app_auth_users (id),   -- Approver
+    ADD COLUMN IF NOT EXISTS user_id uuid NULL CONSTRAINT fk_{{T}}_user REFERENCES latam.app_auth_users (id),   -- User
+    ADD COLUMN IF NOT EXISTS approver_id uuid NULL CONSTRAINT fk_{{T}}_approver REFERENCES latam.app_auth_users (id),   -- Approver
     ADD COLUMN IF NOT EXISTS document_type varchar(100),   -- Tipo de documento
     ADD COLUMN IF NOT EXISTS folio varchar(255),   -- Folio
     ADD COLUMN IF NOT EXISTS approver_comments text,
@@ -289,7 +289,7 @@ ALTER TABLE latam_v3.{{T}}
     ADD COLUMN IF NOT EXISTS payment_method varchar(255),   -- Metodo de Pago
     ADD COLUMN IF NOT EXISTS status_ap varchar(255),   -- Status AP
     ADD COLUMN IF NOT EXISTS json_request_body text,   -- JSON Request Body
-    ADD COLUMN IF NOT EXISTS of_approver_id uuid NULL CONSTRAINT fk_{{T}}_of_approver REFERENCES latam_v3.app_auth_users (id),   -- OF Approver 1
+    ADD COLUMN IF NOT EXISTS of_approver_id uuid NULL CONSTRAINT fk_{{T}}_of_approver REFERENCES latam.app_auth_users (id),   -- OF Approver 1
     ADD COLUMN IF NOT EXISTS payment_term_cuit numeric(18,2),   -- Plazo de Pago (of the fiscal id)
     ADD COLUMN IF NOT EXISTS payment_term numeric(18,2),   -- Plazo de Pago
     ADD COLUMN IF NOT EXISTS po_completed boolean NOT NULL DEFAULT false,   -- PO Completed

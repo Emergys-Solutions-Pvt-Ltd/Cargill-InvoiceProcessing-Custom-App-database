@@ -26,6 +26,22 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Rename schema `latam_v3` to `latam` (Feature: schema-rename)
+**Agent:** database-agent · **Status:** Partial (repo only; local and hosted databases not changed yet) · **Handoffs:** H-PO-PD-023
+
+### What changed
+- `postgres/latam_v3/` renamed (git mv) to `postgres/latam/`; every `latam_v3` in code and current docs is now `latam`: `deploy_schema.sql` (CREATE SCHEMA, default privileges, all `\ir` paths), `reset_schema.sql`, all object files, `tools/templates/**`, `tools/generate-app-invoice-sql.cjs`, seeds, tests, `dev/`, `docs/`, `postgres/README.md`, `CLAUDE.md`, `DECISIONS.md`.
+- Kept as history, name unchanged: `migrations/migrate_to_latam_v3.sql` (one header line added: it targets the old name; source schemas are dropped from 2026-12-18) and `tests/test_latam_v3_copy.sql` (tests that migration). The `latam.reload` setting inside the migration is a GUC name, not a schema: left alone. Older changelog entries are history and still say `latam_v3`.
+
+### Why
+User decision (2026-12-18): one lowercase schema `latam`. The databases keep their data: back up, `ALTER SCHEMA latam_v3 RENAME TO latam`, then redeploy this repo on top.
+
+### How to verify
+`git grep latam_v3` finds only the history files above and old changelog entries; generator `--check` exits 0; `deploy_schema.sql` twice on a scratch DB and all `tests/` pass; schema dump equals the old `latam_v3` dump apart from the schema name.
+
+### Impact on other layers
+Backend and frontend must use schema `latam` instead of `latam_v3` (H-PO-PB-021, H-PO-PF-017). Deploying this repo on a database that still has `latam_v3` creates an EMPTY `latam` next to it: rename the schema first.
+
 ## 2026-12-18 — Stale path comments after the restructure (Feature: db-folder-restructure)
 **Agent:** database-agent (PD) · **Status:** Done (comments/docs only, uncommitted) · **Handoffs:** H-PO-PD-021
 

@@ -1,15 +1,15 @@
 -- =====================================================================
--- {{S}} attachment functions - {{APP}} invoice files (latam_v3.invoice_attachments, one table for all apps: rows of this app have app_code = '{{S}}')
+-- {{S}} attachment functions - {{APP}} invoice files (latam.invoice_attachments, one table for all apps: rows of this app have app_code = '{{S}}')
 --   usp_attachment_add              register a stored file on an invoice (optionally the primary PDF)
 --   usp_attachment_get_by_id        metadata for the signed file download
 --   usp_attachment_list_by_provider keyset page of attachments stored with one provider (S3 migration)
 --   usp_attachment_set_storage      repoint an attachment after its file was copied
 --   usp_attachment_storage_context  application code of an invoice (storage folder), no row = not found
--- Results use latam_v3.udt_attachment_result (application_code = {{CODE}}).
+-- Results use latam.udt_attachment_result (application_code = {{CODE}}).
 -- =====================================================================
 
 -- Errors: CA404 invoice not found
-CREATE OR REPLACE FUNCTION latam_v3.usp_{{S}}_attachment_add(
+CREATE OR REPLACE FUNCTION latam.usp_{{S}}_attachment_add(
     p_invoice_code      text,
     p_file_name         text,
     p_title             text,
@@ -23,29 +23,29 @@ CREATE OR REPLACE FUNCTION latam_v3.usp_{{S}}_attachment_add(
     p_content_sha256    text DEFAULT NULL,
     p_storage_etag      text DEFAULT NULL
 )
-RETURNS latam_v3.udt_attachment_result
+RETURNS latam.udt_attachment_result
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_invoice_id    uuid;
     v_app_code      text;
-    v_result        latam_v3.udt_attachment_result;
+    v_result        latam.udt_attachment_result;
 BEGIN
     SELECT i.id, a.code INTO v_invoice_id, v_app_code
-    FROM latam_v3.{{T}} i
-    JOIN latam_v3.app_modules m  ON m.id = i.module_id
-    JOIN latam_v3.app_applications a ON a.id = m.application_id
+    FROM latam.{{T}} i
+    JOIN latam.app_modules m  ON m.id = i.module_id
+    JOIN latam.app_applications a ON a.id = m.application_id
     WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
 
     IF p_is_primary THEN
-        UPDATE latam_v3.invoice_attachments SET is_primary = false
+        UPDATE latam.invoice_attachments SET is_primary = false
         WHERE app_code = '{{S}}' AND invoice_id = v_invoice_id AND is_primary;
     END IF;
 
-    INSERT INTO latam_v3.invoice_attachments
+    INSERT INTO latam.invoice_attachments
         (app_code, invoice_id, file_name, title, category, mime_type, size_bytes, storage_path, is_primary,
          storage_provider, storage_bucket, content_sha256, storage_etag)
     VALUES

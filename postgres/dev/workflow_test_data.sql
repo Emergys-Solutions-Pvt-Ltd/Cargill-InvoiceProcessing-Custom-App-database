@@ -28,8 +28,8 @@ BEGIN
     IF coalesce(host(inet_server_addr()), 'local') NOT IN ('127.0.0.1', '::1', 'local') THEN
         RAISE EXCEPTION 'workflow_test_data.sql is for a LOCAL database only (server %).', inet_server_addr();
     END IF;
-    IF (SELECT count(*) FROM latam_v3.app_applications WHERE code IN ('GP', 'sjo', 'rospbu')) < 3
-       OR NOT EXISTS (SELECT 1 FROM latam_v3.app_workflow_transitions) THEN
+    IF (SELECT count(*) FROM latam.app_applications WHERE code IN ('GP', 'sjo', 'rospbu')) < 3
+       OR NOT EXISTS (SELECT 1 FROM latam.app_workflow_transitions) THEN
         RAISE EXCEPTION 'Run deploy_schema.sql first (applications and workflow reference data are missing).';
     END IF;
 END $$;
@@ -74,10 +74,10 @@ INSERT INTO wft_user VALUES
     ('sjo.approver',      'sjo', 'WFT SJO Approval User',      NULL),
     ('sjo.buuser',        'sjo', 'WFT SJO Usuario de la BU',   NULL);
 
-INSERT INTO latam_v3.app_auth_users (username, email, name, role, status, auth_provider)
+INSERT INTO latam.app_auth_users (username, email, name, role, status, auth_provider)
 SELECT 'wft.' || u.k, 'wft.' || u.k || '@example.test', u.name, 'User', 'Active', 'AD'
 FROM wft_user u
-WHERE NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_users x WHERE lower(x.email) = lower('wft.' || u.k || '@example.test'));
+WHERE NOT EXISTS (SELECT 1 FROM latam.app_auth_users x WHERE lower(x.email) = lower('wft.' || u.k || '@example.test'));
 
 -- GP test users: password sign-in with the seeded demo password (hash copied at run time)
 \ir workflow_test_logins_gp.sql
@@ -86,27 +86,27 @@ WHERE NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_users x WHERE lower(x.email) =
 -- ROSPBU test users: the same (H-PO-PD-009)
 \ir workflow_test_logins_rospbu.sql
 
-INSERT INTO latam_v3.app_auth_user_applications (user_id, application_id)
+INSERT INTO latam.app_auth_user_applications (user_id, application_id)
 SELECT x.id, a.id
 FROM wft_user u
-JOIN latam_v3.app_auth_users x ON lower(x.email) = lower('wft.' || u.k || '@example.test')
-JOIN latam_v3.app_applications a ON a.code = u.app
-WHERE NOT EXISTS (SELECT 1 FROM latam_v3.app_auth_user_applications ua WHERE ua.user_id = x.id AND ua.application_id = a.id);
+JOIN latam.app_auth_users x ON lower(x.email) = lower('wft.' || u.k || '@example.test')
+JOIN latam.app_applications a ON a.code = u.app
+WHERE NOT EXISTS (SELECT 1 FROM latam.app_auth_user_applications ua WHERE ua.user_id = x.id AND ua.application_id = a.id);
 
 -- Team membership in the application's base module (slug = application code), linked by user id
 -- (needs migrations/repoint_legacy_fks.sql on databases that still had the legacy app.users key)
-INSERT INTO latam_v3.app_team_members (module_id, team_id, user_id, name, email, alias)
+INSERT INTO latam.app_team_members (module_id, team_id, user_id, name, email, alias)
 SELECT m.id, t.id, x.id, x.name, x.email, replace(u.k, '.', '')
 FROM wft_user u
-JOIN latam_v3.app_auth_users x ON lower(x.email) = lower('wft.' || u.k || '@example.test')
-JOIN latam_v3.app_applications a ON a.code = u.app
-JOIN latam_v3.app_modules m ON m.application_id = a.id AND m.slug = a.code
-JOIN latam_v3.app_teams t ON t.name = u.team
+JOIN latam.app_auth_users x ON lower(x.email) = lower('wft.' || u.k || '@example.test')
+JOIN latam.app_applications a ON a.code = u.app
+JOIN latam.app_modules m ON m.application_id = a.id AND m.slug = a.code
+JOIN latam.app_teams t ON t.name = u.team
 WHERE u.team IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM latam_v3.app_team_members tm WHERE tm.module_id = m.id AND tm.team_id = t.id AND lower(tm.email) = lower(x.email));
+  AND NOT EXISTS (SELECT 1 FROM latam.app_team_members tm WHERE tm.module_id = m.id AND tm.team_id = t.id AND lower(tm.email) = lower(x.email));
 -- Rows loaded by an earlier version of this script (membership by e-mail only): link the user id
-UPDATE latam_v3.app_team_members tm SET user_id = x.id
-FROM latam_v3.app_auth_users x
+UPDATE latam.app_team_members tm SET user_id = x.id
+FROM latam.app_auth_users x
 WHERE tm.user_id IS NULL AND lower(tm.email) = lower(x.email) AND x.email LIKE 'wft.%@example.test';
 
 -- ---------------------------------------------------------------------
@@ -192,34 +192,34 @@ INSERT INTO wft_inv VALUES
 -- Shared lookups for the insert statements
 CREATE TEMP VIEW wft_inv_x AS
 SELECT w.*, a.id AS app_id, m.id AS module_id, p.id AS process_id, t.id AS team_id,
-       (SELECT v.id FROM latam_v3.app_vendors v ORDER BY v.cuit OFFSET (abs(hashtext(w.code)) % greatest((SELECT count(*) FROM latam_v3.app_vendors), 1)) LIMIT 1) AS vendor_id,
-       (SELECT s.id FROM latam_v3.app_country_stations s WHERE s.display_name = w.i ->> 'station') AS station_id,
-       (SELECT c.id FROM latam_v3.app_countries c WHERE c.name = w.i ->> 'country') AS country_id,
-       (SELECT b.id FROM latam_v3.app_business_units b WHERE b.code = w.i ->> 'bu') AS bu_id,
-       (SELECT e.id FROM latam_v3.sjo_erp_systems e WHERE e.name = w.i ->> 'erp') AS erp_id,
-       (SELECT x.id FROM latam_v3.app_auth_users x WHERE lower(x.email) = lower('wft.' || (w.i ->> 'assign') || '@example.test')) AS assigned_id,
+       (SELECT v.id FROM latam.app_vendors v ORDER BY v.cuit OFFSET (abs(hashtext(w.code)) % greatest((SELECT count(*) FROM latam.app_vendors), 1)) LIMIT 1) AS vendor_id,
+       (SELECT s.id FROM latam.app_country_stations s WHERE s.display_name = w.i ->> 'station') AS station_id,
+       (SELECT c.id FROM latam.app_countries c WHERE c.name = w.i ->> 'country') AS country_id,
+       (SELECT b.id FROM latam.app_business_units b WHERE b.code = w.i ->> 'bu') AS bu_id,
+       (SELECT e.id FROM latam.sjo_erp_systems e WHERE e.name = w.i ->> 'erp') AS erp_id,
+       (SELECT x.id FROM latam.app_auth_users x WHERE lower(x.email) = lower('wft.' || (w.i ->> 'assign') || '@example.test')) AS assigned_id,
        current_date - w.days_ago AS reception,
        lpad((abs(hashtext(w.code)) % 9000 + 1000)::text, 5, '0') AS n1,
        lpad((abs(hashtext(w.code || 'x')) % 99999999)::text, 8, '0') AS n2
 FROM wft_inv w
-JOIN latam_v3.app_applications a ON a.code = w.app
-JOIN latam_v3.app_modules m ON m.application_id = a.id AND m.slug = a.code
-JOIN latam_v3.app_processes p ON p.code = w.process
-JOIN latam_v3.app_teams t ON t.name = w.team;
+JOIN latam.app_applications a ON a.code = w.app
+JOIN latam.app_modules m ON m.application_id = a.id AND m.slug = a.code
+JOIN latam.app_processes p ON p.code = w.process
+JOIN latam.app_teams t ON t.name = w.team;
 
 DO $$
 DECLARE v_missing text;
 BEGIN
     SELECT string_agg(code, ', ') INTO v_missing FROM wft_inv w
     WHERE NOT EXISTS (SELECT 1 FROM wft_inv_x x WHERE x.code = w.code)
-       OR NOT EXISTS (SELECT 1 FROM latam_v3.app_workflow_states s JOIN latam_v3.app_applications a ON a.id = s.application_id
+       OR NOT EXISTS (SELECT 1 FROM latam.app_workflow_states s JOIN latam.app_applications a ON a.id = s.application_id
                       WHERE a.code = w.app AND s.kind = 'STATUS' AND s.status_code = w.status);
     IF v_missing IS NOT NULL THEN
         RAISE EXCEPTION 'Test data refers to an unknown module, process, team or status: %', v_missing;
     END IF;
 END $$;
 
-INSERT INTO latam_v3.gpp_invoices (invoice_code, module_id, vendor_id, station_id, first_invoice_number, second_invoice_number,
+INSERT INTO latam.gpp_invoices (invoice_code, module_id, vendor_id, station_id, first_invoice_number, second_invoice_number,
     invoice_date, currency_code, amount, status, stage, reception_date, process_id, team_id, assigned_user_id, additional_info,
     invoice_type, code_type, cae_number, sub_process, order_type, has_po, po_number, producto, branch_plant, center,
     pending_reason, reject_reason, vip_control_done, admin_approved_date, is_invoice_paid, drei)
@@ -231,44 +231,44 @@ SELECT x.code, x.module_id, x.vendor_id, x.station_id, x.n1, x.n2, x.reception -
        CASE WHEN (x.i ->> 'admin_approved')::boolean THEN x.reception::timestamptz END,
        coalesce((x.i ->> 'is_invoice_paid')::boolean, false), 'NOR (default)'
 FROM wft_inv_x x
-WHERE x.app = 'GP' AND NOT EXISTS (SELECT 1 FROM latam_v3.gpp_invoices g WHERE g.invoice_code = x.code);
+WHERE x.app = 'GP' AND NOT EXISTS (SELECT 1 FROM latam.gpp_invoices g WHERE g.invoice_code = x.code);
 
-INSERT INTO latam_v3.sjo_invoices (invoice_code, module_id, vendor_id, first_invoice_number, second_invoice_number, invoice_date,
+INSERT INTO latam.sjo_invoices (invoice_code, module_id, vendor_id, first_invoice_number, second_invoice_number, invoice_date,
     currency_code, amount, status, reception_date, process_id, team_id, additional_info, country_id, business_unit_id,
     erp_system_id, id_fiscal, flow_turn_down)
 SELECT x.code, x.module_id, x.vendor_id, x.n1, x.n2, x.reception - 3, x.currency, x.amount, x.status, x.reception,
        x.process_id, x.team_id, 'Workflow test data: ' || x.note, x.country_id, x.bu_id, x.erp_id, x.i ->> 'id_fiscal', x.turn_down
 FROM wft_inv_x x
-WHERE x.app = 'sjo' AND NOT EXISTS (SELECT 1 FROM latam_v3.sjo_invoices s WHERE s.invoice_code = x.code);
+WHERE x.app = 'sjo' AND NOT EXISTS (SELECT 1 FROM latam.sjo_invoices s WHERE s.invoice_code = x.code);
 
-INSERT INTO latam_v3.rospbu_invoices (invoice_code, module_id, vendor_id, first_invoice_number, second_invoice_number, invoice_date,
+INSERT INTO latam.rospbu_invoices (invoice_code, module_id, vendor_id, first_invoice_number, second_invoice_number, invoice_date,
     currency_code, amount, status, reception_date, process_id, team_id, additional_info, country_id, business_unit_id,
     erp_system_id, po_number, numero_documento, tipo_operacion, timbrado, general_comment, flow_turn_down)
 SELECT x.code, x.module_id, x.vendor_id, x.n1, x.n2, x.reception - 3, x.currency, x.amount, x.status, x.reception,
        x.process_id, x.team_id, 'Workflow test data: ' || x.note, x.country_id, x.bu_id, x.erp_id, x.i ->> 'po_number',
        x.i ->> 'numero_documento', x.i ->> 'tipo_operacion', x.i ->> 'timbrado', x.i ->> 'general_comment', x.turn_down
 FROM wft_inv_x x
-WHERE x.app = 'rospbu' AND NOT EXISTS (SELECT 1 FROM latam_v3.rospbu_invoices r WHERE r.invoice_code = x.code);
+WHERE x.app = 'rospbu' AND NOT EXISTS (SELECT 1 FROM latam.rospbu_invoices r WHERE r.invoice_code = x.code);
 
 -- Per-invoice assignees (Coding User, Approval User, Usuario de la BU)
-INSERT INTO latam_v3.app_invoice_assignees (application_id, invoice_id, role_id, user_id)
+INSERT INTO latam.app_invoice_assignees (application_id, invoice_id, role_id, user_id)
 SELECT x.app_id, inv.id, r.id, u.id
 FROM wft_inv_x x
 CROSS JOIN LATERAL jsonb_each_text(coalesce(x.asg, '{}'::jsonb)) a (role_code, user_key)
-JOIN latam_v3.app_workflow_roles r ON r.application_id = x.app_id AND r.code = a.role_code
-JOIN latam_v3.app_auth_users u ON lower(u.email) = lower('wft.' || a.user_key || '@example.test')
-JOIN LATERAL (SELECT id FROM latam_v3.gpp_invoices WHERE invoice_code = x.code
-              UNION ALL SELECT id FROM latam_v3.sjo_invoices WHERE invoice_code = x.code
-              UNION ALL SELECT id FROM latam_v3.rospbu_invoices WHERE invoice_code = x.code) inv ON true
+JOIN latam.app_workflow_roles r ON r.application_id = x.app_id AND r.code = a.role_code
+JOIN latam.app_auth_users u ON lower(u.email) = lower('wft.' || a.user_key || '@example.test')
+JOIN LATERAL (SELECT id FROM latam.gpp_invoices WHERE invoice_code = x.code
+              UNION ALL SELECT id FROM latam.sjo_invoices WHERE invoice_code = x.code
+              UNION ALL SELECT id FROM latam.rospbu_invoices WHERE invoice_code = x.code) inv ON true
 ON CONFLICT (application_id, invoice_id, role_id) DO NOTHING;
 
 COMMIT;
 
 -- Summary
 SELECT a.code AS app,
-       (SELECT count(*) FROM latam_v3.app_auth_users u JOIN latam_v3.app_auth_user_applications ua ON ua.user_id = u.id
+       (SELECT count(*) FROM latam.app_auth_users u JOIN latam.app_auth_user_applications ua ON ua.user_id = u.id
         WHERE ua.application_id = a.id AND u.email LIKE 'wft.%@example.test') AS test_users,
-       CASE a.code WHEN 'GP' THEN (SELECT count(*) FROM latam_v3.gpp_invoices WHERE invoice_code LIKE 'INV-GP-9%')
-                   WHEN 'sjo' THEN (SELECT count(*) FROM latam_v3.sjo_invoices WHERE invoice_code LIKE 'INV-SJO-9%')
-                   ELSE (SELECT count(*) FROM latam_v3.rospbu_invoices WHERE invoice_code LIKE 'INV-ROSPBU-9%') END AS test_invoices
-FROM latam_v3.app_applications a WHERE a.code IN ('GP', 'sjo', 'rospbu') ORDER BY 1;
+       CASE a.code WHEN 'GP' THEN (SELECT count(*) FROM latam.gpp_invoices WHERE invoice_code LIKE 'INV-GP-9%')
+                   WHEN 'sjo' THEN (SELECT count(*) FROM latam.sjo_invoices WHERE invoice_code LIKE 'INV-SJO-9%')
+                   ELSE (SELECT count(*) FROM latam.rospbu_invoices WHERE invoice_code LIKE 'INV-ROSPBU-9%') END AS test_invoices
+FROM latam.app_applications a WHERE a.code IN ('GP', 'sjo', 'rospbu') ORDER BY 1;

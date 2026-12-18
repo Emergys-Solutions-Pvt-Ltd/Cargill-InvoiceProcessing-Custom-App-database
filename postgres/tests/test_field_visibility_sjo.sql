@@ -10,17 +10,17 @@ BEGIN;
 
 DO $$
 DECLARE
-    v_sjo  uuid := (SELECT id FROM latam_v3.app_applications WHERE code = 'sjo');
+    v_sjo  uuid := (SELECT id FROM latam.app_applications WHERE code = 'sjo');
     v_mod  uuid; v_u uuid; v_inv uuid; v_bad text; v_n integer; i integer := 0;
     r record;
 BEGIN
-    IF v_sjo IS NULL OR NOT EXISTS (SELECT 1 FROM latam_v3.app_field_access_fields WHERE application_id = v_sjo) THEN
+    IF v_sjo IS NULL OR NOT EXISTS (SELECT 1 FROM latam.app_field_access_fields WHERE application_id = v_sjo) THEN
         RAISE NOTICE 'SJO visibility seed missing: test skipped';
         RETURN;
     END IF;
-    ASSERT (SELECT count(*) FROM latam_v3.app_field_access_fields WHERE application_id = v_sjo AND screen = 'invoice_details') = 59, 'catalog size';
-    ASSERT (SELECT default_access FROM latam_v3.app_field_access_screens WHERE application_id = v_sjo AND screen = 'invoice_details') = 'HIDDEN', 'SJO default HIDDEN';
-    v_mod := (SELECT m.id FROM latam_v3.app_modules m WHERE m.application_id = v_sjo ORDER BY m.slug LIMIT 1);
+    ASSERT (SELECT count(*) FROM latam.app_field_access_fields WHERE application_id = v_sjo AND screen = 'invoice_details') = 59, 'catalog size';
+    ASSERT (SELECT default_access FROM latam.app_field_access_screens WHERE application_id = v_sjo AND screen = 'invoice_details') = 'HIDDEN', 'SJO default HIDDEN';
+    v_mod := (SELECT m.id FROM latam.app_modules m WHERE m.application_id = v_sjo ORDER BY m.slug LIMIT 1);
     FOR r IN SELECT * FROM (VALUES
         ('INDEXING', 'SJO Indexing Team', 'Indexing', ARRAY['ab_name', 'ab_number', 'approver_comments', 'assigned_user_id', 'bu_user_id', 'business_unit_id', 'country_id', 'cuit_due_date', 'currency_code', 'erp_system_id', 'exception_category', 'exception_comment', 'general_comment', 'id', 'id_fiscal', 'invoice_date', 'numero_documento', 'of_approver_id', 'payment_instrument', 'payment_term', 'pending_exception_comment', 'reject_reason', 'rejection_category', 'second_invoice_number', 'status', 'urgent_invoice']::text[]),
         ('INDEXING', 'SJO Indexing Team', 'Pending Coding', ARRAY['ab_name', 'ab_number', 'amount', 'approver_comments', 'assigned_user_id', 'bu_user_id', 'business_unit_id', 'country_id', 'cuit_due_date', 'currency_code', 'document_type', 'erp_system_id', 'exception_category', 'exception_comment', 'general_comment', 'id', 'invoice_date', 'numero_documento', 'of_approver_id', 'payment_instrument', 'payment_term', 'pending_exception_comment', 'process_id', 'reject_reason', 'rejection_category', 'second_invoice_number', 'status', 'sub_process']::text[]),
@@ -31,22 +31,22 @@ BEGIN
         ('NONE', NULL, 'Pending Coding', ARRAY['ab_name', 'ab_number', 'approver_comments', 'bu_user_id', 'business_unit_id', 'country_id', 'cuit_due_date', 'currency_code', 'erp_system_id', 'exception_category', 'exception_comment', 'flow_turn_down', 'general_comment', 'id', 'id_fiscal', 'invoice_date', 'numero_documento', 'of_approver_id', 'payment_instrument', 'payment_term', 'pending_exception_comment', 'reject_reason', 'rejection_category', 'second_invoice_number', 'status', 'urgent_invoice']::text[])
     ) v (persona, team, status, keys) LOOP
         i := i + 1;
-        INSERT INTO latam_v3.app_auth_users (username, email, name) VALUES ('zzvsjo-' || i, 'zzvsjo-' || i || '@example.test', 'ZZ VIS SJO ' || r.persona)
+        INSERT INTO latam.app_auth_users (username, email, name) VALUES ('zzvsjo-' || i, 'zzvsjo-' || i || '@example.test', 'ZZ VIS SJO ' || r.persona)
         RETURNING id INTO v_u;
         IF r.team IS NOT NULL THEN
-            INSERT INTO latam_v3.app_team_members (module_id, team_id, user_id, name, email, alias)
-            SELECT v_mod, t.id, v_u, 'ZZ VIS SJO', 'zzvsjo-' || i || '@example.test', 'zzvsjo' || i FROM latam_v3.app_teams t WHERE t.name = r.team;
+            INSERT INTO latam.app_team_members (module_id, team_id, user_id, name, email, alias)
+            SELECT v_mod, t.id, v_u, 'ZZ VIS SJO', 'zzvsjo-' || i || '@example.test', 'zzvsjo' || i FROM latam.app_teams t WHERE t.name = r.team;
         END IF;
-        INSERT INTO latam_v3.sjo_invoices (invoice_code, module_id, amount, reception_date, status, team_id)
-        SELECT 'ZZVSJO-' || i, v_mod, 1, current_date, r.status, (SELECT id FROM latam_v3.app_teams WHERE name = coalesce(r.team, 'SJO Indexing Team'))
+        INSERT INTO latam.sjo_invoices (invoice_code, module_id, amount, reception_date, status, team_id)
+        SELECT 'ZZVSJO-' || i, v_mod, 1, current_date, r.status, (SELECT id FROM latam.app_teams WHERE name = coalesce(r.team, 'SJO Indexing Team'))
         RETURNING id INTO v_inv;
-        SELECT string_agg(f.field_key, ', ') INTO v_bad FROM latam_v3.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details') f
+        SELECT string_agg(f.field_key, ', ') INTO v_bad FROM latam.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details') f
         WHERE f.field_key = ANY (r.keys) AND f.access = 'HIDDEN';
         ASSERT v_bad IS NULL, format('%s at %s: drawn fields HIDDEN: %s', r.persona, r.status, v_bad);
-        SELECT string_agg(f.field_key, ', ') INTO v_bad FROM latam_v3.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details') f
+        SELECT string_agg(f.field_key, ', ') INTO v_bad FROM latam.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details') f
         WHERE f.field_key = ANY (ARRAY['additional_info', 'claim_number', 'critical_vendor', 'cuit', 'destination_city_id', 'email_reception_date', 'filenet_id', 'invoice_1a', 'invoice_2a', 'invoice_code', 'invoice_subtotal_with_tax', 'origin_city_id', 'reception_date', 'stage', 'station_id', 'vendor_id']::text[]) AND f.access <> 'HIDDEN';
         ASSERT v_bad IS NULL, format('%s at %s: fields no Salesforce part shows are visible: %s', r.persona, r.status, v_bad);
-        SELECT count(*) INTO v_n FROM latam_v3.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details');
+        SELECT count(*) INTO v_n FROM latam.usp_field_access_get('sjo', v_inv, v_u, 'invoice_details');
         ASSERT v_n >= 59, format('%s: every catalog field returned (%s rows)', r.persona, v_n);
     END LOOP;
 END $$;

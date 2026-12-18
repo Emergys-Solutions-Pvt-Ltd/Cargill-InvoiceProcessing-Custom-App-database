@@ -1,5 +1,5 @@
 -- =====================================================================
--- Database tests for latam_v3.usp_sjo_invoice_update_fields (SJO details save with field access, H-OR-DB-007).
+-- Database tests for latam.usp_sjo_invoice_update_fields (SJO details save with field access, H-OR-DB-007).
 -- Runs inside one transaction and ROLLS BACK: safe on a shared database.
 --   psql "<connection>" -v ON_ERROR_STOP=1 -f postgres/tests/test_invoice_update_fields_sjo.sql
 -- Needs the sjo application with its workflow reference data and the SJO field access seed; skipped with a notice otherwise.
@@ -17,7 +17,7 @@ CREATE OR REPLACE FUNCTION pg_temp.save(p_code text, p_fields jsonb, p_user text
 RETURNS text LANGUAGE plpgsql AS $$
 DECLARE v_state text; v_detail text; v_msg text;
 BEGIN
-    RETURN 'OK:' || (latam_v3.usp_sjo_invoice_update_fields(p_code, p_fields, pg_temp.ctx(p_user), p_version)).rows_affected;
+    RETURN 'OK:' || (latam.usp_sjo_invoice_update_fields(p_code, p_fields, pg_temp.ctx(p_user), p_version)).rows_affected;
 EXCEPTION WHEN OTHERS THEN
     GET STACKED DIAGNOSTICS v_state = RETURNED_SQLSTATE, v_detail = PG_EXCEPTION_DETAIL, v_msg = MESSAGE_TEXT;
     RETURN v_state || ':' || coalesce(nullif(v_detail, ''), v_msg);
@@ -26,38 +26,38 @@ $$;
 
 DO $$
 DECLARE
-    v_sjo   uuid := (SELECT id FROM latam_v3.app_applications WHERE code = 'sjo');
+    v_sjo   uuid := (SELECT id FROM latam.app_applications WHERE code = 'sjo');
     v_mod   uuid;
-    v_idx   uuid := (SELECT id FROM latam_v3.app_teams WHERE name = 'SJO Indexing Team');
-    v_cty   uuid := (SELECT id FROM latam_v3.app_countries WHERE is_active ORDER BY name LIMIT 1);
+    v_idx   uuid := (SELECT id FROM latam.app_teams WHERE name = 'SJO Indexing Team');
+    v_cty   uuid := (SELECT id FROM latam.app_countries WHERE is_active ORDER BY name LIMIT 1);
     v_u     uuid;
     v_r     text;
     v_ver   integer;
 BEGIN
     IF v_sjo IS NULL OR v_idx IS NULL OR v_cty IS NULL
-       OR NOT EXISTS (SELECT 1 FROM latam_v3.app_field_access_rules WHERE application_id = v_sjo AND source = 'page_logic') THEN
+       OR NOT EXISTS (SELECT 1 FROM latam.app_field_access_rules WHERE application_id = v_sjo AND source = 'page_logic') THEN
         RAISE NOTICE 'SJO workflow / field access seed missing: test_invoice_update_fields_sjo skipped';
         RETURN;
     END IF;
-    v_mod := (SELECT m.id FROM latam_v3.app_modules m WHERE m.application_id = v_sjo ORDER BY m.slug LIMIT 1);
+    v_mod := (SELECT m.id FROM latam.app_modules m WHERE m.application_id = v_sjo ORDER BY m.slug LIMIT 1);
 
-    INSERT INTO latam_v3.app_auth_users (username, email, name) VALUES ('zzus-idx', 'zzus-idx@example.com', 'ZZ US Idx') RETURNING id INTO v_u;
-    INSERT INTO latam_v3.app_team_members (module_id, team_id, user_id, name, email, alias) VALUES (v_mod, v_idx, v_u, 'ZZ US Idx', 'zzus-idx@example.com', 'zzusidx');
+    INSERT INTO latam.app_auth_users (username, email, name) VALUES ('zzus-idx', 'zzus-idx@example.com', 'ZZ US Idx') RETURNING id INTO v_u;
+    INSERT INTO latam.app_team_members (module_id, team_id, user_id, name, email, alias) VALUES (v_mod, v_idx, v_u, 'ZZ US Idx', 'zzus-idx@example.com', 'zzusidx');
     INSERT INTO t_ctx VALUES ('idx', v_u);
-    INSERT INTO latam_v3.app_auth_users (username, email, name) VALUES ('zzus-none', 'zzus-none@example.com', 'ZZ US None') RETURNING id INTO v_u;
+    INSERT INTO latam.app_auth_users (username, email, name) VALUES ('zzus-none', 'zzus-none@example.com', 'ZZ US None') RETURNING id INTO v_u;
     INSERT INTO t_ctx VALUES ('none', v_u);
-    INSERT INTO latam_v3.app_auth_users (username, email, name, role) VALUES ('zzus-admin', 'zzus-admin@example.com', 'ZZ US Admin', 'Admin') RETURNING id INTO v_u;
+    INSERT INTO latam.app_auth_users (username, email, name, role) VALUES ('zzus-admin', 'zzus-admin@example.com', 'ZZ US Admin', 'Admin') RETURNING id INTO v_u;
     INSERT INTO t_ctx VALUES ('admin', v_u);
 
-    INSERT INTO latam_v3.sjo_invoices (invoice_code, module_id, amount, reception_date, status, team_id)
+    INSERT INTO latam.sjo_invoices (invoice_code, module_id, amount, reception_date, status, team_id)
     VALUES ('ZZUS-1', v_mod, 10, current_date, 'Indexing', v_idx) RETURNING id INTO v_u;
     INSERT INTO t_ctx VALUES ('i1', v_u);
-    v_ver := (SELECT row_version FROM latam_v3.sjo_invoices WHERE id = v_u);
+    v_ver := (SELECT row_version FROM latam.sjo_invoices WHERE id = v_u);
 
     -- Indexing, edit mode: Indexing mandatory fields are editable
     v_r := pg_temp.save('ZZUS-1', jsonb_build_object('country_id', v_cty, 'id_fiscal', ' 123 ', 'document_type', 'Factura'), 'idx');
     ASSERT v_r = 'OK:1', 'Indexing saves in edit mode: ' || v_r;
-    ASSERT (SELECT country_id = v_cty AND id_fiscal = '123' AND row_version = v_ver + 1 FROM latam_v3.sjo_invoices WHERE id = v_u),
+    ASSERT (SELECT country_id = v_cty AND id_fiscal = '123' AND row_version = v_ver + 1 FROM latam.sjo_invoices WHERE id = v_u),
            'values written, trimmed, version + 1';
     -- same values: no edit
     ASSERT pg_temp.save('ZZUS-1', jsonb_build_object('country_id', v_cty, 'id_fiscal', '123'), 'idx') = 'OK:0', 'no-op save';
@@ -73,13 +73,13 @@ BEGIN
     v_r := pg_temp.save('ZZUS-1', '{"id_fiscal": "999"}', 'none');
     ASSERT v_r LIKE 'CA400:%"id_fiscal": %for you on this invoice%', 'no-role user refused: ' || v_r;
     -- Indexing, read-only mode (status not Indexing / Indexing BU / None)
-    UPDATE latam_v3.sjo_invoices SET status = 'Pending Coding' WHERE id = v_u;
+    UPDATE latam.sjo_invoices SET status = 'Pending Coding' WHERE id = v_u;
     v_r := pg_temp.save('ZZUS-1', '{"id_fiscal": "999"}', 'idx');
     ASSERT v_r LIKE 'CA400:%"id_fiscal": "Read-only for you on this invoice"%', 'Indexing read-only mode refused: ' || v_r;
     -- Admin passes
     ASSERT pg_temp.save('ZZUS-1', '{"id_fiscal": "999", "urgent_invoice": true}', 'admin') = 'OK:1', 'Admin saves';
     -- stale version, unknown invoice
-    v_ver := (SELECT row_version FROM latam_v3.sjo_invoices WHERE id = v_u);
+    v_ver := (SELECT row_version FROM latam.sjo_invoices WHERE id = v_u);
     ASSERT pg_temp.save('ZZUS-1', '{"id_fiscal": "1"}', 'admin', v_ver - 1) LIKE 'CA409:%', 'stale version';
     ASSERT pg_temp.save('ZZUS-NOPE', '{}', 'admin') LIKE 'CA404:%', 'unknown invoice';
 END $$;

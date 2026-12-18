@@ -1,4 +1,5 @@
 -- =====================================================================
+-- HISTORY: this one-time migration targets the schema's OLD name `latam_v3` (renamed to `latam` on 2026-12-18; the source schemas are dropped from 2026-12-18).
 -- migrations/migrate_to_latam_v3.sql - COPY the data of the old schemas (app, app_auth, gpp, sjo, rospbu, "LATAM_V2") into latam_v3.
 --
 --   1. psql "<conn>" -v ON_ERROR_STOP=1 -f postgres/deploy_schema.sql          (creates + seeds latam_v3)

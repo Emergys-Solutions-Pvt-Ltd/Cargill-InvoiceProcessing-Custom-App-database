@@ -1,14 +1,14 @@
 # PostgreSQL schema (Supabase)
 
-> **LATAM_V3 (branch `latam-v3`):** everything now lives in ONE schema, **`latam_v3`**. The old schemas (`app`, `app_auth`, `gpp`, `sjo`, `rospbu`, `"LATAM_V2"`) are
+> **Single schema `latam`** (named `latam_v3` until 2026-12-18): everything lives in ONE schema, **`latam`**. The old schemas (`app`, `app_auth`, `gpp`, `sjo`, `rospbu`, `"LATAM_V2"`) are
 > not created or changed by `deploy_schema.sql` any more; they stay in the database untouched, side by side, until the team drops them.
-> The table below describes the repo folders; the names in `latam_v3` carry the old schema as a prefix:
-> `app.teams` -> `latam_v3.app_teams`, `app_auth.users` -> `latam_v3.app_auth_users`, `gpp.invoice_line_items` -> `latam_v3.gpp_invoice_line_items`,
-> `gpp.usp_invoice_list` -> `latam_v3.usp_gpp_invoice_list` (same for `sjo` / `rospbu`; `vw_<app>_invoice_summary`, `udt_<app>_invoice_*`).
-> Unchanged names: the report tables and `usp_report_*` / `usp_invoice_view_*` (`"LATAM_V2"` -> `latam_v3`), all common `usp_*` / `ufn_*` / `udt_*` (they only change schema),
-> objects that already contain the app (`gpp_invoices`, `ufn_invoice_sjo_fields` ...). ONE `latam_v3.invoice_attachments` for all apps (`app_code` = gpp | sjo | rospbu, no FK to the invoice tables).
+> The table below describes the repo folders; the names in `latam` carry the old schema as a prefix:
+> `app.teams` -> `latam.app_teams`, `app_auth.users` -> `latam.app_auth_users`, `gpp.invoice_line_items` -> `latam.gpp_invoice_line_items`,
+> `gpp.usp_invoice_list` -> `latam.usp_gpp_invoice_list` (same for `sjo` / `rospbu`; `vw_<app>_invoice_summary`, `udt_<app>_invoice_*`).
+> Unchanged names: the report tables and `usp_report_*` / `usp_invoice_view_*` (`"LATAM_V2"` -> `latam`), all common `usp_*` / `ufn_*` / `udt_*` (they only change schema),
+> objects that already contain the app (`gpp_invoices`, `ufn_invoice_sjo_fields` ...). ONE `latam.invoice_attachments` for all apps (`app_code` = gpp | sjo | rospbu, no FK to the invoice tables).
 > Complete old -> new list: `shared/project-details/latam-v3/NAME-MAP.csv`. `applications.db_schema` keeps its values (gpp | sjo | rospbu) and now means "app key / name prefix".
-> The audit trigger gets the app key as its argument (`TG_ARGV[0]`). Data: `migrations/migrate_to_latam_v3.sql` copies the old schemas into `latam_v3`
+> The audit trigger gets the app key as its argument (`TG_ARGV[0]`). Data: `migrations/migrate_to_latam_v3.sql` copies the old schemas into `latam`
 > (`psql -f deploy_schema.sql`, then `psql -f migrations/migrate_to_latam_v3.sql`; `-v reload=1` to run it again; old schemas are only read).
 > No role restrictions yet (functions stay executable by PUBLIC, as before).
 > The one-time migrations of old databases (`ids_to_uuid`, `repoint_legacy_fks`, `widen_status_codes`, `rospbu_*`, `cancel_rule_starting_status`) are not part of the v3 deploy.
@@ -41,9 +41,9 @@ Master-data lists record their table's schema in `app.master_data_entities.schem
 ```
 postgres/
   deploy_schema.sql      Create OR update the schema: one transaction, safe to re-run, never drops data;
-                         the only entry point, it includes latam_v3/** in dependency order
-  reset_schema.sql       DESTRUCTIVE: DROP SCHEMA latam_v3 CASCADE, then deploy (dev / demo only)
-  latam_v3/              mirrors the Postgres catalog of schema latam_v3: FLAT folders, one object per file,
+                         the only entry point, it includes latam/** in dependency order
+  reset_schema.sql       DESTRUCTIVE: DROP SCHEMA latam CASCADE, then deploy (dev / demo only)
+  latam/              mirrors the Postgres catalog of schema latam: FLAT folders, one object per file,
                          file name = object name (e.g. functions/usp_gpp_invoice_list.sql)
     extensions/          (none today)
     types/               udt_*.sql           composite types (udt_*_input requests, udt_*_result responses)
@@ -149,7 +149,7 @@ its schema.
   `udt_invoice_email_result`; each app has its own `udt_invoice_input` / `_list_result` / `_detail_result`.
 - **Generated, not copied**: the per-app SQL is written once in `tools/templates/<folder>/<name>.sql.tpl` (one template per object)
   (placeholders `{{S}}` schema, `{{T}}` table, sections `{{#sjo}}...{{/sjo}}`) and generated into
-  `latam_v3/<folder>/` (and `seed/`) by `node database/postgres/tools/generate-app-invoice-sql.cjs` (`--check` fails
+  `latam/<folder>/` (and `seed/`) by `node database/postgres/tools/generate-app-invoice-sql.cjs` (`--check` fails
   when the generated files are out of date). Edit the templates, then regenerate and deploy.
 - **Integrations**: `app.usp_sync_page_apply` keeps the job, counters, errors and watermark and calls
   the profile module's `<app>.usp_sync_invoice_apply` for each row. A new synced invoice starts in the app's initial workflow state
@@ -169,7 +169,7 @@ with members, a status used by invoices) raises `CA409`; deactivate it instead.
 
 **Statuses drive invoices**: `invoices.status` references `statuses.code` (`ON UPDATE CASCADE`),
 replacing the old fixed CHECK list. Invoice functions accept any active status, matched
-case-insensitively. The four core statuses are created by `latam_v3/tables/app_statuses.sql`.
+case-insensitively. The four core statuses are created by `latam/tables/app_statuses.sql`.
 
 **Errors**: functions `RAISE` with custom SQLSTATEs `CA400`, `CA404` and `CA409`. The backend
 maps them to HTTP 400/404/409 and returns the message, which is written to be shown to users.
@@ -222,7 +222,7 @@ despite the name). `invoice_id` references `gpp.gpp_invoices` (CCPP is GPP only)
 Tables `23_integrations` … `28_integration_audit_log` hold integration settings (provider-specific
 JSON, encrypted secret), extraction profiles (target module, mapping, cursor), the sync job queue +
 history, record-level errors, `invoice_external_refs` (unique `(source_system, external_key)`: one
-invoice per source document) and the audit log. Functions `usp_integration_*` / `usp_sync_*` in `latam_v3/functions/`:
+invoice per source document) and the audit log. Functions `usp_integration_*` / `usp_sync_*` in `latam/functions/`:
 
 | Function | Purpose |
 |---|---|
@@ -239,7 +239,7 @@ invoice per source document) and the audit log. Functions `usp_integration_*` / 
 
 ### Workflow configuration and status engine (phase 1)
 
-Workflow engine (`app_workflow_*` tables, `usp_workflow_*` / `usp_invoice_transition` in `latam_v3/`): every status move of every app (GP, SJO, ROSPBU) is decided by configuration rows and
+Workflow engine (`app_workflow_*` tables, `usp_workflow_*` / `usp_invoice_transition` in `latam/`): every status move of every app (GP, SJO, ROSPBU) is decided by configuration rows and
 enforced by one function, `app.usp_invoice_transition`. `app.teams` / `app.statuses` / `app.processes` stay the global
 vocabulary; per-application tables (`50` … `60`) add the workflow:
 
@@ -285,7 +285,7 @@ GP field access rules (Salesforce page logic, provisional): `seed/field_access_r
 `../shared/tools/gp-field-access-seed.py` (label map `../shared/project-details/field-access/GP-field-map.csv`); insert-only like the
 workflow reference data. Tests: `tests/test_field_access.sql`.
 GP Invoice Details save: `gpp.usp_invoice_update_fields(p_invoice_code, p_fields jsonb, p_updated_by, p_expected_version)`
-(`latam_v3/functions/usp_gpp_invoice_update_fields.sql`, hand-written, GP only): patch of ~45 whitelisted columns + `cuit` (re-points `vendor_id`), field access checked in the
+(`latam/functions/usp_gpp_invoice_update_fields.sql`, hand-written, GP only): patch of ~45 whitelisted columns + `cuit` (re-points `vendor_id`), field access checked in the
 database (Admin passes), REQUIRED for sent fields, CA400 with `DETAIL = {"fieldErrors": {...}}`, CA409 stale version.
 Tests: `tests/test_invoice_update_fields.sql`. SJO / ROSPBU keep `usp_invoice_update_details`.
 GP field visibility per team (Salesforce page blocks): `seed/field_access_visibility_gp.sql`, GENERATED by
@@ -293,7 +293,7 @@ GP field visibility per team (Salesforce page blocks): `seed/field_access_visibi
 extract `../shared/project-details/field-access/GP-visibility-by-team.csv`). Tests: `tests/test_field_visibility_gp.sql` (generated too).
 SJO the same way (H-OR-DB-007): `field_access_reference_sjo.sql` + `field_access_visibility_sjo.sql` GENERATED by
 `../shared/tools/sjo-field-access-seed.py` / `sjo-visibility-seed.py` (shared logic `fa_rules_lib.py`, `fa_visibility_lib.py`, `gp_vf_parse.py`);
-ROSPBU invoices also hold of_number, of_approver_1_id..10_id, benef_alternativo(_name), payment_term (H-PO-PD-010); `rospbu.usp_invoice_get_by_code` also returns last column `rospbu_details` (`rospbu.ufn_invoice_rospbu_details`, 45 stored values, users `{id, name}`, detail only; H-PB-PD-001). ROSPBU (H-PO-PD-009): rules `field_access_reference_rospbu.sql` + visibility `field_access_visibility_rospbu.sql` (both GENERATED by `shared/tools/rospbu-*-seed.py`), save `rospbu.usp_invoice_update_fields` (`latam_v3/functions/usp_rospbu_invoice_update_fields.sql`, same contract incl. "cuit"), logins `dev/workflow_test_logins_rospbu.sql`, tests `test_field_visibility_rospbu.sql` (generated) + `test_invoice_update_fields_rospbu.sql`; SJO save `sjo.usp_invoice_update_fields` (`latam_v3/functions/usp_sjo_invoice_update_fields.sql`, same contract as the GP one); tests `test_field_visibility_sjo.sql` (generated),
+ROSPBU invoices also hold of_number, of_approver_1_id..10_id, benef_alternativo(_name), payment_term (H-PO-PD-010); `rospbu.usp_invoice_get_by_code` also returns last column `rospbu_details` (`rospbu.ufn_invoice_rospbu_details`, 45 stored values, users `{id, name}`, detail only; H-PB-PD-001). ROSPBU (H-PO-PD-009): rules `field_access_reference_rospbu.sql` + visibility `field_access_visibility_rospbu.sql` (both GENERATED by `shared/tools/rospbu-*-seed.py`), save `rospbu.usp_invoice_update_fields` (`latam/functions/usp_rospbu_invoice_update_fields.sql`, same contract incl. "cuit"), logins `dev/workflow_test_logins_rospbu.sql`, tests `test_field_visibility_rospbu.sql` (generated) + `test_invoice_update_fields_rospbu.sql`; SJO save `sjo.usp_invoice_update_fields` (`latam/functions/usp_sjo_invoice_update_fields.sql`, same contract as the GP one); tests `test_field_visibility_sjo.sql` (generated),
 `test_invoice_update_fields_sjo.sql`. Local test logins: `dev/workflow_test_logins_{gp,sjo}.sql`.
 Local test users and invoices for every workflow step: `dev/workflow_test_data.sql` (LOCAL ONLY; it refuses a non-local server).
 

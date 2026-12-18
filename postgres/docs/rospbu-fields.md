@@ -1,7 +1,7 @@
 # ROSPBU Invoice Processing - database objects
 
 Schema `rospbu` holds the ROSPBU invoices: `rospbu.rospbu_invoices` and its child tables, types, view and
-functions in `latam_v3/` (usp_rospbu_*, rospbu_* tables) - generated from `../tools/templates` (edit the templates and run
+functions in `latam/` (usp_rospbu_*, rospbu_* tables) - generated from `../tools/templates` (edit the templates and run
 `node tools/generate-app-invoice-sql.cjs`, never the generated files).
 
 ## ROSPBU fields ("ROSPBU Invoice Edit" / Create Invoice page)

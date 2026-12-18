@@ -1,10 +1,10 @@
 -- =====================================================================
--- latam_v3.vw_{{S}}_invoice_summary - {{APP}} invoice header joined with module, application, vendor,
--- station and its primary attachment. The first columns match latam_v3.udt_invoice_result
--- in order, so functions can build that type with ROW(...)::latam_v3.udt_invoice_result.
--- Used by: latam_v3.usp_{{S}}_invoice_list, latam_v3.usp_{{S}}_invoice_get_by_code
+-- latam.vw_{{S}}_invoice_summary - {{APP}} invoice header joined with module, application, vendor,
+-- station and its primary attachment. The first columns match latam.udt_invoice_result
+-- in order, so functions can build that type with ROW(...)::latam.udt_invoice_result.
+-- Used by: latam.usp_{{S}}_invoice_list, latam.usp_{{S}}_invoice_get_by_code
 -- =====================================================================
-CREATE OR REPLACE VIEW latam_v3.vw_{{S}}_invoice_summary AS
+CREATE OR REPLACE VIEW latam.vw_{{S}}_invoice_summary AS
 SELECT
     i.id,
     i.invoice_code,
@@ -53,26 +53,26 @@ SELECT
     cb.name             AS created_by_name,
     i.updated_by,
     ub.name             AS updated_by_name,
-    NOT EXISTS (SELECT 1 FROM latam_v3.{{S}}_invoice_external_refs r WHERE r.invoice_id = i.id) AS is_manual,
-    i.row_version,                                  -- optimistic lock for latam_v3.usp_invoice_transition
+    NOT EXISTS (SELECT 1 FROM latam.{{S}}_invoice_external_refs r WHERE r.invoice_id = i.id) AS is_manual,
+    i.row_version,                                  -- optimistic lock for latam.usp_invoice_transition
     {{#gpp}}i.stage{{/gpp}}{{^gpp}}NULL::varchar(60){{/gpp}} AS stage,   -- GP Stage (NULL for other apps)
     -- filter column, not part of udt_invoice_result
     i.module_id
-FROM latam_v3.{{T}} i
-JOIN latam_v3.app_modules m  ON m.id = i.module_id
-JOIN latam_v3.app_applications a ON a.id = m.application_id
-LEFT JOIN latam_v3.app_vendors v ON v.id = i.vendor_id
-LEFT JOIN latam_v3.app_country_stations s ON s.id = i.station_id
-LEFT JOIN latam_v3.app_processes pr ON pr.id = i.process_id
-LEFT JOIN latam_v3.app_cities oc    ON oc.id = i.origin_city_id
-LEFT JOIN latam_v3.app_cities dc    ON dc.id = i.destination_city_id
-LEFT JOIN latam_v3.app_teams tm     ON tm.id = i.team_id
-LEFT JOIN latam_v3.app_auth_users au ON au.id = i.assigned_user_id
-LEFT JOIN latam_v3.app_auth_users cb ON cb.id = i.created_by
-LEFT JOIN latam_v3.app_auth_users ub ON ub.id = i.updated_by
+FROM latam.{{T}} i
+JOIN latam.app_modules m  ON m.id = i.module_id
+JOIN latam.app_applications a ON a.id = m.application_id
+LEFT JOIN latam.app_vendors v ON v.id = i.vendor_id
+LEFT JOIN latam.app_country_stations s ON s.id = i.station_id
+LEFT JOIN latam.app_processes pr ON pr.id = i.process_id
+LEFT JOIN latam.app_cities oc    ON oc.id = i.origin_city_id
+LEFT JOIN latam.app_cities dc    ON dc.id = i.destination_city_id
+LEFT JOIN latam.app_teams tm     ON tm.id = i.team_id
+LEFT JOIN latam.app_auth_users au ON au.id = i.assigned_user_id
+LEFT JOIN latam.app_auth_users cb ON cb.id = i.created_by
+LEFT JOIN latam.app_auth_users ub ON ub.id = i.updated_by
 LEFT JOIN LATERAL (
     SELECT att.id, att.file_name, att.title, att.mime_type
-    FROM latam_v3.invoice_attachments att
+    FROM latam.invoice_attachments att
     WHERE att.app_code = '{{S}}' AND att.invoice_id = i.id
     ORDER BY att.is_primary DESC, att.id
     LIMIT 1
