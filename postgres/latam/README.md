@@ -26,6 +26,7 @@ Everything in this folder is edited directly (the one-shot generator is retired)
 psql "<local conn>" -v ON_ERROR_STOP=1 -f postgres/deploy_schema.sql        # creates / updates schema latam (idempotent)
 psql "<local conn>" -v ON_ERROR_STOP=1 -f postgres/seed/seed.sql             # FRESH db only: apps, users, teams; then run deploy_schema.sql AGAIN (loads workflow reference data)
 psql "<local conn>" -v ON_ERROR_STOP=1 -f postgres/latam/seed/dummy_invoices.sql   # dummy invoices (ids DMY...)
+psql "<local conn>" -v ON_ERROR_STOP=1 -f postgres/latam/seed/reports.sql           # the 267 saved reports (GP / SJO / ROSPBU), insert-only
 psql "<local conn>" -v ON_ERROR_STOP=1 -f postgres/latam/tests/test_latam_app.sql
 ```
 `mapping/` holds snapshots of the design inputs (old->new column map CSV, old latam columns, sheet headers, `latam-column-types.json`). The generators are retired (archived in `shared/archive/latam-generator-retired/`).

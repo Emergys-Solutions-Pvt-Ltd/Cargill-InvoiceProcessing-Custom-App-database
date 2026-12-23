@@ -61,7 +61,7 @@ Schemas: **`latam` only** (renamed from `latam_v3` on 2026-12-18; names carry th
   `docker-init.sh`, `deploy_schema.sql` against Supabase. Every `psql` command needs the user's approval.
 
 ## Commands
-- Fresh DB order: `deploy_schema.sql` -> `seed/seed.sql` (apps, users, teams) -> `deploy_schema.sql` again (loads the workflow reference data that needs the apps) -> `latam/seed/dummy_invoices.sql` -> `latam/tests/test_latam_app.sql`.
+- Fresh DB order: `deploy_schema.sql` -> `seed/seed.sql` (apps, users, teams) -> `deploy_schema.sql` again (loads the workflow reference data that needs the apps) -> `latam/seed/reports.sql` (saved reports) -> `latam/seed/dummy_invoices.sql` -> `latam/tests/test_latam_app.sql`.
 - Deploy (USER runs): `psql "<conn>" -v ON_ERROR_STOP=1 -f postgres/deploy_schema.sql` (sslmode=require; password via PGPASSWORD / ~/.pgpass)
 - Test (local DB only, with approval): `psql "<conn>" -v ON_ERROR_STOP=1 -f postgres/tests/test_integrations.sql`
 
