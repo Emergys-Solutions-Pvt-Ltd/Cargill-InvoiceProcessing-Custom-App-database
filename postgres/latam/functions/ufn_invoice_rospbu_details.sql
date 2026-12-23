@@ -30,7 +30,7 @@ AS $$
                CASE WHEN o9.id IS NULL THEN NULL ELSE jsonb_build_object('id', o9.id, 'name', o9.name) END,
                CASE WHEN o10.id IS NULL THEN NULL ELSE jsonb_build_object('id', o10.id, 'name', o10.name) END
            )::latam.udt_invoice_rospbu_details_result)
-    FROM latam.rospbu_invoices f
+    FROM latam.vw_rospbu_invoices f
     LEFT JOIN latam.app_auth_users bu ON bu.id = f.bu_user_id
     LEFT JOIN latam.app_auth_users cu ON cu.id = f.coding_user_id
     LEFT JOIN latam.app_auth_users ap ON ap.id = f.approver_id

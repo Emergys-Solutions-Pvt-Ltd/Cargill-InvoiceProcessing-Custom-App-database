@@ -38,7 +38,7 @@ AS $$
                'branch_plant',       f.branch_plant,
                'tipo_operacion',     f.tipo_operacion
            )
-    FROM latam.rospbu_invoices f
+    FROM latam.vw_rospbu_invoices f
     LEFT JOIN latam.app_countries c       ON c.id = f.country_id
     LEFT JOIN latam.app_business_units bu ON bu.id = f.business_unit_id
     LEFT JOIN latam.sjo_erp_systems e     ON e.id = f.erp_system_id

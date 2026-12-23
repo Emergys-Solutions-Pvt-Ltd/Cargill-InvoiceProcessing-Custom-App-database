@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_attachment_set_storage.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- Only moves a row that is still where the caller expects it, so concurrent / repeated migrations
 -- cannot overwrite each other. Response: rows_affected 0 = already moved or not found.
 CREATE OR REPLACE FUNCTION latam.usp_rospbu_attachment_set_storage(

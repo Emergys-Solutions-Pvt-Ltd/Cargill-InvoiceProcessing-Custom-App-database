@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_list.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_sjo_invoice_list - SJO Invoices grid for one module (newest reception date first)
 -- Request:  p_module_id (from usp_app_module_get_by_slug), p_search (invoice id, vendor,
@@ -35,7 +35,7 @@ BEGIN
                count(*) OVER ()::integer                                     AS total
         FROM latam.vw_sjo_invoice_summary v
 
-        JOIN latam.sjo_invoices f ON f.id = v.id
+        JOIN latam.vw_sjo_invoices f ON f.id = v.id
 
         WHERE v.module_id = p_module_id
           AND (coalesce(p_status, 'ALL') = 'ALL' OR v.status = p_status)

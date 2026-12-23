@@ -152,7 +152,7 @@ BEGIN
 
     -- source rows of the module
     IF v_type = 'INVOICES' THEN
-        from_sql := format('FROM latam.%1$I v JOIN latam.%2$I i ON i.id = v.id', 'vw_' || v_schema || '_invoice_summary', v_schema || '_invoices');
+        from_sql := format('FROM latam.%1$I v JOIN latam.%2$I i ON i.id = v.id', 'vw_' || v_schema || '_invoice_summary', 'vw_' || v_schema || '_invoices');
         v_where := ARRAY[format('v.module_id = %L', p_module_id)];
     ELSIF v_type = 'INVOICE_HISTORY' THEN
         from_sql := format('FROM latam.app_invoice_audit_log h'
@@ -160,19 +160,19 @@ BEGIN
             ' JOIN latam.%2$I i ON i.id = h.invoice_id'
             ' LEFT JOIN latam.app_auth_users hu ON hu.id = h.actor_user_id'
             ' LEFT JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(h.changes) = ''array'' THEN h.changes END) c(chg) ON true',
-            'vw_' || v_schema || '_invoice_summary', v_schema || '_invoices');
+            'vw_' || v_schema || '_invoice_summary', 'vw_' || v_schema || '_invoices');
         v_where := ARRAY[format('h.app_schema = %L', v_schema), format('v.module_id = %L', p_module_id)];
     ELSIF v_type = 'GP_PO_LINES' THEN
-        from_sql := 'FROM latam.gpp_po_numbers p'
+        from_sql := 'FROM latam.vw_gpp_po_numbers p'
             ' LEFT JOIN latam.vw_gpp_invoice_summary v ON v.id = p.invoice_id'
-            ' LEFT JOIN latam.gpp_invoices i ON i.id = p.invoice_id'
+            ' LEFT JOIN latam.vw_gpp_invoices i ON i.id = p.invoice_id'
             ' LEFT JOIN latam.app_auth_users pcu ON pcu.id = p.created_by'
             ' LEFT JOIN latam.app_auth_users puu ON puu.id = p.updated_by';
         v_where := ARRAY[format('(v.module_id = %L OR p.invoice_id IS NULL)', p_module_id)];
     ELSE
-        from_sql := 'FROM latam.gpp_po_imputations m'
+        from_sql := 'FROM latam.vw_gpp_po_imputations m'
             ' LEFT JOIN latam.vw_gpp_invoice_summary v ON v.id = m.invoice_id'
-            ' LEFT JOIN latam.gpp_invoices i ON i.id = m.invoice_id'
+            ' LEFT JOIN latam.vw_gpp_invoices i ON i.id = m.invoice_id'
             ' LEFT JOIN latam.app_auth_users mcu ON mcu.id = m.created_by'
             ' LEFT JOIN latam.app_auth_users muu ON muu.id = m.updated_by';
         v_where := ARRAY[format('(v.module_id = %L OR m.invoice_id IS NULL)', p_module_id)];

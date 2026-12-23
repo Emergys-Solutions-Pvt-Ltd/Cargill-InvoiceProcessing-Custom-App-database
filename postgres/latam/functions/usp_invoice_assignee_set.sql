@@ -40,7 +40,7 @@ BEGIN
 
     IF v_role.assignee_source = 'ASSIGNED_USER' THEN
         EXECUTE format('UPDATE latam.%I SET assigned_user_id = $1, updated_by = $2, updated_at = now(), row_version = row_version + 1 WHERE id = $3',
-                       v_app.db_schema || '_invoices')
+                       'vw_' || v_app.db_schema || '_invoices')
             USING p_assignee_user_id, p_user_id, p_invoice_id;
     ELSIF p_assignee_user_id IS NULL THEN
         DELETE FROM latam.app_invoice_assignees WHERE application_id = v_app.id AND invoice_id = p_invoice_id AND role_id = v_role.id;

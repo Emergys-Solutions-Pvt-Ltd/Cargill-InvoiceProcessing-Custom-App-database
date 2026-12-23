@@ -1,5 +1,5 @@
 -- =====================================================================
--- latam.usp_invoice_sjo_fields_save - Invoice Details "Save" of the SJO fields (columns of latam.sjo_invoices)
+-- latam.usp_invoice_sjo_fields_save - Invoice Details "Save" of the SJO fields (columns of latam.vw_sjo_invoices)
 -- Request:  p_invoice_code, p_updated_by (user id), the SJO fields. Country, BU, ERP and
 --           ID Fiscal are required; A.B. Number / A.B. Name are optional (blank = NULL).
 -- Response: latam.udt_row_count_result
@@ -26,7 +26,7 @@ DECLARE
     v_invoice_id    uuid;
     v_rows          integer;
 BEGIN
-    SELECT i.id INTO v_invoice_id FROM latam.sjo_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_invoice_id FROM latam.vw_sjo_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
@@ -45,7 +45,7 @@ BEGIN
         RAISE EXCEPTION 'Selected ERP does not exist or is inactive.' USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE latam.sjo_invoices SET
+    UPDATE latam.vw_sjo_invoices SET
         country_id       = p_country_id,
         business_unit_id = p_business_unit_id,
         erp_system_id    = p_erp_system_id,

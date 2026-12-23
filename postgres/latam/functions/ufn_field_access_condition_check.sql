@@ -54,7 +54,7 @@ BEGIN
             END IF;
             FOR v_col IN SELECT jsonb_array_elements_text(v_val) LOOP
                 IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                               WHERE table_schema = 'latam' AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
+                               WHERE table_schema = 'latam' AND table_name = 'vw_' || v_schema || '_invoices' AND column_name = v_col) THEN
                     RETURN format('Condition "%s": unknown invoice column %s.', v_key, v_col);
                 END IF;
             END LOOP;
@@ -64,7 +64,7 @@ BEGIN
             END IF;
             FOR v_col IN SELECT jsonb_object_keys(v_val) LOOP
                 IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                               WHERE table_schema = 'latam' AND table_name = v_schema || '_invoices' AND column_name = v_col) THEN
+                               WHERE table_schema = 'latam' AND table_name = 'vw_' || v_schema || '_invoices' AND column_name = v_col) THEN
                     RETURN format('Condition "fieldIn": unknown invoice column %s.', v_col);
                 END IF;
                 IF jsonb_typeof(v_val -> v_col) <> 'array' OR jsonb_array_length(v_val -> v_col) = 0 THEN

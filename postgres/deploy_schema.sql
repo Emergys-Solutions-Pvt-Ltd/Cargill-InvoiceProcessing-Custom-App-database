@@ -10,7 +10,8 @@
 -- Everything lives in ONE schema, latam (single-schema design). Names carry the module / app prefix:
 --   app_*        shared tables / functions (apps, teams, master data, workflow, integrations, ...)
 --   app_auth_*   users, user applications, usp_user_*   (sign-in, User Access Management)
---   gpp_*  sjo_*  rospbu_*   per-app tables and usp_<app>_* / vw_<app>_* / udt_<app>_* objects
+--   gp_* ros_* rospbu_* sjo_* sf_*   Salesforce sheet tables (the invoice data, column names = Excel headers); *_invoice_app = app companions;
+--   usp_gpp/sjo/rospbu_* / vw_* / udt_* objects read and write them (the app API names are unchanged)
 --   report_*, invoice_views, usp_report_*, usp_invoice_view_*   report builder and saved list views
 -- The files mirror the Postgres catalog: latam/{extensions,types,tables,views,materialized_views,functions,trigger_functions,
 -- triggers,sequences}/ (FLAT, one object per file, file name = object name); reference data in seed/.
@@ -62,25 +63,39 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA latam REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC
 \ir latam/tables/app_integration_audit_log.sql
 \ir latam/tables/sjo_erp_systems.sql
 
--- ---- Invoices: one set of tables per app (generated from tools/templates by
--- tools/generate-app-invoice-sql.cjs); invoice ids are unique per app ----
-\ir latam/tables/gpp_invoices.sql
-\ir latam/tables/gpp_invoice_line_items.sql
-\ir latam/tables/gpp_invoice_source_emails.sql
-\ir latam/tables/gpp_invoice_external_refs.sql
--- ONE attachments table for all apps (app_code)
+-- ---- Salesforce sheet tables (the invoice data: GP, ROSPBU, SJO + shared sf_* / CUIT lookups); columns = the Excel sheet headers ----
+\ir latam/tables/sf_user.sql
+\ir latam/tables/sf_profile.sql
+\ir latam/tables/sf_group.sql
+\ir latam/tables/sf_group_member.sql
+\ir latam/tables/sf_permission_set.sql
+\ir latam/tables/sf_permission_set_assignment.sql
+\ir latam/tables/sf_report.sql
+\ir latam/tables/sf_email_template.sql
+\ir latam/tables/sf_document.sql
+\ir latam/tables/sf_attachment.sql
+\ir latam/tables/ros_cuit.sql
+\ir latam/tables/rospbu_cuit.sql
+\ir latam/tables/sjo_cuit.sql
+\ir latam/tables/gp_invoice.sql
+\ir latam/tables/gp_rejected_invoice.sql
+\ir latam/tables/gp_ccpp.sql
+\ir latam/tables/gp_code_of_imputation.sql
+\ir latam/tables/gp_country_station_branch_plant_mapping.sql
+\ir latam/tables/gp_pending_matrix.sql
+\ir latam/tables/gp_po_entry_imputation_table.sql
+\ir latam/tables/gp_po_number.sql
+\ir latam/tables/rospbu_invoice.sql
+\ir latam/tables/rospbu_invoice__history.sql
+\ir latam/tables/rospbu_code_table.sql
+\ir latam/tables/rospbu_configuration_data.sql
+\ir latam/tables/sjo_invoice.sql
+\ir latam/tables/sjo_invoice__history.sql
+\ir latam/tables/sjo_invoice_custom_history.sql
+\ir latam/tables/sjo_code_table.sql
+\ir latam/tables/sjo_configuration_data.sql
+-- ---- ONE attachments table for all apps (app_code) ----
 \ir latam/tables/invoice_attachments.sql
-\ir latam/tables/gpp_po_numbers.sql
-\ir latam/tables/gpp_po_imputations.sql
-\ir latam/tables/sjo_invoices.sql
-\ir latam/tables/sjo_invoice_line_items.sql
-\ir latam/tables/sjo_invoice_source_emails.sql
-\ir latam/tables/sjo_invoice_external_refs.sql
-\ir latam/tables/rospbu_invoices.sql
-\ir latam/tables/rospbu_invoice_line_items.sql
-\ir latam/tables/rospbu_invoice_source_emails.sql
-\ir latam/tables/rospbu_invoice_external_refs.sql
-\ir latam/tables/gpp_invoice_ccpps.sql
 \ir latam/tables/app_invoice_audit_log.sql
 
 -- ---- Reports tab and invoice list views (schema "LATAM_V2") ----
@@ -101,6 +116,11 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA latam REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC
 \ir latam/tables/app_mailboxes.sql
 \ir latam/tables/app_mailbox_emails.sql
 \ir latam/tables/app_mailbox_email_attachments.sql
+
+-- ---- App companions of the invoice sheet tables (app invoice id, row_version, team / assignee, source e-mail, ERP reference) ----
+\ir latam/tables/gp_invoice_app.sql
+\ir latam/tables/sjo_invoice_app.sql
+\ir latam/tables/rospbu_invoice_app.sql
 
 
 -- ---- Workflow configuration and status engine (phase 1) ----
@@ -222,6 +242,9 @@ END $$;
 \ir latam/types/udt_invoice_transition_result.sql
 \ir latam/types/udt_field_access_result.sql
 \ir latam/types/udt_invoice_status_history_result.sql
+
+-- ---- Lookup helpers, audit writer, compatibility views over the Salesforce sheet tables ----
+\ir latam/functions/_compat_all.sql
 
 -- ---- Helper functions & views ----
 \ir latam/functions/ufn_like_contains.sql
@@ -459,14 +482,14 @@ END $$;
 \ir latam/functions/usp_invoice_view_update.sql
 \ir latam/functions/usp_invoice_view_delete.sql
 \ir latam/functions/usp_invoice_view_run.sql
--- audit triggers last: dropped with ufn_invoice_audit_trigger (CASCADE) on every run, recreated here
-\ir latam/triggers/trg_gpp_invoices_audit.sql
-\ir latam/triggers/trg_sjo_invoices_audit.sql
-\ir latam/triggers/trg_rospbu_invoices_audit.sql
 
 
 
 
+
+-- ---- Companion fill triggers on the sheet tables, then fill companions for rows loaded before ----
+\ir latam/triggers/trg_latam_companions.sql
+SELECT latam.ufn_invoice_companion_backfill();
 
 COMMIT;
 

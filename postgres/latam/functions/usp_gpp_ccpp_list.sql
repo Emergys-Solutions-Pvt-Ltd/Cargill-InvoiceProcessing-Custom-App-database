@@ -12,7 +12,7 @@ AS $$
 DECLARE
     v_invoice_id uuid;
 BEGIN
-    SELECT i.id INTO v_invoice_id FROM latam.gpp_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_invoice_id FROM latam.vw_gpp_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
@@ -28,7 +28,7 @@ BEGIN
                c.origin_destination_drei, c.owner_legacy_id, c.praclo, c.praptd, c.prdgl, c.province,
                c.pruorg, c.suss, c.tax_area, c.order_type, c.receipt_type, c.take_line, c.unique_ccpp,
                c.user_legacy_id, c.fiscal_zone
-        FROM latam.gpp_invoice_ccpps c
+        FROM latam.vw_gpp_invoice_ccpps c
         LEFT JOIN latam.app_auth_users ccb ON ccb.id = c.created_by
         LEFT JOIN latam.app_auth_users cub ON cub.id = c.updated_by
         WHERE c.invoice_id = v_invoice_id

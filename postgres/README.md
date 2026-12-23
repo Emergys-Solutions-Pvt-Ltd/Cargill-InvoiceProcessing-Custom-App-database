@@ -1,5 +1,7 @@
 # PostgreSQL schema (Supabase)
 
+> **2026-12-23: the invoice tables described below (`gpp_invoices`, `sjo_invoices`, `rospbu_invoices`, their child tables, `gpp_po_*`, `gpp_invoice_ccpps`) no longer exist as tables.** The invoice data now lives in Salesforce-shaped sheet tables (`gp_invoice`, `sjo_invoice`, `rospbu_invoice`, `sf_*`, ...) with `*_invoice_app` companions; the old names remain as read/write **views** (`vw_gpp_invoices` ...) and the `usp_*` API is unchanged. See `postgres/latam/README.md`. The rest of this file is the older design description and is only partly current.
+
 > **Single schema `latam`** (named `latam_v3` until 2026-12-18): everything lives in ONE schema, **`latam`**. The old schemas (`app`, `app_auth`, `gpp`, `sjo`, `rospbu`, `"LATAM_V2"`) are
 > not created or changed by `deploy_schema.sql` any more; they stay in the database untouched, side by side, until the team drops them.
 > The table below describes the repo folders; the names in `latam` carry the old schema as a prefix:

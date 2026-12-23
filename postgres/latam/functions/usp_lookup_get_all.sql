@@ -5,14 +5,21 @@
 --           stations / teams = latam.udt_lookup_value_result[],
 --           statuses = latam.udt_master_data_option_result[] (active, in workflow order)
 -- =====================================================================
-CREATE OR REPLACE FUNCTION latam.usp_lookup_get_all()
+-- latam: p_app (application code or db schema: GP / gpp, sjo, rospbu) = vendors of that app only; NULL = all apps
+-- (user decisions 2026-12-22: vendors per app; GP vendors = ros_cuit).
+CREATE OR REPLACE FUNCTION latam.usp_lookup_get_all(p_app text DEFAULT NULL)
 RETURNS latam.udt_lookups_result
 LANGUAGE sql
 STABLE
 AS $$
     SELECT
         coalesce((SELECT jsonb_agg(to_jsonb(ROW(v.id, v.legal_name, v.cuit)::latam.udt_vendor_result) ORDER BY v.legal_name)
-                  FROM latam.app_vendors v WHERE v.is_active), '[]'::jsonb),
+                  FROM (SELECT * FROM latam.vw_gpp_vendors WHERE p_app IS NULL OR lower(p_app) IN ('gp', 'gpp')
+                        UNION ALL
+                        SELECT * FROM latam.vw_sjo_vendors WHERE p_app IS NULL OR lower(p_app) = 'sjo'
+                        UNION ALL
+                        SELECT * FROM latam.vw_rospbu_vendors WHERE p_app IS NULL OR lower(p_app) = 'rospbu') v
+                  WHERE v.is_active), '[]'::jsonb),
         coalesce((SELECT jsonb_agg(to_jsonb(ROW(s.display_name, s.rn)::latam.udt_lookup_value_result) ORDER BY s.rn)
                   FROM (SELECT display_name, (row_number() OVER (ORDER BY display_name))::integer AS rn
                         FROM latam.app_country_stations) s), '[]'::jsonb),

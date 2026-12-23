@@ -1,11 +1,11 @@
 -- =====================================================================
 -- latam.usp_gpp_ccpp_save - GP Invoice Detail "CCPP" tab: add (p_id NULL) or update one CCPP row
 -- Request:  p_invoice_code, p_user_id (acting user: sets created_by on insert, updated_by always),
---           p_product, p_status (required, match latam.gpp_invoice_ccpps), everything else optional -
---           the legacy Salesforce "GP CCPP" fields, named/typed as in latam.gpp_invoice_ccpps'
+--           p_product, p_status (optional on latam: no Salesforce column yet, not stored), everything else optional -
+--           the legacy Salesforce "GP CCPP" fields, named/typed as in latam.vw_gpp_invoice_ccpps'
 --           UPGRADES section (../shared/handoffs/database.md, 2026-11-02).
 -- Response: latam.udt_gpp_ccpp_result (the saved row)
--- Errors:   CA400 missing product/status, unknown acting user
+-- Errors:   CA400 unknown acting user
 --           CA404 invoice not found, or (on update) CCPP row not found / belongs to another invoice
 -- =====================================================================
 CREATE OR REPLACE FUNCTION latam.usp_gpp_ccpp_save(
@@ -82,23 +82,18 @@ DECLARE
     v_id            uuid;
     v_result        latam.udt_gpp_ccpp_result;
 BEGIN
-    SELECT i.id INTO v_invoice_id FROM latam.gpp_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_invoice_id FROM latam.vw_gpp_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM latam.app_auth_users WHERE id = p_user_id) THEN
         RAISE EXCEPTION 'Acting user not found.' USING ERRCODE = 'CA400';
     END IF;
-    IF v_product IS NULL THEN
-        RAISE EXCEPTION 'Product is required.' USING ERRCODE = 'CA400';
-    END IF;
-    IF v_status IS NULL THEN
-        RAISE EXCEPTION 'Status is required.' USING ERRCODE = 'CA400';
-    END IF;
+    -- latam: product / status are optional (H-OR-DB-016)
 
     BEGIN
         IF p_id IS NULL THEN
-            INSERT INTO latam.gpp_invoice_ccpps (
+            INSERT INTO latam.vw_gpp_invoice_ccpps (
                 invoice_id, product, legal_doc_issuer, status, value, km, tons, unit_rate, km_fc, tons_fc,
                 third_jurisdiction, ab, aux, bp, closed_quantity, pending_quantity, total_quantity,
                 cc, cia, withholding_code, withholding_concept, matching, created_by, updated_by,
@@ -121,7 +116,7 @@ BEGIN
             )
             RETURNING id INTO v_id;
         ELSE
-            UPDATE latam.gpp_invoice_ccpps SET
+            UPDATE latam.vw_gpp_invoice_ccpps SET
                 product = v_product, legal_doc_issuer = nullif(btrim(p_legal_doc_issuer), ''), status = v_status,
                 value = p_value, km = p_km, tons = p_tons, unit_rate = p_unit_rate, km_fc = p_km_fc, tons_fc = p_tons_fc,
                 third_jurisdiction = p_third_jurisdiction, ab = p_ab, aux = p_aux, bp = p_bp,
@@ -162,7 +157,7 @@ BEGIN
            c.pruorg, c.suss, c.tax_area, c.order_type, c.receipt_type, c.take_line, c.unique_ccpp,
            c.user_legacy_id, c.fiscal_zone
     INTO v_result
-    FROM latam.gpp_invoice_ccpps c
+    FROM latam.vw_gpp_invoice_ccpps c
     LEFT JOIN latam.app_auth_users ccb ON ccb.id = c.created_by
     LEFT JOIN latam.app_auth_users cub ON cub.id = c.updated_by
     WHERE c.id = v_id;

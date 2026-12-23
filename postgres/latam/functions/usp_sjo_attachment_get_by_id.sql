@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_attachment_get_by_id.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 CREATE OR REPLACE FUNCTION latam.usp_sjo_attachment_get_by_id(p_attachment_id uuid)
 RETURNS SETOF latam.udt_attachment_result
 LANGUAGE sql

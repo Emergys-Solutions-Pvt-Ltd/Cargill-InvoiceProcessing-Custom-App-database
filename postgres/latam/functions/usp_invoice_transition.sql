@@ -53,7 +53,7 @@ BEGIN
         RAISE EXCEPTION 'The invoice version is required.' USING ERRCODE = 'CA400';
     END IF;
     PERFORM set_config('app.user_id', p_user_id::text, true);
-    v_table   := v_app.db_schema || '_invoices';
+    v_table   := 'vw_' || v_app.db_schema || '_invoices';
     v_invoice := latam.ufn_workflow_invoice_get(v_app, p_invoice_id, true);
     v_has_stage := v_invoice ? 'stage';
 

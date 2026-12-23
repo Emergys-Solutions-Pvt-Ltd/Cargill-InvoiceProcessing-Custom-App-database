@@ -28,7 +28,7 @@ BEGIN
         EXECUTE format('UPDATE latam.%I SET integration_id = NULL, profile_id = NULL,
                                first_job_id = NULL, last_job_id = NULL
                         WHERE integration_id = $1
-                           OR profile_id IN (SELECT id FROM latam.app_integration_profiles WHERE integration_id = $1)', v_schema || '_invoice_external_refs')
+                           OR profile_id IN (SELECT id FROM latam.app_integration_profiles WHERE integration_id = $1)', 'vw_' || v_schema || '_invoice_external_refs')
             USING p_integration_id;
     END LOOP;
 

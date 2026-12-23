@@ -1,0 +1,31 @@
+-- latam.sjo_cuit - Salesforce sheet table (columns = the Excel sheet headers, typed per the Salesforce metadata). Loaded from Salesforce; read and written by the app through latam.vw_* views and usp_* functions.
+-- Depends on: nothing
+CREATE TABLE IF NOT EXISTS latam.sjo_cuit (
+    id character varying(18) NOT NULL,
+    ownerid character varying(18),
+    isdeleted boolean,
+    name character varying(80),
+    createddate timestamp(0) with time zone,
+    createdbyid character varying(18),
+    lastmodifieddate timestamp(0) with time zone,
+    lastmodifiedbyid character varying(18),
+    systemmodstamp timestamp(0) with time zone,
+    lastactivitydate date,
+    lastvieweddate timestamp(0) with time zone,
+    lastreferenceddate timestamp(0) with time zone,
+    sjo_ab_name__c character varying(255),
+    sjo_ab_number__c character varying(50),
+    sjo_inst_pago_cuit__c numeric(18,2),
+    sjo_inst_de_pago__c character varying(255),
+    sjo_move_to_processing_for_soe__c boolean,
+    sjo_payment_term__c character varying(255),
+    sjo_plazo_de_pago_cuit__c numeric(18,0),
+    sjo_vendor_name__c character varying(255),
+    sjo_bu__c character varying(255),
+    sjo_concatenated__c character varying(255),
+    sjo_pais__c character varying(255),
+    sjo_urgente__c boolean,
+    sjo_is_new_cuit__c boolean,
+    sjo_comment__c character varying(255),
+    CONSTRAINT sjo_cuit_pkey PRIMARY KEY (id)
+);

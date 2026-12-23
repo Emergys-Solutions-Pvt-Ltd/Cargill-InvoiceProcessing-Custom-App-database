@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/types/udt_{{S}}_invoice_detail_result.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.udt_rospbu_invoice_detail_result - RESPONSE type: ROSPBU Invoice Detail screen in one row
 -- Returned by: latam.usp_rospbu_invoice_get_by_code (no row when the invoice does not exist)

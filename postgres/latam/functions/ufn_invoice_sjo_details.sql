@@ -20,7 +20,7 @@ AS $$
                CASE WHEN ap.id IS NULL THEN NULL ELSE jsonb_build_object('id', ap.id, 'name', ap.name) END,
                CASE WHEN ofa.id IS NULL THEN NULL ELSE jsonb_build_object('id', ofa.id, 'name', ofa.name) END
            )::latam.udt_invoice_sjo_details_result)
-    FROM latam.sjo_invoices f
+    FROM latam.vw_sjo_invoices f
     LEFT JOIN latam.app_auth_users bu  ON bu.id  = f.bu_user_id
     LEFT JOIN latam.app_auth_users cu  ON cu.id  = f.coding_user_id
     LEFT JOIN latam.app_auth_users ap  ON ap.id  = f.approver_id

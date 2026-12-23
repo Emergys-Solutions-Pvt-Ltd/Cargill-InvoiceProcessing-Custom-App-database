@@ -1,0 +1,5009 @@
+{
+"latam_v3.app_applications": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"name",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"description",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"db_schema",
+"character varying(63)",
+"character varying(63)"
+]
+],
+"latam_v3.app_workflow_roles": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"code",
+"character varying(40)",
+"character varying(40) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"role_kind",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"assignee_source",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"precedence",
+"integer",
+"integer DEFAULT 100 NOT NULL"
+],
+[
+"inherits_owner_team_rules",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.app_application_processes": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"process_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.app_application_teams": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"team_type",
+"character varying(20)",
+"character varying(20) DEFAULT 'WORK'::character varying NOT NULL"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.app_auth_user_applications": [
+[
+"user_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"assigned_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_auth_users": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"username",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"email",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"name",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"role",
+"character varying(20)",
+"character varying(20) DEFAULT 'User'::character varying NOT NULL"
+],
+[
+"status",
+"character varying(20)",
+"character varying(20) DEFAULT 'Active'::character varying NOT NULL"
+],
+[
+"auth_provider",
+"character varying(20)",
+"character varying(20) DEFAULT 'LOCAL'::character varying NOT NULL"
+],
+[
+"password_hash",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"last_login_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"preferences",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+]
+],
+"latam_v3.app_business_units": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_cities": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"state_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_countries": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_country_stations": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"country_code",
+"character(3)",
+"character(3) NOT NULL"
+],
+[
+"station_name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"display_name",
+"character varying(160)",
+"character varying(160) GENERATED ALWAYS AS ((((country_code)::text || ' - '::text) || (station_name)::text)) STORED"
+]
+],
+"latam_v3.app_field_access_fields": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"screen",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"ui_field_id",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"field_key",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"label",
+"character varying(200)",
+"character varying(200)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_field_access_rules": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"screen",
+"character varying(50)",
+"character varying(50) DEFAULT 'invoice_details'::character varying NOT NULL"
+],
+[
+"field_key",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"role_id",
+"uuid",
+"uuid"
+],
+[
+"state_id",
+"uuid",
+"uuid"
+],
+[
+"access",
+"character varying(10)",
+"character varying(10) NOT NULL"
+],
+[
+"source_ref",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"condition",
+"jsonb",
+"jsonb"
+],
+[
+"source",
+"character varying(20)",
+"character varying(20) DEFAULT 'admin'::character varying NOT NULL"
+],
+[
+"source_note",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"is_provisional",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+]
+],
+"latam_v3.app_field_access_screens": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"screen",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"default_access",
+"character varying(10)",
+"character varying(10) NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_integration_audit_log": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid"
+],
+[
+"actor_user_id",
+"uuid",
+"uuid"
+],
+[
+"action",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"details",
+"jsonb",
+"jsonb"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_integration_profiles": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"name",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"settings",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"key_fields",
+"jsonb",
+"jsonb DEFAULT '[]'::jsonb NOT NULL"
+],
+[
+"invoice_code_template",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"field_mapping",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"cancellation_rule",
+"jsonb",
+"jsonb"
+],
+[
+"default_status",
+"character varying(20)",
+"character varying(20) DEFAULT 'Pending'::character varying NOT NULL"
+],
+[
+"initial_from",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"watermark",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"watermark_updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_integration_sync_errors": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"job_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"profile_id",
+"uuid",
+"uuid"
+],
+[
+"stage",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"external_key",
+"character varying(200)",
+"character varying(200)"
+],
+[
+"message",
+"character varying(2000)",
+"character varying(2000) NOT NULL"
+],
+[
+"details",
+"jsonb",
+"jsonb"
+],
+[
+"created_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_integration_sync_jobs": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"trigger_type",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"requested_by",
+"uuid",
+"uuid"
+],
+[
+"status",
+"character varying(30)",
+"character varying(30) DEFAULT 'queued'::character varying NOT NULL"
+],
+[
+"attempt",
+"integer",
+"integer DEFAULT 1 NOT NULL"
+],
+[
+"max_attempts",
+"integer",
+"integer DEFAULT 3 NOT NULL"
+],
+[
+"retry_of_job_id",
+"uuid",
+"uuid"
+],
+[
+"run_after",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone DEFAULT now() NOT NULL"
+],
+[
+"started_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"finished_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"heartbeat_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"worker_id",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"cancel_requested",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"records_fetched",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"records_created",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"records_updated",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"records_unchanged",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"records_rejected",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"records_failed",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"pages_processed",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"profile_stats",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"error_summary",
+"character varying(2000)",
+"character varying(2000)"
+],
+[
+"created_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_integrations": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"provider_type",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"environment",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"source_system",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"connection",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"auth_type",
+"character varying(50)",
+"character varying(50) DEFAULT 'none'::character varying NOT NULL"
+],
+[
+"auth_settings",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"secret_ciphertext",
+"text",
+"text"
+],
+[
+"secret_updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"schedule",
+"jsonb",
+"jsonb DEFAULT '{\"mode\": \"interval\", \"timezone\": \"UTC\", \"intervalMinutes\": 60}'::jsonb NOT NULL"
+],
+[
+"auto_sync_enabled",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"retry_policy",
+"jsonb",
+"jsonb DEFAULT '{\"maxAttempts\": 3, \"maxDelaySeconds\": 3600, \"baseDelaySeconds\": 60}'::jsonb NOT NULL"
+],
+[
+"next_run_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"last_attempt_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"last_success_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"last_status",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"last_job_id",
+"uuid",
+"uuid"
+],
+[
+"version",
+"integer",
+"integer DEFAULT 1 NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_invoice_assignees": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"role_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"user_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.app_invoice_audit_log": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"event_seq",
+"bigint",
+"bigint NOT NULL"
+],
+[
+"app_schema",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"invoice_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"action",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"changes",
+"jsonb",
+"jsonb"
+],
+[
+"actor_user_id",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_invoice_status_history": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"invoice_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"from_status",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"to_status",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"from_stage",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"to_stage",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"from_team_id",
+"uuid",
+"uuid"
+],
+[
+"to_team_id",
+"uuid",
+"uuid"
+],
+[
+"transition_id",
+"uuid",
+"uuid"
+],
+[
+"action_kind",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"acting_role",
+"character varying(40)",
+"character varying(40)"
+],
+[
+"actor_user_id",
+"uuid",
+"uuid"
+],
+[
+"comment",
+"character varying(2000)",
+"character varying(2000)"
+],
+[
+"payload",
+"jsonb",
+"jsonb"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_mailbox_email_attachments": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"mailbox_email_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"graph_attachment_id",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"file_name",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"mime_type",
+"character varying(100)",
+"character varying(100) DEFAULT 'application/pdf'::character varying NOT NULL"
+],
+[
+"size_bytes",
+"bigint",
+"bigint NOT NULL"
+],
+[
+"storage_path",
+"character varying(500)",
+"character varying(500) NOT NULL"
+],
+[
+"is_inline",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"storage_provider",
+"character varying(20)",
+"character varying(20) DEFAULT 'local'::character varying NOT NULL"
+],
+[
+"storage_bucket",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"content_sha256",
+"character(64)",
+"character(64)"
+],
+[
+"storage_etag",
+"character varying(200)",
+"character varying(200)"
+]
+],
+"latam_v3.app_mailbox_emails": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"mailbox_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"graph_message_id",
+"character varying(500)",
+"character varying(500) NOT NULL"
+],
+[
+"internet_message_id",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"from_name",
+"character varying(150)",
+"character varying(150)"
+],
+[
+"from_address",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"to_addresses",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"cc_addresses",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"subject",
+"character varying(500)",
+"character varying(500) DEFAULT ''::character varying NOT NULL"
+],
+[
+"body_text",
+"text",
+"text"
+],
+[
+"received_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone NOT NULL"
+],
+[
+"has_attachments",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"status",
+"character varying(20)",
+"character varying(20) DEFAULT 'New'::character varying NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid"
+],
+[
+"status_note",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"attachments_saved_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+]
+],
+"latam_v3.app_mailboxes": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"address",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"folder",
+"character varying(255)",
+"character varying(255) DEFAULT 'inbox'::character varying NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"delta_link",
+"text",
+"text"
+],
+[
+"last_polled_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"last_error",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_master_data_entities": [
+[
+"entity",
+"character varying(40)",
+"character varying(40) NOT NULL"
+],
+[
+"table_name",
+"character varying(63)",
+"character varying(63) NOT NULL"
+],
+[
+"label",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"parent_entity",
+"character varying(40)",
+"character varying(40)"
+],
+[
+"parent_column",
+"character varying(63)",
+"character varying(63)"
+],
+[
+"code_required",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"has_color",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"schema_name",
+"character varying(63)",
+"character varying(63) DEFAULT 'latam_v3'::character varying NOT NULL"
+]
+],
+"latam_v3.app_modules": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"slug",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"invoice_prefix",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+]
+],
+"latam_v3.app_processes": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_settings": [
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"enable_notifications",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"max_invoices_limit",
+"integer",
+"integer DEFAULT 100 NOT NULL"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_states": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"country_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_statuses": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"color",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_team_members": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"user_id",
+"uuid",
+"uuid"
+],
+[
+"name",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"email",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"alias",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_teams": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_vendors": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"legal_name",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"cuit",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_workflow_config_audit": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid"
+],
+[
+"table_name",
+"character varying(63)",
+"character varying(63) NOT NULL"
+],
+[
+"row_id",
+"uuid",
+"uuid"
+],
+[
+"action",
+"character(1)",
+"character(1) NOT NULL"
+],
+[
+"old_row",
+"jsonb",
+"jsonb"
+],
+[
+"new_row",
+"jsonb",
+"jsonb"
+],
+[
+"actor_user_id",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_workflow_guards": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(40)",
+"character varying(40) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"payload_key",
+"character varying(63)",
+"character varying(63)"
+],
+[
+"column_name",
+"character varying(63)",
+"character varying(63)"
+],
+[
+"check_kind",
+"character varying(10)",
+"character varying(10) NOT NULL"
+],
+[
+"expected_value",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_workflow_settings": [
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"access_version",
+"bigint",
+"bigint DEFAULT 1 NOT NULL"
+],
+[
+"always_offer_current_status",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.app_workflow_states": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"status_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"kind",
+"character varying(10)",
+"character varying(10) DEFAULT 'STATUS'::character varying NOT NULL"
+],
+[
+"is_initial",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_closed",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"default_owner_team_id",
+"uuid",
+"uuid"
+],
+[
+"color",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.app_workflow_transitions": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"actor_role_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"from_state_id",
+"uuid",
+"uuid"
+],
+[
+"process_id",
+"uuid",
+"uuid"
+],
+[
+"path",
+"character varying(10)",
+"character varying(10)"
+],
+[
+"country_id",
+"uuid",
+"uuid"
+],
+[
+"owner_team_id",
+"uuid",
+"uuid"
+],
+[
+"action_kind",
+"character varying(20)",
+"character varying(20) DEFAULT 'STATUS_CHANGE'::character varying NOT NULL"
+],
+[
+"to_state_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"to_stage_id",
+"uuid",
+"uuid"
+],
+[
+"guard_codes",
+"text[]",
+"text[] DEFAULT '{}'::text[] NOT NULL"
+],
+[
+"next_owner_team_id",
+"uuid",
+"uuid"
+],
+[
+"requires_assignee_role_id",
+"uuid",
+"uuid"
+],
+[
+"clears_assignee_role_ids",
+"uuid[]",
+"uuid[] DEFAULT '{}'::uuid[] NOT NULL"
+],
+[
+"set_flags",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"source_ref",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"notes",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"reopens_closed",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+]
+],
+"latam_v3.gpp_invoice_ccpps": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"product",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"legal_doc_issuer",
+"character varying(200)",
+"character varying(200)"
+],
+[
+"status",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"value",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"km",
+"numeric(10,2)",
+"numeric(10,2)"
+],
+[
+"tons",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"unit_rate",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"km_fc",
+"numeric(10,2)",
+"numeric(10,2)"
+],
+[
+"tons_fc",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"third_jurisdiction",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"ab",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"aux",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"bp",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"closed_quantity",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"pending_quantity",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"total_quantity",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"cc",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"cia",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"withholding_code",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"withholding_concept",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"matching",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"account",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"cuit",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"line_description",
+"text",
+"text"
+],
+[
+"receipt_detail",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"status1",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"status2",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"receipt_date",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"gcia",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"name",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"iibb_destination",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"iibb_origin",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"closed_amount",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"line_amount",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"matched_amount",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"pending_amount",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"order_total_amount",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"vat",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"line",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"currency",
+"character varying(10)",
+"character varying(10)"
+],
+[
+"municipality",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"order_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"receipt_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"observation",
+"text",
+"text"
+],
+[
+"origin_destination_drei",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"owner_legacy_id",
+"text",
+"text"
+],
+[
+"praclo",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"praptd",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"prdgl",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"province",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"pruorg",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"suss",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"tax_area",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"order_type",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"receipt_type",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"take_line",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"unique_ccpp",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"user_legacy_id",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"fiscal_zone",
+"character varying(100)",
+"character varying(100)"
+]
+],
+"latam_v3.gpp_invoice_external_refs": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"source_system",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"external_key",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid"
+],
+[
+"profile_id",
+"uuid",
+"uuid"
+],
+[
+"external_doc",
+"jsonb",
+"jsonb"
+],
+[
+"source_changed_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"payload_hash",
+"character(64)",
+"character(64) NOT NULL"
+],
+[
+"source_state",
+"character varying(20)",
+"character varying(20) DEFAULT 'active'::character varying NOT NULL"
+],
+[
+"first_job_id",
+"uuid",
+"uuid"
+],
+[
+"last_job_id",
+"uuid",
+"uuid"
+],
+[
+"first_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"last_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.gpp_invoice_line_items": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"line_no",
+"integer",
+"integer NOT NULL"
+],
+[
+"code",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"quantity",
+"numeric(18,3)",
+"numeric(18,3) NOT NULL"
+],
+[
+"unit_of_measure",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"unit_price",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"discount",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"subtotal",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"vat_rate",
+"numeric(5,2)",
+"numeric(5,2) DEFAULT 21.00 NOT NULL"
+],
+[
+"subtotal_with_vat",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+]
+],
+"latam_v3.gpp_invoice_source_emails": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"message_id",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"from_name",
+"character varying(150)",
+"character varying(150)"
+],
+[
+"from_address",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"to_addresses",
+"character varying(1000)",
+"character varying(1000) NOT NULL"
+],
+[
+"cc_addresses",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"subject",
+"character varying(500)",
+"character varying(500) DEFAULT ''::character varying NOT NULL"
+],
+[
+"body_text",
+"text",
+"text"
+],
+[
+"received_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.gpp_invoices": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"vendor_id",
+"uuid",
+"uuid"
+],
+[
+"station_id",
+"uuid",
+"uuid"
+],
+[
+"invoice_1a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"invoice_2a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"first_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"second_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"invoice_date",
+"date",
+"date"
+],
+[
+"expiry_days",
+"integer",
+"integer"
+],
+[
+"invoice_expiry_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"support_team",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"pre_settlement_number",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"credit_note",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"currency_code",
+"character(3)",
+"character(3) DEFAULT 'ARS'::bpchar NOT NULL"
+],
+[
+"amount",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"invoice_subtotal",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"invoice_subtotal_with_tax",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"status",
+"character varying(60)",
+"character varying(60) DEFAULT 'Pending'::character varying NOT NULL"
+],
+[
+"reception_date",
+"date",
+"date NOT NULL"
+],
+[
+"email_reception_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"process_id",
+"uuid",
+"uuid"
+],
+[
+"origin_city_id",
+"uuid",
+"uuid"
+],
+[
+"destination_city_id",
+"uuid",
+"uuid"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"assigned_user_id",
+"uuid",
+"uuid"
+],
+[
+"claim_number",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"additional_info",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"filenet_id",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"invoice_1a_2a_cancel",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"first_invoice_number_cancel",
+"character varying(5)",
+"character varying(5)"
+],
+[
+"second_invoice_number_cancel",
+"character varying(8)",
+"character varying(8)"
+],
+[
+"ab_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"accounting_register",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"code_of_imputation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"code_of_imputation_str",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"gp_code_of_imputation",
+"text",
+"text"
+],
+[
+"cost_center",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"jde_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"nro_de_o6",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"po_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"x1_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"owner_legacy_id",
+"text",
+"text"
+],
+[
+"user_legacy_id",
+"text",
+"text"
+],
+[
+"ros_cuit_legacy_id",
+"text",
+"text"
+],
+[
+"adjustment_approval",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"branch_plant",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"center",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"code_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"drei",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"adjustment_doc",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"installment_payment",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"invoice_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"order_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"pending_reason",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"reject_reason",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"sub_process",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"producto",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"area",
+"text",
+"text"
+],
+[
+"cbs_observation",
+"text",
+"text"
+],
+[
+"computation_formula",
+"text",
+"text"
+],
+[
+"expense_type",
+"text",
+"text"
+],
+[
+"description",
+"text",
+"text"
+],
+[
+"admin_observation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"approval_observation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"attachment_name_before_change",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"credit_note_comments",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"distribution_type",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"notes",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"observation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"reject_observation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"client_email",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"admin_approved_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"approval_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"cae_expiration_date",
+"date",
+"date"
+],
+[
+"processed_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"rejection_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"due_date_invoice",
+"date",
+"date"
+],
+[
+"cae_number",
+"numeric(15,0)",
+"numeric(15,0)"
+],
+[
+"exchange_rate",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"payment_term",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"cantidad",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"is_boortmal_invoice",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"bu_employee_approver_done",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_distribution",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_downloaded_invoice",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"has_po",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_high_priority",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_invoice_paid",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"need_approval",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"po_attached",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"vip_control_done",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"row_version",
+"integer",
+"integer DEFAULT 1 NOT NULL"
+],
+[
+"stage",
+"character varying(60)",
+"character varying(60)"
+]
+],
+"latam_v3.gpp_po_imputations": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid"
+],
+[
+"description",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"asset_id",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"amount",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"imputation",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"lm_aux",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"observations",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"linked_invoices",
+"text",
+"text"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.gpp_po_numbers": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid"
+],
+[
+"po_number",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"po_count",
+"numeric(16,2)",
+"numeric(16,2)"
+],
+[
+"po_status",
+"character varying(20)",
+"character varying(20) DEFAULT 'Added'::character varying NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.invoice_attachments": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"app_code",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"file_name",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"title",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"category",
+"character varying(50)",
+"character varying(50) NOT NULL"
+],
+[
+"mime_type",
+"character varying(100)",
+"character varying(100) DEFAULT 'application/pdf'::character varying NOT NULL"
+],
+[
+"size_bytes",
+"bigint",
+"bigint"
+],
+[
+"storage_path",
+"character varying(500)",
+"character varying(500) NOT NULL"
+],
+[
+"is_primary",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"uploaded_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"source_email_id",
+"uuid",
+"uuid"
+],
+[
+"storage_provider",
+"character varying(20)",
+"character varying(20) DEFAULT 'local'::character varying NOT NULL"
+],
+[
+"storage_bucket",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"content_sha256",
+"character(64)",
+"character(64)"
+],
+[
+"storage_etag",
+"character varying(200)",
+"character varying(200)"
+]
+],
+"latam_v3.invoice_views": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"name",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"is_public",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"definition",
+"jsonb",
+"jsonb NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.report_entry_options": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"entry_key",
+"character varying(40)",
+"character varying(40) NOT NULL"
+],
+[
+"label",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 100 NOT NULL"
+],
+[
+"visible_to_group_codes",
+"text[]",
+"text[]"
+],
+[
+"folder_id",
+"uuid",
+"uuid"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+]
+],
+"latam_v3.report_entry_targets": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"option_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"priority",
+"integer",
+"integer DEFAULT 100 NOT NULL"
+],
+[
+"requires_group_codes",
+"text[]",
+"text[] DEFAULT '{}'::text[] NOT NULL"
+],
+[
+"report_id",
+"uuid",
+"uuid"
+],
+[
+"report_name",
+"character varying(200)",
+"character varying(200)"
+]
+],
+"latam_v3.report_folder_shares": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"folder_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"subject_type",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"user_id",
+"uuid",
+"uuid"
+],
+[
+"access",
+"character varying(10)",
+"character varying(10) DEFAULT 'VIEW'::character varying NOT NULL"
+]
+],
+"latam_v3.report_folders": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"name",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"description",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 100 NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.report_settings": [
+[
+"key",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"value",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"description",
+"character varying(300)",
+"character varying(300)"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.report_subscriptions": [
+[
+"report_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"user_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.report_user_group_rules": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"group_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"rule_kind",
+"character varying(20)",
+"character varying(20) NOT NULL"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"user_id",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.report_user_groups": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"application_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"code",
+"character varying(40)",
+"character varying(40) NOT NULL"
+],
+[
+"name",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"description",
+"character varying(1000)",
+"character varying(1000)"
+]
+],
+"latam_v3.report_views": [
+[
+"report_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"user_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"viewed_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.reports": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"name",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"description",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"is_public",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"report_type",
+"character varying(20)",
+"character varying(20) DEFAULT 'INVOICES'::character varying NOT NULL"
+],
+[
+"definition",
+"jsonb",
+"jsonb DEFAULT '{}'::jsonb NOT NULL"
+],
+[
+"status_code",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"folder_id",
+"uuid",
+"uuid"
+]
+],
+"latam_v3.rospbu_invoice_external_refs": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"source_system",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"external_key",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid"
+],
+[
+"profile_id",
+"uuid",
+"uuid"
+],
+[
+"external_doc",
+"jsonb",
+"jsonb"
+],
+[
+"source_changed_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"payload_hash",
+"character(64)",
+"character(64) NOT NULL"
+],
+[
+"source_state",
+"character varying(20)",
+"character varying(20) DEFAULT 'active'::character varying NOT NULL"
+],
+[
+"first_job_id",
+"uuid",
+"uuid"
+],
+[
+"last_job_id",
+"uuid",
+"uuid"
+],
+[
+"first_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"last_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.rospbu_invoice_line_items": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"line_no",
+"integer",
+"integer NOT NULL"
+],
+[
+"code",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"quantity",
+"numeric(18,3)",
+"numeric(18,3) NOT NULL"
+],
+[
+"unit_of_measure",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"unit_price",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"discount",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"subtotal",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"vat_rate",
+"numeric(5,2)",
+"numeric(5,2) DEFAULT 21.00 NOT NULL"
+],
+[
+"subtotal_with_vat",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+]
+],
+"latam_v3.rospbu_invoice_source_emails": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"message_id",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"from_name",
+"character varying(150)",
+"character varying(150)"
+],
+[
+"from_address",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"to_addresses",
+"character varying(1000)",
+"character varying(1000) NOT NULL"
+],
+[
+"cc_addresses",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"subject",
+"character varying(500)",
+"character varying(500) DEFAULT ''::character varying NOT NULL"
+],
+[
+"body_text",
+"text",
+"text"
+],
+[
+"received_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.rospbu_invoices": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"vendor_id",
+"uuid",
+"uuid"
+],
+[
+"station_id",
+"uuid",
+"uuid"
+],
+[
+"invoice_1a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"invoice_2a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"first_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"second_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"invoice_date",
+"date",
+"date"
+],
+[
+"expiry_days",
+"integer",
+"integer"
+],
+[
+"invoice_expiry_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"support_team",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"pre_settlement_number",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"credit_note",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"currency_code",
+"character(3)",
+"character(3) DEFAULT 'ARS'::bpchar NOT NULL"
+],
+[
+"amount",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"invoice_subtotal",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"invoice_subtotal_with_tax",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"status",
+"character varying(60)",
+"character varying(60) DEFAULT 'Pending'::character varying NOT NULL"
+],
+[
+"reception_date",
+"date",
+"date NOT NULL"
+],
+[
+"email_reception_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"process_id",
+"uuid",
+"uuid"
+],
+[
+"origin_city_id",
+"uuid",
+"uuid"
+],
+[
+"destination_city_id",
+"uuid",
+"uuid"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"assigned_user_id",
+"uuid",
+"uuid"
+],
+[
+"claim_number",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"additional_info",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"filenet_id",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"country_id",
+"uuid",
+"uuid"
+],
+[
+"business_unit_id",
+"uuid",
+"uuid"
+],
+[
+"erp_system_id",
+"uuid",
+"uuid"
+],
+[
+"retencion",
+"character varying(50)",
+"character varying(50) DEFAULT 'No aplica'::character varying NOT NULL"
+],
+[
+"codigo_imputacion",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"nro_ar",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"cantidad",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"producto",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"np",
+"character varying(4000)",
+"character varying(4000)"
+],
+[
+"nro_remito",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"filial",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"numero_documento",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"general_comment",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"centro_emisor",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"due_date",
+"date",
+"date"
+],
+[
+"po_number",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"instrumento_pago",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"timbrado",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"bp_number",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"numero_liquidacion",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"branch_plant",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"tipo_operacion",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"row_version",
+"integer",
+"integer DEFAULT 1 NOT NULL"
+],
+[
+"urgent",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_exception",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_pending_exception",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"contains_vat",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"advance_payment",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"coding_user_id",
+"uuid",
+"uuid"
+],
+[
+"bu_user_id",
+"uuid",
+"uuid"
+],
+[
+"user_id",
+"uuid",
+"uuid"
+],
+[
+"approver_id",
+"uuid",
+"uuid"
+],
+[
+"ab_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"cuit_ab_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"client_email",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"email_subject",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"receiving_company",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"service_request_id",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"accounting_account",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"authorization_code",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"control_code",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"advance_number",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"exempt_amount",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"discount_amount",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"exception_comment",
+"text",
+"text"
+],
+[
+"pending_exception_comment",
+"text",
+"text"
+],
+[
+"approver_comments",
+"text",
+"text"
+],
+[
+"reject_reason",
+"text",
+"text"
+],
+[
+"record_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"exception_category",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"rejection_category",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"document_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"sub_process",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"flow_turn_down",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"of_number",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"of_approver_1_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_2_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_3_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_4_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_5_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_6_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_7_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_8_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_9_id",
+"uuid",
+"uuid"
+],
+[
+"of_approver_10_id",
+"uuid",
+"uuid"
+],
+[
+"benef_alternativo",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"benef_alternativo_name",
+"text",
+"text"
+],
+[
+"payment_term",
+"numeric(18,0)",
+"numeric(18,0)"
+]
+],
+"latam_v3.sjo_erp_systems": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"code",
+"character varying(30)",
+"character varying(30) NOT NULL"
+],
+[
+"name",
+"character varying(150)",
+"character varying(150) NOT NULL"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"sort_order",
+"integer",
+"integer DEFAULT 0 NOT NULL"
+],
+[
+"is_active",
+"boolean",
+"boolean DEFAULT true NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.sjo_invoice_external_refs": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"source_system",
+"character varying(100)",
+"character varying(100) NOT NULL"
+],
+[
+"external_key",
+"character varying(200)",
+"character varying(200) NOT NULL"
+],
+[
+"integration_id",
+"uuid",
+"uuid"
+],
+[
+"profile_id",
+"uuid",
+"uuid"
+],
+[
+"external_doc",
+"jsonb",
+"jsonb"
+],
+[
+"source_changed_at",
+"timestamp(3) with time zone",
+"timestamp(3) with time zone"
+],
+[
+"payload_hash",
+"character(64)",
+"character(64) NOT NULL"
+],
+[
+"source_state",
+"character varying(20)",
+"character varying(20) DEFAULT 'active'::character varying NOT NULL"
+],
+[
+"first_job_id",
+"uuid",
+"uuid"
+],
+[
+"last_job_id",
+"uuid",
+"uuid"
+],
+[
+"first_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"last_synced_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.sjo_invoice_line_items": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"line_no",
+"integer",
+"integer NOT NULL"
+],
+[
+"code",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"description",
+"character varying(500)",
+"character varying(500)"
+],
+[
+"quantity",
+"numeric(18,3)",
+"numeric(18,3) NOT NULL"
+],
+[
+"unit_of_measure",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"unit_price",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"discount",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"subtotal",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"vat_rate",
+"numeric(5,2)",
+"numeric(5,2) DEFAULT 21.00 NOT NULL"
+],
+[
+"subtotal_with_vat",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+]
+],
+"latam_v3.sjo_invoice_source_emails": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"message_id",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"from_name",
+"character varying(150)",
+"character varying(150)"
+],
+[
+"from_address",
+"character varying(255)",
+"character varying(255) NOT NULL"
+],
+[
+"to_addresses",
+"character varying(1000)",
+"character varying(1000) NOT NULL"
+],
+[
+"cc_addresses",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"subject",
+"character varying(500)",
+"character varying(500) DEFAULT ''::character varying NOT NULL"
+],
+[
+"body_text",
+"text",
+"text"
+],
+[
+"received_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone NOT NULL"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+]
+],
+"latam_v3.sjo_invoices": [
+[
+"id",
+"uuid",
+"uuid DEFAULT gen_random_uuid() NOT NULL"
+],
+[
+"invoice_code",
+"character varying(60)",
+"character varying(60) NOT NULL"
+],
+[
+"module_id",
+"uuid",
+"uuid NOT NULL"
+],
+[
+"vendor_id",
+"uuid",
+"uuid"
+],
+[
+"station_id",
+"uuid",
+"uuid"
+],
+[
+"invoice_1a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"invoice_2a",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"first_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"second_invoice_number",
+"character varying(20)",
+"character varying(20)"
+],
+[
+"invoice_date",
+"date",
+"date"
+],
+[
+"expiry_days",
+"integer",
+"integer"
+],
+[
+"invoice_expiry_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"support_team",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"pre_settlement_number",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"credit_note",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"currency_code",
+"character(3)",
+"character(3) DEFAULT 'ARS'::bpchar NOT NULL"
+],
+[
+"amount",
+"numeric(18,2)",
+"numeric(18,2) NOT NULL"
+],
+[
+"invoice_subtotal",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"invoice_subtotal_with_tax",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"status",
+"character varying(60)",
+"character varying(60) DEFAULT 'Pending'::character varying NOT NULL"
+],
+[
+"reception_date",
+"date",
+"date NOT NULL"
+],
+[
+"email_reception_date",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone"
+],
+[
+"process_id",
+"uuid",
+"uuid"
+],
+[
+"origin_city_id",
+"uuid",
+"uuid"
+],
+[
+"destination_city_id",
+"uuid",
+"uuid"
+],
+[
+"team_id",
+"uuid",
+"uuid"
+],
+[
+"assigned_user_id",
+"uuid",
+"uuid"
+],
+[
+"claim_number",
+"numeric(18,2)",
+"numeric(18,2) DEFAULT 0 NOT NULL"
+],
+[
+"additional_info",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"filenet_id",
+"character varying(60)",
+"character varying(60)"
+],
+[
+"country_id",
+"uuid",
+"uuid"
+],
+[
+"business_unit_id",
+"uuid",
+"uuid"
+],
+[
+"erp_system_id",
+"uuid",
+"uuid"
+],
+[
+"id_fiscal",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"ab_number",
+"character varying(30)",
+"character varying(30)"
+],
+[
+"ab_name",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"flow_turn_down",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"critical_vendor",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"urgent_invoice",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"created_by",
+"uuid",
+"uuid"
+],
+[
+"updated_by",
+"uuid",
+"uuid"
+],
+[
+"created_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"updated_at",
+"timestamp(0) with time zone",
+"timestamp(0) with time zone DEFAULT now() NOT NULL"
+],
+[
+"row_version",
+"integer",
+"integer DEFAULT 1 NOT NULL"
+],
+[
+"record_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"po_number",
+"text",
+"text"
+],
+[
+"of_number",
+"numeric(18,0)",
+"numeric(18,0)"
+],
+[
+"cuit_due_date",
+"date",
+"date"
+],
+[
+"numero_documento",
+"character varying(50)",
+"character varying(50)"
+],
+[
+"general_comment",
+"character varying(1000)",
+"character varying(1000)"
+],
+[
+"bu_user_id",
+"uuid",
+"uuid"
+],
+[
+"exception_comment",
+"text",
+"text"
+],
+[
+"exception_category",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"pending_exception_comment",
+"text",
+"text"
+],
+[
+"onbase_folder",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"sub_process",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"rejection_category",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"payment_instrument_cuit",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"coding_user_id",
+"uuid",
+"uuid"
+],
+[
+"coding_completed",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"reject_reason",
+"text",
+"text"
+],
+[
+"rfc_receptor",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"client_email",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"instruction",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"user_id",
+"uuid",
+"uuid"
+],
+[
+"approver_id",
+"uuid",
+"uuid"
+],
+[
+"document_type",
+"character varying(100)",
+"character varying(100)"
+],
+[
+"folio",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"approver_comments",
+"text",
+"text"
+],
+[
+"receiving_company",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"payment_form",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"payment_method",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"status_ap",
+"character varying(255)",
+"character varying(255)"
+],
+[
+"json_request_body",
+"text",
+"text"
+],
+[
+"of_approver_id",
+"uuid",
+"uuid"
+],
+[
+"payment_term_cuit",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"payment_term",
+"numeric(18,2)",
+"numeric(18,2)"
+],
+[
+"po_completed",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"is_pending_exception",
+"boolean",
+"boolean DEFAULT false NOT NULL"
+],
+[
+"payment_instrument",
+"character varying(255)",
+"character varying(255)"
+]
+]
+}

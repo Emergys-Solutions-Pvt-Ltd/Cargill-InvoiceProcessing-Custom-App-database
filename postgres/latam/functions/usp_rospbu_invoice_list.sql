@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_list.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_rospbu_invoice_list - ROSPBU Invoices grid for one module (newest reception date first)
 -- Request:  p_module_id (from usp_app_module_get_by_slug), p_search (invoice id, vendor,

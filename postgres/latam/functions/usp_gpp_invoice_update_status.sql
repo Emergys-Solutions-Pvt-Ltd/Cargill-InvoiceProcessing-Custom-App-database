@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_update_status.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_gpp_invoice_update_status - set a GPP invoice's status (active latam.app_statuses code,
 -- matched case-insensitively)
@@ -22,7 +22,7 @@ BEGIN
             USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE latam.gpp_invoices SET status = v_status, updated_at = now(), row_version = row_version + 1 WHERE invoice_code = p_invoice_code;
+    UPDATE latam.vw_gpp_invoices SET status = v_status, updated_at = now(), row_version = row_version + 1 WHERE invoice_code = p_invoice_code;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 0 THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';

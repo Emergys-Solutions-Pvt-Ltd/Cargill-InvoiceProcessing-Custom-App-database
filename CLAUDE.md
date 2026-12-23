@@ -13,10 +13,9 @@ Schemas: **`latam` only** (renamed from `latam_v3` on 2026-12-18; names carry th
 - `postgres/latam/{extensions,types,tables,views,materialized_views,functions,trigger_functions,triggers,sequences}/` mirrors the
   Postgres catalog: FLAT folders, ONE object per file, file name = object name without schema (`functions/usp_gpp_invoice_list.sql`).
   A table file keeps its own indexes, constraints and guarded UPGRADES; `triggers/` holds the CREATE TRIGGER files (deployed last).
+- Since 2026-12-23 schema `latam` IS the Salesforce-shaped design (no second schema; it was built under a different working name until 2026-12-23): invoice data lives in sheet tables (`gp_invoice`, `sjo_invoice`, `rospbu_invoice`, `sf_*`, `*_cuit` ...) with the Excel column names, plus `*_invoice_app` companions; `vw_*` views / `usp_*` keep the app API names. Edit the files directly (the one-shot generator is archived in `shared/archive/latam-generator-retired/`). See `postgres/latam/README.md`.
 - `postgres/seed/` demo + reference data; `postgres/migrations/` one-time data moves (not in the deploy); `postgres/dev/` dev-only data.
-- `postgres/tools/templates/<folder>/<name>.sql.tpl` → generated into `latam/<folder>/` (seed → `seed/`). **Edit templates only.**
 - `postgres/tests/test_<area>.sql` — ASSERT blocks in a transaction that rolls back.
-- `postgres/tools/generate-app-invoice-sql.cjs` — the generator.
 - Old path → new path: `shared/project-details/latam-v3/DB-PATH-MAP.csv`.
 
 ## How to change things
@@ -25,7 +24,7 @@ Schemas: **`latam` only** (renamed from `latam_v3` on 2026-12-18; names carry th
 | Add/alter a column, constraint, index | Append a guarded statement to the table file's `-- ---- UPGRADES ----` section (`ADD COLUMN IF NOT EXISTS`, `DO $$ IF NOT EXISTS …`). Never edit the CREATE block. |
 | New table | New `latam/tables/<table>.sql`; add its `\ir` line to `deploy_schema.sql` in dependency order; add seed data to `seed/seed.sql` if demo data is wanted. |
 | New/changed function, type, view | Edit/create the file in the matching `latam/` folder (one object, name = object name); add new files to `deploy_schema.sql` after dependencies. |
-| Per-app invoice structure | Edit `.sql.tpl`, run `node postgres/tools/generate-app-invoice-sql.cjs`, then `… --check`. |
+| Invoice structure | Edit the sheet table / companion file in `latam/tables/` (guarded UPGRADES) and the `vw_*` / `usp_*` files that read it. No generator any more. |
 | One-time data move | New file in `postgres/migrations/`, descriptive name. Never edit applied ones. |
 
 ## Naming
@@ -56,13 +55,13 @@ Schemas: **`latam` only** (renamed from `latam_v3` on 2026-12-18; names carry th
 - Never drop/rename tables or columns without approval.
 
 ## Protected — do not edit / do not run
-- Do not edit: the generated files (`latam/**/{usp,udt,vw,trg}_{gpp,sjo,rospbu}_*`, `{gpp,sjo,rospbu}_invoice*` tables, `seed/seed_<app>_*`), existing CREATE blocks, applied `migrations/*.sql`.
+- Do not edit: existing CREATE blocks, applied `migrations/*.sql`.
 - Sensitive data: `app_auth.users.password_hash`, `app.integrations.secret_ciphertext`.
 - Do not run: `reset_schema.sql` (drops all 5 schemas), `seed/seed.sql` (known demo passwords), `drop_app_invoices.sql`,
   `docker-init.sh`, `deploy_schema.sql` against Supabase. Every `psql` command needs the user's approval.
 
 ## Commands
-- Generate: `node postgres/tools/generate-app-invoice-sql.cjs` · Check: `… --check`
+- Fresh DB order: `deploy_schema.sql` -> `seed/seed.sql` (apps, users, teams) -> `deploy_schema.sql` again (loads the workflow reference data that needs the apps) -> `latam/seed/dummy_invoices.sql` -> `latam/tests/test_latam_app.sql`.
 - Deploy (USER runs): `psql "<conn>" -v ON_ERROR_STOP=1 -f postgres/deploy_schema.sql` (sslmode=require; password via PGPASSWORD / ~/.pgpass)
 - Test (local DB only, with approval): `psql "<conn>" -v ON_ERROR_STOP=1 -f postgres/tests/test_integrations.sql`
 

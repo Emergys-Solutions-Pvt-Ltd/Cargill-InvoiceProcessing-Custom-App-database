@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_get_by_code.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_gpp_invoice_get_by_code - GPP Invoice Detail screen in one round trip
 -- Request:  p_invoice_code, e.g. 'INV-GPP-1015' (unique within GPP)
@@ -42,7 +42,7 @@ AS $$
                        li.line_no, li.code, li.description, li.quantity, li.unit_of_measure, li.unit_price,
                        li.discount, li.subtotal, li.vat_rate, li.subtotal_with_vat
                    )::latam.udt_line_item_result) ORDER BY li.line_no)
-            FROM latam.gpp_invoice_line_items li WHERE li.invoice_id = v.id
+            FROM latam.vw_gpp_invoice_line_items li WHERE li.invoice_id = v.id
         ), '[]'::jsonb),
         (
             SELECT to_jsonb(ROW(
@@ -57,7 +57,7 @@ AS $$
                            FROM latam.invoice_attachments att WHERE att.app_code = 'gpp' AND att.source_email_id = e.id
                        ), '[]'::jsonb)
                    )::latam.udt_invoice_email_result)
-            FROM latam.gpp_invoice_source_emails e WHERE e.invoice_id = v.id
+            FROM latam.vw_gpp_invoice_source_emails e WHERE e.invoice_id = v.id
         ),
         coalesce((
             SELECT jsonb_agg(to_jsonb(ROW(
@@ -72,7 +72,7 @@ AS $$
                        c.pruorg, c.suss, c.tax_area, c.order_type, c.receipt_type, c.take_line, c.unique_ccpp,
                        c.user_legacy_id, c.fiscal_zone
                    )::latam.udt_gpp_ccpp_result) ORDER BY c.id)
-            FROM latam.gpp_invoice_ccpps c
+            FROM latam.vw_gpp_invoice_ccpps c
             LEFT JOIN latam.app_auth_users ccb ON ccb.id = c.created_by
             LEFT JOIN latam.app_auth_users cub ON cub.id = c.updated_by
             WHERE c.invoice_id = v.id
@@ -94,7 +94,7 @@ AS $$
                        sf.po_attached, sf.vip_control_done, sf.updated_at,
                        sf.cantidad, sf.description, sf.ros_cuit_legacy_id, sf.due_date_invoice, sf.producto
                    )::latam.udt_gpp_invoice_sf_fields_result)
-            FROM latam.gpp_invoices sf WHERE sf.id = v.id
+            FROM latam.vw_gpp_invoices sf WHERE sf.id = v.id
         )
     FROM latam.vw_gpp_invoice_summary v
     WHERE v.invoice_code = p_invoice_code;

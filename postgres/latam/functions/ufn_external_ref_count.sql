@@ -15,7 +15,7 @@ DECLARE
 BEGIN
     FOR v_schema IN SELECT DISTINCT db_schema FROM latam.app_applications WHERE db_schema IS NOT NULL
     LOOP
-        EXECUTE format('SELECT count(*)::integer FROM latam.%I WHERE integration_id = $1', v_schema || '_invoice_external_refs')
+        EXECUTE format('SELECT count(*)::integer FROM latam.%I WHERE integration_id = $1', 'vw_' || v_schema || '_invoice_external_refs')
             INTO v_n USING p_integration_id;
         v_total := v_total + v_n;
     END LOOP;

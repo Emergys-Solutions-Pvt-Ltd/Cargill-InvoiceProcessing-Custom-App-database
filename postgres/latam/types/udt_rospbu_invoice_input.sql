@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/types/udt_{{S}}_invoice_input.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.udt_rospbu_invoice_input - REQUEST type: one ROSPBU invoice to create (Create Invoice / Bulk Upload)
 -- Used by: latam.usp_rospbu_invoice_create_batch(p_invoices jsonb) - the JSON array is converted

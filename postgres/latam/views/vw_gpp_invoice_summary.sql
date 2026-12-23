@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/views/vw_{{S}}_invoice_summary.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.vw_gpp_invoice_summary - GPP invoice header joined with module, application, vendor,
 -- station and its primary attachment. The first columns match latam.udt_invoice_result
@@ -54,15 +54,15 @@ SELECT
     cb.name             AS created_by_name,
     i.updated_by,
     ub.name             AS updated_by_name,
-    NOT EXISTS (SELECT 1 FROM latam.gpp_invoice_external_refs r WHERE r.invoice_id = i.id) AS is_manual,
+    NOT EXISTS (SELECT 1 FROM latam.vw_gpp_invoice_external_refs r WHERE r.invoice_id = i.id) AS is_manual,
     i.row_version,                                  -- optimistic lock for latam.usp_invoice_transition
     i.stage AS stage,   -- GP Stage (NULL for other apps)
     -- filter column, not part of udt_invoice_result
     i.module_id
-FROM latam.gpp_invoices i
+FROM latam.vw_gpp_invoices i
 JOIN latam.app_modules m  ON m.id = i.module_id
 JOIN latam.app_applications a ON a.id = m.application_id
-LEFT JOIN latam.app_vendors v ON v.id = i.vendor_id
+LEFT JOIN latam.vw_gpp_vendors v ON v.id = i.vendor_id
 LEFT JOIN latam.app_country_stations s ON s.id = i.station_id
 LEFT JOIN latam.app_processes pr ON pr.id = i.process_id
 LEFT JOIN latam.app_cities oc    ON oc.id = i.origin_city_id

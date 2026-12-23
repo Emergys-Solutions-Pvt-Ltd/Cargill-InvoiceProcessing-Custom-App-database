@@ -16,7 +16,7 @@ AS $$
                f.id_fiscal, f.ab_number, f.ab_name,
                f.flow_turn_down, f.critical_vendor, f.urgent_invoice, f.updated_at
            )::latam.udt_invoice_sjo_fields_result)
-    FROM latam.sjo_invoices f
+    FROM latam.vw_sjo_invoices f
     JOIN latam.app_countries c       ON c.id = f.country_id
     JOIN latam.app_business_units bu ON bu.id = f.business_unit_id
     JOIN latam.sjo_erp_systems e     ON e.id = f.erp_system_id

@@ -1,7 +1,7 @@
 -- =====================================================================
 -- latam.udt_invoice_sjo_details_result - RESPONSE type: stored SJO detail values of one invoice
 -- Element of udt_invoice_detail_result.sjo_details (DETAIL only; the list does not carry it).
--- User references are jsonb {id, name} (NULL when not set). Plain keys are the latam.sjo_invoices column names.
+-- User references are jsonb {id, name} (NULL when not set). Plain keys are the latam.vw_sjo_invoices column names.
 -- (Re)created by deploy_schema.sql, which drops all usp_/udt_ objects first.
 -- =====================================================================
 CREATE TYPE latam.udt_invoice_sjo_details_result AS (

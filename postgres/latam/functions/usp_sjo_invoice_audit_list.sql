@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_audit_list.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_sjo_invoice_audit_list - SJO Invoice Details > Audit History
 -- Request:  p_invoice_code
@@ -14,7 +14,7 @@ AS $$
 DECLARE
     v_invoice_id    uuid;
 BEGIN
-    SELECT id INTO v_invoice_id FROM latam.sjo_invoices WHERE invoice_code = p_invoice_code;
+    SELECT id INTO v_invoice_id FROM latam.vw_sjo_invoices WHERE invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;

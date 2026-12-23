@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_update_details.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_gpp_invoice_update_details - GPP Invoice Details "Save" (Super User fields)
 -- Request:  p_invoice_code and the editable fields; NULL clears a dropdown ("--None--").
@@ -29,7 +29,7 @@ DECLARE
     v_rows          integer;
 BEGIN
     SELECT i.id, m.application_id INTO v_invoice_id, v_app_id
-    FROM latam.gpp_invoices i JOIN latam.app_modules m ON m.id = i.module_id
+    FROM latam.vw_gpp_invoices i JOIN latam.app_modules m ON m.id = i.module_id
     WHERE i.invoice_code = p_invoice_code;
     IF v_invoice_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
@@ -56,7 +56,7 @@ BEGIN
         RAISE EXCEPTION 'The assigned user must be active and have access to this application.' USING ERRCODE = 'CA400';
     END IF;
 
-    UPDATE latam.gpp_invoices
+    UPDATE latam.vw_gpp_invoices
        SET row_version         = row_version + 1,
            process_id          = p_process_id,
            origin_city_id      = p_origin_city_id,

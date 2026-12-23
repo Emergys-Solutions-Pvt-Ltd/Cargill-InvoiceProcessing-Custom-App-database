@@ -3,8 +3,8 @@
 -- (report builder Fields panel, columns, filters, grouping, summaries, sort, time frame).
 -- Report kinds: INVOICES, INVOICE_HISTORY, GP_PO_LINES, GP_PO_IMPUTATION (the last two: GP only).
 --   history  INVOICE_HISTORY only: one row of latam.app_invoice_audit_log per changed field (alias h, change c.chg, editor hu)
---   po       GP_PO_LINES only: latam.gpp_po_numbers (alias p, creator pcu, editor puu); the invoice part is optional (left join)
---   imputation GP_PO_IMPUTATION only: latam.gpp_po_imputations (alias m, creator mcu, editor muu); invoice part optional
+--   po       GP_PO_LINES only: latam.vw_gpp_po_numbers (alias p, creator pcu, editor puu); the invoice part is optional (left join)
+--   imputation GP_PO_IMPUTATION only: latam.vw_gpp_po_imputations (alias m, creator mcu, editor muu); invoice part optional
 --   invoice  every kind: <schema>.vw_invoice_summary (alias v) + created / updated dates of the invoice table (alias i);
 --            standard fields: Record Id, Owner (name / alias), Created By / Last Modified By (name / alias), GP Stage
 --   app      the app's own invoice columns (<schema>.<schema>_invoices, alias i) not already above, found from the
@@ -27,7 +27,7 @@ BEGIN
     SELECT a.db_schema INTO v_schema
     FROM latam.app_modules m JOIN latam.app_applications a ON a.id = m.application_id
     WHERE m.id = p_module_id;
-    v_table := to_regclass(format('latam.%I', v_schema || '_invoices'));
+    v_table := to_regclass(format('latam.%I', 'vw_' || v_schema || '_invoices'));
     IF v_schema IS NULL OR v_table IS NULL
        OR v_type NOT IN ('INVOICES', 'INVOICE_HISTORY', 'GP_PO_LINES', 'GP_PO_IMPUTATION')
        OR (v_type IN ('GP_PO_LINES', 'GP_PO_IMPUTATION') AND v_schema <> 'gpp') THEN

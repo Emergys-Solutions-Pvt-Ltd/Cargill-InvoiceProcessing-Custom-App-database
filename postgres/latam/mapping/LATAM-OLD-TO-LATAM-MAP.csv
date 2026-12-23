@@ -1,0 +1,976 @@
+old_latam_table,old_latam_column,old_latam_type,latam_table,latam_column,status,via,note,decision
+app_application_processes,id,uuid,app_application_processes,id,same,copy,,
+app_application_processes,application_id,uuid,app_application_processes,application_id,same,copy,,
+app_application_processes,process_id,uuid,app_application_processes,process_id,same,copy,,
+app_application_processes,sort_order,integer,app_application_processes,sort_order,same,copy,,
+app_application_processes,is_active,boolean,app_application_processes,is_active,same,copy,,
+app_application_processes,created_at,timestamptz(0),app_application_processes,created_at,same,copy,,
+app_application_processes,updated_at,timestamptz(0),app_application_processes,updated_at,same,copy,,
+app_application_processes,created_by,uuid,app_application_processes,created_by,same,copy,,
+app_application_processes,updated_by,uuid,app_application_processes,updated_by,same,copy,,
+app_application_teams,id,uuid,app_application_teams,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,application_id,uuid,app_application_teams,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,team_id,uuid,app_application_teams,team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,team_type,varchar(20),app_application_teams,team_type,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,sort_order,integer,app_application_teams,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,is_active,boolean,app_application_teams,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,created_at,timestamptz(0),app_application_teams,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,updated_at,timestamptz(0),app_application_teams,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,created_by,uuid,app_application_teams,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_application_teams,updated_by,uuid,app_application_teams,updated_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_applications,id,uuid,app_applications,id,same,copy,,
+app_applications,code,varchar(50),app_applications,code,same,copy,,
+app_applications,name,varchar(100),app_applications,name,same,copy,,
+app_applications,description,varchar(255),app_applications,description,same,copy,,
+app_applications,is_active,boolean,app_applications,is_active,same,copy,,
+app_applications,created_at,timestamptz(0),app_applications,created_at,same,copy,,
+app_applications,db_schema,varchar(63),app_applications,db_schema,same,copy,,
+app_auth_user_applications,user_id,uuid,app_auth_user_applications,user_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_user_applications,application_id,uuid,app_auth_user_applications,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_user_applications,assigned_at,timestamptz(0),app_auth_user_applications,assigned_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,id,uuid,app_auth_users,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,username,varchar(150),app_auth_users,username,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,email,varchar(255),app_auth_users,email,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,name,varchar(200),app_auth_users,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,role,varchar(20),app_auth_users,role,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,status,varchar(20),app_auth_users,status,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,auth_provider,varchar(20),app_auth_users,auth_provider,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,password_hash,varchar(255),app_auth_users,password_hash,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,last_login_at,timestamptz(0),app_auth_users,last_login_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,created_at,timestamptz(0),app_auth_users,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,updated_at,timestamptz(0),app_auth_users,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,team_id,uuid,app_auth_users,team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_auth_users,preferences,jsonb,app_auth_users,preferences,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,id,uuid,app_business_units,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,code,varchar(30),app_business_units,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,name,varchar(150),app_business_units,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,description,varchar(500),app_business_units,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,sort_order,integer,app_business_units,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,is_active,boolean,app_business_units,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,created_at,timestamptz(0),app_business_units,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_business_units,updated_at,timestamptz(0),app_business_units,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_cities,id,uuid,app_cities,id,same,copy,,
+app_cities,state_id,uuid,app_cities,state_id,same,copy,,
+app_cities,code,varchar(30),app_cities,code,same,copy,,
+app_cities,name,varchar(150),app_cities,name,same,copy,,
+app_cities,description,varchar(500),app_cities,description,same,copy,,
+app_cities,sort_order,integer,app_cities,sort_order,same,copy,,
+app_cities,is_active,boolean,app_cities,is_active,same,copy,,
+app_cities,created_at,timestamptz(0),app_cities,created_at,same,copy,,
+app_cities,updated_at,timestamptz(0),app_cities,updated_at,same,copy,,
+app_countries,id,uuid,app_countries,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,code,varchar(30),app_countries,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,name,varchar(150),app_countries,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,description,varchar(500),app_countries,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,sort_order,integer,app_countries,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,is_active,boolean,app_countries,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,created_at,timestamptz(0),app_countries,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_countries,updated_at,timestamptz(0),app_countries,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_country_stations,id,uuid,app_country_stations,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_country_stations,country_code,char(3),app_country_stations,country_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_country_stations,station_name,varchar(150),app_country_stations,station_name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_country_stations,display_name,varchar(160),app_country_stations,display_name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,id,uuid,app_field_access_fields,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,application_id,uuid,app_field_access_fields,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,screen,varchar(50),app_field_access_fields,screen,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,ui_field_id,varchar(100),app_field_access_fields,ui_field_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,field_key,varchar(100),app_field_access_fields,field_key,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,label,varchar(200),app_field_access_fields,label,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,sort_order,integer,app_field_access_fields,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,is_active,boolean,app_field_access_fields,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,created_at,timestamptz(0),app_field_access_fields,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_fields,updated_at,timestamptz(0),app_field_access_fields,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,id,uuid,app_field_access_rules,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,application_id,uuid,app_field_access_rules,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,screen,varchar(50),app_field_access_rules,screen,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,field_key,varchar(100),app_field_access_rules,field_key,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,role_id,uuid,app_field_access_rules,role_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,state_id,uuid,app_field_access_rules,state_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,access,varchar(10),app_field_access_rules,access,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,source_ref,varchar(100),app_field_access_rules,source_ref,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,is_active,boolean,app_field_access_rules,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,created_at,timestamptz(0),app_field_access_rules,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,updated_at,timestamptz(0),app_field_access_rules,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,created_by,uuid,app_field_access_rules,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,updated_by,uuid,app_field_access_rules,updated_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,condition,jsonb,app_field_access_rules,condition,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,source,varchar(20),app_field_access_rules,source,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,source_note,varchar(1000),app_field_access_rules,source_note,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_rules,is_provisional,boolean,app_field_access_rules,is_provisional,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,id,uuid,app_field_access_screens,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,application_id,uuid,app_field_access_screens,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,screen,varchar(50),app_field_access_screens,screen,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,default_access,varchar(10),app_field_access_screens,default_access,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,created_at,timestamptz(0),app_field_access_screens,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_field_access_screens,updated_at,timestamptz(0),app_field_access_screens,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_integration_audit_log,id,uuid,app_integration_audit_log,id,same,copy,,
+app_integration_audit_log,integration_id,uuid,app_integration_audit_log,integration_id,same,copy,,
+app_integration_audit_log,actor_user_id,uuid,app_integration_audit_log,actor_user_id,same,copy,,
+app_integration_audit_log,action,varchar(30),app_integration_audit_log,action,same,copy,,
+app_integration_audit_log,details,jsonb,app_integration_audit_log,details,same,copy,,
+app_integration_audit_log,created_at,timestamptz(0),app_integration_audit_log,created_at,same,copy,,
+app_integration_profiles,id,uuid,app_integration_profiles,id,same,copy,,
+app_integration_profiles,integration_id,uuid,app_integration_profiles,integration_id,same,copy,,
+app_integration_profiles,module_id,uuid,app_integration_profiles,module_id,same,copy,,
+app_integration_profiles,name,varchar(100),app_integration_profiles,name,same,copy,,
+app_integration_profiles,is_active,boolean,app_integration_profiles,is_active,same,copy,,
+app_integration_profiles,settings,jsonb,app_integration_profiles,settings,same,copy,,
+app_integration_profiles,key_fields,jsonb,app_integration_profiles,key_fields,same,copy,,
+app_integration_profiles,invoice_code_template,varchar(200),app_integration_profiles,invoice_code_template,same,copy,,
+app_integration_profiles,field_mapping,jsonb,app_integration_profiles,field_mapping,same,copy,,
+app_integration_profiles,cancellation_rule,jsonb,app_integration_profiles,cancellation_rule,same,copy,,
+app_integration_profiles,default_status,varchar(20),app_integration_profiles,default_status,same,copy,,
+app_integration_profiles,initial_from,timestamptz(0),app_integration_profiles,initial_from,same,copy,,
+app_integration_profiles,watermark,timestamp(3) with time zone,app_integration_profiles,watermark,same,copy,,
+app_integration_profiles,watermark_updated_at,timestamptz(0),app_integration_profiles,watermark_updated_at,same,copy,,
+app_integration_profiles,sort_order,integer,app_integration_profiles,sort_order,same,copy,,
+app_integration_profiles,created_at,timestamptz(0),app_integration_profiles,created_at,same,copy,,
+app_integration_profiles,updated_at,timestamptz(0),app_integration_profiles,updated_at,same,copy,,
+app_integration_sync_errors,id,uuid,app_integration_sync_errors,id,same,copy,,
+app_integration_sync_errors,job_id,uuid,app_integration_sync_errors,job_id,same,copy,,
+app_integration_sync_errors,profile_id,uuid,app_integration_sync_errors,profile_id,same,copy,,
+app_integration_sync_errors,stage,varchar(20),app_integration_sync_errors,stage,same,copy,,
+app_integration_sync_errors,external_key,varchar(200),app_integration_sync_errors,external_key,same,copy,,
+app_integration_sync_errors,message,varchar(2000),app_integration_sync_errors,message,same,copy,,
+app_integration_sync_errors,details,jsonb,app_integration_sync_errors,details,same,copy,,
+app_integration_sync_errors,created_at,timestamp(3) with time zone,app_integration_sync_errors,created_at,same,copy,,
+app_integration_sync_jobs,id,uuid,app_integration_sync_jobs,id,same,copy,,
+app_integration_sync_jobs,integration_id,uuid,app_integration_sync_jobs,integration_id,same,copy,,
+app_integration_sync_jobs,trigger_type,varchar(20),app_integration_sync_jobs,trigger_type,same,copy,,
+app_integration_sync_jobs,requested_by,uuid,app_integration_sync_jobs,requested_by,same,copy,,
+app_integration_sync_jobs,status,varchar(30),app_integration_sync_jobs,status,same,copy,,
+app_integration_sync_jobs,attempt,integer,app_integration_sync_jobs,attempt,same,copy,,
+app_integration_sync_jobs,max_attempts,integer,app_integration_sync_jobs,max_attempts,same,copy,,
+app_integration_sync_jobs,retry_of_job_id,uuid,app_integration_sync_jobs,retry_of_job_id,same,copy,,
+app_integration_sync_jobs,run_after,timestamp(3) with time zone,app_integration_sync_jobs,run_after,same,copy,,
+app_integration_sync_jobs,started_at,timestamp(3) with time zone,app_integration_sync_jobs,started_at,same,copy,,
+app_integration_sync_jobs,finished_at,timestamp(3) with time zone,app_integration_sync_jobs,finished_at,same,copy,,
+app_integration_sync_jobs,heartbeat_at,timestamp(3) with time zone,app_integration_sync_jobs,heartbeat_at,same,copy,,
+app_integration_sync_jobs,worker_id,varchar(100),app_integration_sync_jobs,worker_id,same,copy,,
+app_integration_sync_jobs,cancel_requested,boolean,app_integration_sync_jobs,cancel_requested,same,copy,,
+app_integration_sync_jobs,records_fetched,integer,app_integration_sync_jobs,records_fetched,same,copy,,
+app_integration_sync_jobs,records_created,integer,app_integration_sync_jobs,records_created,same,copy,,
+app_integration_sync_jobs,records_updated,integer,app_integration_sync_jobs,records_updated,same,copy,,
+app_integration_sync_jobs,records_unchanged,integer,app_integration_sync_jobs,records_unchanged,same,copy,,
+app_integration_sync_jobs,records_rejected,integer,app_integration_sync_jobs,records_rejected,same,copy,,
+app_integration_sync_jobs,records_failed,integer,app_integration_sync_jobs,records_failed,same,copy,,
+app_integration_sync_jobs,pages_processed,integer,app_integration_sync_jobs,pages_processed,same,copy,,
+app_integration_sync_jobs,profile_stats,jsonb,app_integration_sync_jobs,profile_stats,same,copy,,
+app_integration_sync_jobs,error_summary,varchar(2000),app_integration_sync_jobs,error_summary,same,copy,,
+app_integration_sync_jobs,created_at,timestamp(3) with time zone,app_integration_sync_jobs,created_at,same,copy,,
+app_integrations,id,uuid,app_integrations,id,same,copy,,
+app_integrations,provider_type,varchar(50),app_integrations,provider_type,same,copy,,
+app_integrations,name,varchar(150),app_integrations,name,same,copy,,
+app_integrations,description,varchar(1000),app_integrations,description,same,copy,,
+app_integrations,environment,varchar(100),app_integrations,environment,same,copy,,
+app_integrations,source_system,varchar(100),app_integrations,source_system,same,copy,,
+app_integrations,is_active,boolean,app_integrations,is_active,same,copy,,
+app_integrations,connection,jsonb,app_integrations,connection,same,copy,,
+app_integrations,auth_type,varchar(50),app_integrations,auth_type,same,copy,,
+app_integrations,auth_settings,jsonb,app_integrations,auth_settings,same,copy,,
+app_integrations,secret_ciphertext,text,app_integrations,secret_ciphertext,same,copy,,
+app_integrations,secret_updated_at,timestamptz(0),app_integrations,secret_updated_at,same,copy,,
+app_integrations,schedule,jsonb,app_integrations,schedule,same,copy,,
+app_integrations,auto_sync_enabled,boolean,app_integrations,auto_sync_enabled,same,copy,,
+app_integrations,retry_policy,jsonb,app_integrations,retry_policy,same,copy,,
+app_integrations,next_run_at,timestamptz(0),app_integrations,next_run_at,same,copy,,
+app_integrations,last_attempt_at,timestamptz(0),app_integrations,last_attempt_at,same,copy,,
+app_integrations,last_success_at,timestamptz(0),app_integrations,last_success_at,same,copy,,
+app_integrations,last_status,varchar(30),app_integrations,last_status,same,copy,,
+app_integrations,last_job_id,uuid,app_integrations,last_job_id,same,copy,,
+app_integrations,version,integer,app_integrations,version,same,copy,,
+app_integrations,created_by,uuid,app_integrations,created_by,same,copy,,
+app_integrations,updated_by,uuid,app_integrations,updated_by,same,copy,,
+app_integrations,created_at,timestamptz(0),app_integrations,created_at,same,copy,,
+app_integrations,updated_at,timestamptz(0),app_integrations,updated_at,same,copy,,
+app_invoice_assignees,id,uuid,app_invoice_assignees,id,same,copy,,
+app_invoice_assignees,application_id,uuid,app_invoice_assignees,application_id,same,copy,,
+app_invoice_assignees,invoice_id,uuid,app_invoice_assignees,invoice_id,same,copy,,
+app_invoice_assignees,role_id,uuid,app_invoice_assignees,role_id,same,copy,,
+app_invoice_assignees,user_id,uuid,app_invoice_assignees,user_id,same,copy,,
+app_invoice_assignees,created_at,timestamptz(0),app_invoice_assignees,created_at,same,copy,,
+app_invoice_assignees,updated_at,timestamptz(0),app_invoice_assignees,updated_at,same,copy,,
+app_invoice_assignees,created_by,uuid,app_invoice_assignees,created_by,same,copy,,
+app_invoice_assignees,updated_by,uuid,app_invoice_assignees,updated_by,same,copy,,
+app_invoice_audit_log,id,uuid,app_invoice_audit_log,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,event_seq,bigint,app_invoice_audit_log,event_seq,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,app_schema,varchar(20),app_invoice_audit_log,app_schema,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,invoice_id,uuid,app_invoice_audit_log,invoice_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,invoice_code,varchar(60),app_invoice_audit_log,invoice_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,action,varchar(20),app_invoice_audit_log,action,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,changes,jsonb,app_invoice_audit_log,changes,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,actor_user_id,uuid,app_invoice_audit_log,actor_user_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_audit_log,created_at,timestamptz(0),app_invoice_audit_log,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,id,uuid,app_invoice_status_history,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,application_id,uuid,app_invoice_status_history,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,invoice_id,uuid,app_invoice_status_history,invoice_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,invoice_code,varchar(60),app_invoice_status_history,invoice_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,from_status,varchar(60),app_invoice_status_history,from_status,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,to_status,varchar(60),app_invoice_status_history,to_status,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,from_stage,varchar(60),app_invoice_status_history,from_stage,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,to_stage,varchar(60),app_invoice_status_history,to_stage,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,from_team_id,uuid,app_invoice_status_history,from_team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,to_team_id,uuid,app_invoice_status_history,to_team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,transition_id,uuid,app_invoice_status_history,transition_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,action_kind,varchar(20),app_invoice_status_history,action_kind,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,acting_role,varchar(40),app_invoice_status_history,acting_role,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,actor_user_id,uuid,app_invoice_status_history,actor_user_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,comment,varchar(2000),app_invoice_status_history,comment,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,payload,jsonb,app_invoice_status_history,payload,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_invoice_status_history,created_at,timestamptz(0),app_invoice_status_history,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_email_attachments,id,uuid,app_mailbox_email_attachments,id,same,copy,,
+app_mailbox_email_attachments,mailbox_email_id,uuid,app_mailbox_email_attachments,mailbox_email_id,same,copy,,
+app_mailbox_email_attachments,graph_attachment_id,varchar(500),app_mailbox_email_attachments,graph_attachment_id,same,copy,,
+app_mailbox_email_attachments,file_name,varchar(255),app_mailbox_email_attachments,file_name,same,copy,,
+app_mailbox_email_attachments,mime_type,varchar(100),app_mailbox_email_attachments,mime_type,same,copy,,
+app_mailbox_email_attachments,size_bytes,bigint,app_mailbox_email_attachments,size_bytes,same,copy,,
+app_mailbox_email_attachments,storage_path,varchar(500),app_mailbox_email_attachments,storage_path,same,copy,,
+app_mailbox_email_attachments,is_inline,boolean,app_mailbox_email_attachments,is_inline,same,copy,,
+app_mailbox_email_attachments,created_at,timestamptz(0),app_mailbox_email_attachments,created_at,same,copy,,
+app_mailbox_email_attachments,storage_provider,varchar(20),app_mailbox_email_attachments,storage_provider,same,copy,,
+app_mailbox_email_attachments,storage_bucket,varchar(255),app_mailbox_email_attachments,storage_bucket,same,copy,,
+app_mailbox_email_attachments,content_sha256,char(64),app_mailbox_email_attachments,content_sha256,same,copy,,
+app_mailbox_email_attachments,storage_etag,varchar(200),app_mailbox_email_attachments,storage_etag,same,copy,,
+app_mailbox_emails,id,uuid,app_mailbox_emails,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,mailbox_id,uuid,app_mailbox_emails,mailbox_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,graph_message_id,varchar(500),app_mailbox_emails,graph_message_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,internet_message_id,varchar(500),app_mailbox_emails,internet_message_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,from_name,varchar(150),app_mailbox_emails,from_name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,from_address,varchar(255),app_mailbox_emails,from_address,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,to_addresses,varchar(1000),app_mailbox_emails,to_addresses,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,cc_addresses,varchar(1000),app_mailbox_emails,cc_addresses,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,subject,varchar(500),app_mailbox_emails,subject,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,body_text,text,app_mailbox_emails,body_text,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,received_at,timestamptz(0),app_mailbox_emails,received_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,has_attachments,boolean,app_mailbox_emails,has_attachments,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,status,varchar(20),app_mailbox_emails,status,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,invoice_id,uuid,app_mailbox_emails,invoice_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,status_note,varchar(1000),app_mailbox_emails,status_note,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,created_at,timestamptz(0),app_mailbox_emails,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,updated_at,timestamptz(0),app_mailbox_emails,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailbox_emails,attachments_saved_at,timestamptz(0),app_mailbox_emails,attachments_saved_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,id,uuid,app_mailboxes,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,address,varchar(255),app_mailboxes,address,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,folder,varchar(255),app_mailboxes,folder,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,module_id,uuid,app_mailboxes,module_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,is_active,boolean,app_mailboxes,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,delta_link,text,app_mailboxes,delta_link,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,last_polled_at,timestamptz(0),app_mailboxes,last_polled_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,last_error,varchar(1000),app_mailboxes,last_error,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,created_at,timestamptz(0),app_mailboxes,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_mailboxes,updated_at,timestamptz(0),app_mailboxes,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_master_data_entities,entity,varchar(40),app_master_data_entities,entity,same,copy,,
+app_master_data_entities,table_name,varchar(63),app_master_data_entities,table_name,same,copy,,
+app_master_data_entities,label,varchar(60),app_master_data_entities,label,same,copy,,
+app_master_data_entities,parent_entity,varchar(40),app_master_data_entities,parent_entity,same,copy,,
+app_master_data_entities,parent_column,varchar(63),app_master_data_entities,parent_column,same,copy,,
+app_master_data_entities,code_required,boolean,app_master_data_entities,code_required,same,copy,,
+app_master_data_entities,has_color,boolean,app_master_data_entities,has_color,same,copy,,
+app_master_data_entities,sort_order,integer,app_master_data_entities,sort_order,same,copy,,
+app_master_data_entities,schema_name,varchar(63),app_master_data_entities,schema_name,same,copy,,
+app_modules,id,uuid,app_modules,id,same,copy,,
+app_modules,application_id,uuid,app_modules,application_id,same,copy,,
+app_modules,slug,varchar(100),app_modules,slug,same,copy,,
+app_modules,name,varchar(150),app_modules,name,same,copy,,
+app_modules,invoice_prefix,varchar(30),app_modules,invoice_prefix,same,copy,,
+app_modules,is_active,boolean,app_modules,is_active,same,copy,,
+app_processes,id,uuid,app_processes,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,code,varchar(30),app_processes,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,name,varchar(150),app_processes,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,description,varchar(500),app_processes,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,sort_order,integer,app_processes,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,is_active,boolean,app_processes,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,created_at,timestamptz(0),app_processes,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_processes,updated_at,timestamptz(0),app_processes,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_settings,module_id,uuid,app_settings,module_id,same,copy,,
+app_settings,enable_notifications,boolean,app_settings,enable_notifications,same,copy,,
+app_settings,max_invoices_limit,integer,app_settings,max_invoices_limit,same,copy,,
+app_settings,updated_by,uuid,app_settings,updated_by,same,copy,,
+app_settings,updated_at,timestamptz(0),app_settings,updated_at,same,copy,,
+app_states,id,uuid,app_states,id,same,copy,,
+app_states,country_id,uuid,app_states,country_id,same,copy,,
+app_states,code,varchar(30),app_states,code,same,copy,,
+app_states,name,varchar(150),app_states,name,same,copy,,
+app_states,description,varchar(500),app_states,description,same,copy,,
+app_states,sort_order,integer,app_states,sort_order,same,copy,,
+app_states,is_active,boolean,app_states,is_active,same,copy,,
+app_states,created_at,timestamptz(0),app_states,created_at,same,copy,,
+app_states,updated_at,timestamptz(0),app_states,updated_at,same,copy,,
+app_statuses,id,uuid,app_statuses,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,code,varchar(60),app_statuses,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,name,varchar(150),app_statuses,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,description,varchar(500),app_statuses,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,color,varchar(20),app_statuses,color,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,sort_order,integer,app_statuses,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,is_active,boolean,app_statuses,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,created_at,timestamptz(0),app_statuses,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_statuses,updated_at,timestamptz(0),app_statuses,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,id,uuid,app_team_members,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,module_id,uuid,app_team_members,module_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,team_id,uuid,app_team_members,team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,user_id,uuid,app_team_members,user_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,name,varchar(200),app_team_members,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,email,varchar(255),app_team_members,email,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,alias,varchar(100),app_team_members,alias,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_team_members,created_at,timestamptz(0),app_team_members,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,id,uuid,app_teams,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,name,varchar(150),app_teams,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,code,varchar(30),app_teams,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,description,varchar(500),app_teams,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,sort_order,integer,app_teams,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,is_active,boolean,app_teams,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,created_at,timestamptz(0),app_teams,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_teams,updated_at,timestamptz(0),app_teams,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_vendors,id,uuid,app_vendors,id,same,copy,,"2026-12-22 user: vendors split: SJO -> sjo_cuit, ROSPBU -> rospbu_cuit (vw_<app>_vendors), GP none (vendor name + CUIT text on gp_invoice); app_vendors kept, not used by invoices"
+app_vendors,legal_name,varchar(255),app_vendors,legal_name,same,copy,,"2026-12-22 user: vendors split: SJO -> sjo_cuit, ROSPBU -> rospbu_cuit (vw_<app>_vendors), GP none (vendor name + CUIT text on gp_invoice); app_vendors kept, not used by invoices"
+app_vendors,cuit,varchar(20),app_vendors,cuit,same,copy,,"2026-12-22 user: vendors split: SJO -> sjo_cuit, ROSPBU -> rospbu_cuit (vw_<app>_vendors), GP none (vendor name + CUIT text on gp_invoice); app_vendors kept, not used by invoices"
+app_vendors,is_active,boolean,app_vendors,is_active,same,copy,,"2026-12-22 user: vendors split: SJO -> sjo_cuit, ROSPBU -> rospbu_cuit (vw_<app>_vendors), GP none (vendor name + CUIT text on gp_invoice); app_vendors kept, not used by invoices"
+app_vendors,created_at,timestamptz(0),app_vendors,created_at,same,copy,,"2026-12-22 user: vendors split: SJO -> sjo_cuit, ROSPBU -> rospbu_cuit (vw_<app>_vendors), GP none (vendor name + CUIT text on gp_invoice); app_vendors kept, not used by invoices"
+app_workflow_config_audit,id,uuid,app_workflow_config_audit,id,same,copy,,
+app_workflow_config_audit,application_id,uuid,app_workflow_config_audit,application_id,same,copy,,
+app_workflow_config_audit,table_name,varchar(63),app_workflow_config_audit,table_name,same,copy,,
+app_workflow_config_audit,row_id,uuid,app_workflow_config_audit,row_id,same,copy,,
+app_workflow_config_audit,action,char(1),app_workflow_config_audit,action,same,copy,,
+app_workflow_config_audit,old_row,jsonb,app_workflow_config_audit,old_row,same,copy,,
+app_workflow_config_audit,new_row,jsonb,app_workflow_config_audit,new_row,same,copy,,
+app_workflow_config_audit,actor_user_id,uuid,app_workflow_config_audit,actor_user_id,same,copy,,
+app_workflow_config_audit,created_at,timestamptz(0),app_workflow_config_audit,created_at,same,copy,,
+app_workflow_guards,id,uuid,app_workflow_guards,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,code,varchar(40),app_workflow_guards,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,name,varchar(150),app_workflow_guards,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,description,varchar(500),app_workflow_guards,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,payload_key,varchar(63),app_workflow_guards,payload_key,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,column_name,varchar(63),app_workflow_guards,column_name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,check_kind,varchar(10),app_workflow_guards,check_kind,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,expected_value,varchar(100),app_workflow_guards,expected_value,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,is_active,boolean,app_workflow_guards,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,created_at,timestamptz(0),app_workflow_guards,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_guards,updated_at,timestamptz(0),app_workflow_guards,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,id,uuid,app_workflow_roles,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,application_id,uuid,app_workflow_roles,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,code,varchar(40),app_workflow_roles,code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,name,varchar(150),app_workflow_roles,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,role_kind,varchar(20),app_workflow_roles,role_kind,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,team_id,uuid,app_workflow_roles,team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,assignee_source,varchar(20),app_workflow_roles,assignee_source,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,precedence,integer,app_workflow_roles,precedence,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,inherits_owner_team_rules,boolean,app_workflow_roles,inherits_owner_team_rules,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,is_active,boolean,app_workflow_roles,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,created_at,timestamptz(0),app_workflow_roles,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,updated_at,timestamptz(0),app_workflow_roles,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,created_by,uuid,app_workflow_roles,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_roles,updated_by,uuid,app_workflow_roles,updated_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_settings,application_id,uuid,app_workflow_settings,application_id,same,copy,,
+app_workflow_settings,access_version,bigint,app_workflow_settings,access_version,same,copy,,
+app_workflow_settings,always_offer_current_status,boolean,app_workflow_settings,always_offer_current_status,same,copy,,
+app_workflow_settings,created_at,timestamptz(0),app_workflow_settings,created_at,same,copy,,
+app_workflow_settings,updated_at,timestamptz(0),app_workflow_settings,updated_at,same,copy,,
+app_workflow_states,id,uuid,app_workflow_states,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,application_id,uuid,app_workflow_states,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,status_code,varchar(60),app_workflow_states,status_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,kind,varchar(10),app_workflow_states,kind,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,is_initial,boolean,app_workflow_states,is_initial,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,is_closed,boolean,app_workflow_states,is_closed,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,default_owner_team_id,uuid,app_workflow_states,default_owner_team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,color,varchar(20),app_workflow_states,color,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,sort_order,integer,app_workflow_states,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,is_active,boolean,app_workflow_states,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,created_at,timestamptz(0),app_workflow_states,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,updated_at,timestamptz(0),app_workflow_states,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,created_by,uuid,app_workflow_states,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_states,updated_by,uuid,app_workflow_states,updated_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,id,uuid,app_workflow_transitions,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,application_id,uuid,app_workflow_transitions,application_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,actor_role_id,uuid,app_workflow_transitions,actor_role_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,from_state_id,uuid,app_workflow_transitions,from_state_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,process_id,uuid,app_workflow_transitions,process_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,path,varchar(10),app_workflow_transitions,path,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,country_id,uuid,app_workflow_transitions,country_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,owner_team_id,uuid,app_workflow_transitions,owner_team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,action_kind,varchar(20),app_workflow_transitions,action_kind,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,to_state_id,uuid,app_workflow_transitions,to_state_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,to_stage_id,uuid,app_workflow_transitions,to_stage_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,guard_codes,text[],app_workflow_transitions,guard_codes,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,next_owner_team_id,uuid,app_workflow_transitions,next_owner_team_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,requires_assignee_role_id,uuid,app_workflow_transitions,requires_assignee_role_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,clears_assignee_role_ids,uuid[],app_workflow_transitions,clears_assignee_role_ids,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,set_flags,jsonb,app_workflow_transitions,set_flags,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,sort_order,integer,app_workflow_transitions,sort_order,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,source_ref,varchar(100),app_workflow_transitions,source_ref,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,notes,varchar(500),app_workflow_transitions,notes,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,is_active,boolean,app_workflow_transitions,is_active,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,created_at,timestamptz(0),app_workflow_transitions,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,updated_at,timestamptz(0),app_workflow_transitions,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,created_by,uuid,app_workflow_transitions,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,updated_by,uuid,app_workflow_transitions,updated_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+app_workflow_transitions,reopens_closed,boolean,app_workflow_transitions,reopens_closed,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+gpp_invoice_ccpps,id,uuid,gp_ccpp,id,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,invoice_id,uuid,gp_ccpp,bmcrf_link_invoice__c,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,product,varchar(100),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,legal_doc_issuer,varchar(200),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,status,varchar(50),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,value,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,km,"numeric(10,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,tons,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,unit_rate,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,km_fc,"numeric(10,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,tons_fc,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,third_jurisdiction,varchar(255),gp_ccpp,bmcrf_3er_jurisdiccion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,ab,varchar(20),gp_ccpp,bmcrf_ab__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,aux,varchar(20),gp_ccpp,bmcrf_aux__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,bp,varchar(50),gp_ccpp,bmcrf_bp__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,closed_quantity,"numeric(16,2)",gp_ccpp,bmcrf_cantidad_cerrada__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,pending_quantity,"numeric(16,2)",gp_ccpp,bmcrf_cantidad_pendiente__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,total_quantity,"numeric(16,2)",gp_ccpp,bmcrf_cantidad_total__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,cc,varchar(50),gp_ccpp,bmcrf_cc__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,cia,varchar(20),gp_ccpp,bmcrf_cia__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,withholding_code,varchar(255),gp_ccpp,bmcrf_gp_codigo_retencion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,withholding_concept,varchar(255),gp_ccpp,bmcrf_gp_concepto_retencion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,matching,varchar(20),gp_ccpp,bmcrf_cotejo__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,created_by,uuid,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,account,varchar(20),gp_ccpp,bmcrf_cuenta__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,cuit,varchar(20),gp_ccpp,bmcrf_cuit__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,line_description,text,gp_ccpp,bmcrf_descripcion_linea__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,receipt_detail,varchar(255),gp_ccpp,bmcrf_detalle_recepcion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,status1,varchar(50),gp_ccpp,bmcrf_estado1__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,status2,varchar(50),gp_ccpp,bmcrf_estado2__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,receipt_date,varchar(50),gp_ccpp,bmcrf_fecha_recepcion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,gcia,varchar(100),gp_ccpp,bmcrf_gcia__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,name,varchar(100),gp_ccpp,name,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,iibb_destination,varchar(100),gp_ccpp,bmcrf_iibbdes__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,iibb_origin,varchar(100),gp_ccpp,bmcrf_iibbori__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,closed_amount,varchar(20),gp_ccpp,bmcrf_importe_cerrado__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,line_amount,"numeric(16,2)",gp_ccpp,bmcrf_importe_linea__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,matched_amount,varchar(20),gp_ccpp,bmcrf_importe_matcheado__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,pending_amount,"numeric(16,2)",gp_ccpp,bmcrf_importe_pendiente__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,order_total_amount,"numeric(16,2)",gp_ccpp,bmcrf_importe_total_orden__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,vat,varchar(100),gp_ccpp,bmcrf_iva__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,updated_by,uuid,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,line,"numeric(18,0)",gp_ccpp,bmcrf_linea__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,currency,varchar(10),gp_ccpp,bmcrf_moneda__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,municipality,varchar(100),gp_ccpp,bmcrf_mun__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,order_number,varchar(20),gp_ccpp,bmcrf_nro_orden__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,receipt_number,varchar(20),gp_ccpp,bmcrf_recepcion__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,observation,text,gp_ccpp,bmcrf_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,origin_destination_drei,varchar(255),gp_ccpp,bmcrf_origen_destino_drei__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,owner_legacy_id,text,gp_ccpp,ownerid,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,praclo,varchar(20),gp_ccpp,bmcrf_praclo__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,praptd,varchar(20),gp_ccpp,bmcrf_praptd__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,prdgl,varchar(50),gp_ccpp,bmcrf_prdgl__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,province,varchar(255),gp_ccpp,bmcrf_prov__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,pruorg,varchar(20),gp_ccpp,bmcrf_pruorg__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,suss,varchar(100),gp_ccpp,bmcrf_suss__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,tax_area,varchar(255),gp_ccpp,bmcrf_gp_tax_area__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,order_type,varchar(20),gp_ccpp,bmcrf_tipo_orden__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,receipt_type,varchar(20),gp_ccpp,bmcrf_tipo_recep__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,take_line,varchar(100),gp_ccpp,bmcrf_tomar_linea__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,unique_ccpp,varchar(255),gp_ccpp,bmcrf_uniqueccpp__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,user_legacy_id,varchar(50),gp_ccpp,bmcrf_usuario__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_ccpps,fiscal_zone,varchar(100),gp_ccpp,bmcrf_zona_fiscal__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: through view vw_gpp_invoice_ccpps over the sheet table
+gpp_invoice_external_refs,id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,invoice_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,source_system,varchar(100),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,external_key,varchar(200),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,integration_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,profile_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,external_doc,jsonb,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,source_changed_at,timestamp(3) with time zone,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,payload_hash,char(64),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,source_state,varchar(20),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,first_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,last_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,first_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_external_refs,last_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: gp_invoice_app.ext_* columns, one per invoice (vw_gpp_invoice_external_refs)"
+gpp_invoice_line_items,id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,invoice_id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,line_no,integer,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,code,varchar(50),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,description,varchar(500),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,quantity,"numeric(18,3)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,unit_of_measure,varchar(30),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,unit_price,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,discount,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,subtotal,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,vat_rate,"numeric(5,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_line_items,subtotal_with_vat,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: GP has no line items (vw_gpp_invoice_line_items empty)
+gpp_invoice_source_emails,id,uuid,,,no home,D2 inference,app-only column,2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,invoice_id,uuid,gp_invoice,id,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,message_id,varchar(255),,,no home,D2 inference,app-only column,2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,from_name,varchar(150),,,no home,D2 inference,app-only column,2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,from_address,varchar(255),gp_invoice,bmcrf_clientemail__c,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,to_addresses,varchar(1000),gp_invoice,bmcrf_toemailaddress__c,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,cc_addresses,varchar(1000),gp_invoice,bmcrf_ccaddress__c,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,subject,varchar(500),gp_invoice,bmcrf_emailsubject__c,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,body_text,text,gp_invoice,bmcrf_emaildescription__c,moved,D2 inference,one source e-mail per invoice: fields on the invoice row (5eecc28 gp.md note),2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,received_at,timestamptz(0),,,no home,D2 inference,app-only column,2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoice_source_emails,created_at,timestamptz(0),,,no home,D2 inference,app-only column,2026-12-22 user: not recreated: gp_invoice_app.source_email_id -> app_mailbox_emails (vw_gpp_invoice_source_emails)
+gpp_invoices,id,uuid,gp_invoice_app,id,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_code,varchar(60),gp_invoice,name,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,module_id,uuid,gp_invoice_app,module_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,vendor_id,uuid,gp_invoice,bmcrf_cuit__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,station_id,uuid,gp_invoice,bmcrf_country_station__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_1a,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_2a,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,first_invoice_number,varchar(20),gp_invoice,bmcrf_1_invoice_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,second_invoice_number,varchar(20),gp_invoice,bmcrf_2_invoice_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_date,date,gp_invoice,bmcrf_invoice_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,expiry_days,integer,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_expiry_date,timestamptz(0),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,support_team,boolean,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,pre_settlement_number,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,credit_note,boolean,gp_invoice,bmcrf_credit_note__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,currency_code,char(3),gp_invoice,bmcrf_invoice_currency__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,amount,"numeric(18,2)",gp_invoice,bmcrf_invoice_total__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_subtotal,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_subtotal_with_tax,"numeric(18,2)",,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,status,varchar(60),gp_invoice,bmcrf_status__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,reception_date,date,gp_invoice,bmcrf_reception_date_time__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,email_reception_date,timestamptz(0),gp_invoice,bmcrf_email_reception_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,process_id,uuid,gp_invoice,bmcrf_change_process__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,origin_city_id,uuid,gp_invoice,bmcrf_origin__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,destination_city_id,uuid,gp_invoice,bmcrf_destination__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,team_id,uuid,gp_invoice_app,team_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,assigned_user_id,uuid,gp_invoice_app,assigned_user_id,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,claim_number,"numeric(18,2)",gp_invoice,bmcrf_claim_number__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,additional_info,varchar(1000),gp_invoice,bmcrf_additional_info__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,filenet_id,varchar(60),gp_invoice,id_filenet__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_1a_2a_cancel,varchar(50),gp_invoice,bmc_1_and_2_invoice_number_cancel__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,first_invoice_number_cancel,varchar(5),gp_invoice,bmcrf_1_invoice_number_cancel__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,second_invoice_number_cancel,varchar(8),gp_invoice,bmcrf_2_invoice_number_cancel__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,ab_number,varchar(255),gp_invoice,bmcrf_ab_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,accounting_register,"numeric(18,0)",gp_invoice,bmcrf_accounting_register__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,code_of_imputation,varchar(255),gp_invoice,bmcrf_code_of_imputation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,code_of_imputation_str,varchar(255),gp_invoice,bmcrf_code_of_imputation_str__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,gp_code_of_imputation,text,gp_invoice,bmcrf_computation__c,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,cost_center,"numeric(18,0)",gp_invoice,bmcrf_cost_center__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,jde_number,varchar(20),gp_invoice,bmcrf_jde_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,nro_de_o6,varchar(255),gp_invoice,bmcrf_nro_de_o6__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,po_number,varchar(255),gp_invoice,bmcrf_po_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,x1_number,varchar(255),gp_invoice,bmcrf_ce_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,owner_legacy_id,text,gp_invoice,ownerid,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,user_legacy_id,text,gp_invoice,bmcrf_user__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,ros_cuit_legacy_id,text,gp_invoice,bmcrf_cuit__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,adjustment_approval,varchar(100),gp_invoice,bmcrf_aprobacion_ajuste__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,branch_plant,varchar(100),gp_invoice,bmcrf_branch_plant__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,center,varchar(100),gp_invoice,bmcrf_center__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,code_type,varchar(100),gp_invoice,bmcrf_code_type__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,drei,varchar(100),gp_invoice,bmcrf_drei__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,adjustment_doc,varchar(100),gp_invoice,bmcrf_doc_ajuste__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,installment_payment,varchar(100),gp_invoice,bmcrf_inst_payment__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,invoice_type,varchar(100),gp_invoice,bmcrf_invoice_type__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,order_type,varchar(100),gp_invoice,bmcrf_order_tyoe__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,pending_reason,varchar(100),gp_invoice,bmcrf_pending_reason__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,reject_reason,varchar(100),gp_invoice,bmcrf_reject_reason__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,sub_process,varchar(100),gp_invoice,bmcrf_subprocess__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,producto,varchar(100),gp_invoice,bmcrf_producto__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,area,text,gp_invoice,bmcrf_code_area__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,cbs_observation,text,gp_invoice,bmcrf_cbs_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,computation_formula,text,gp_invoice,bmcrf_computation_formula__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,expense_type,text,gp_invoice,bmcrf_code_expense_type__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,description,text,gp_invoice,bmcrf_code_description__c,moved,COLUMN-MAP SF field,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,admin_observation,varchar(255),gp_invoice,bmcrf_admin_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,approval_observation,varchar(255),gp_invoice,bmcrf_approval_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,attachment_name_before_change,varchar(255),gp_invoice,bmcrf_attachmentname_before_change__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,credit_note_comments,varchar(255),gp_invoice,bmcrf_credit_note_comments__c,moved,COLUMN-MAP SF field,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,distribution_type,varchar(255),gp_invoice,bmcrf_distribution_type__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,notes,varchar(255),gp_invoice,bmcrf_notes__c,moved,COLUMN-MAP SF field,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,observation,varchar(255),gp_invoice,bmcrf_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,reject_observation,varchar(255),gp_invoice,bmcrf_reject_observation__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,client_email,varchar(255),gp_invoice,bmcrf_clientemail__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,admin_approved_date,timestamptz(0),gp_invoice,bmcrf_admin_approved_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,approval_date,timestamptz(0),gp_invoice,bmcrf_approval_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,cae_expiration_date,date,gp_invoice,bmcrf_cae_expiration_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,processed_date,timestamptz(0),gp_invoice,bmcrf_processed_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,rejection_date,timestamptz(0),gp_invoice,bmcrf_rejection_date__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,due_date_invoice,date,gp_invoice,bmcrf_due_date_invoice__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,cae_number,"numeric(15,0)",gp_invoice,bmcrf_cae_number__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,exchange_rate,"numeric(16,2)",gp_invoice,bmcrf_exchange_rate__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,payment_term,"numeric(16,2)",gp_invoice,bmcrf_payment_terms__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,cantidad,"numeric(18,0)",gp_invoice,bmcrf_cantidad__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,is_boortmal_invoice,boolean,gp_invoice,bmcrf_boortmal_invoice__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,bu_employee_approver_done,boolean,gp_invoice,bu_employee_approver_done__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,is_distribution,boolean,gp_invoice,bmcrf_distribution__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,is_downloaded_invoice,boolean,gp_invoice,bmcrf_downloaded_invoice__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,has_po,boolean,gp_invoice,bmcrf_have_po__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,is_high_priority,boolean,gp_invoice,bmcrf_high_priority__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,is_invoice_paid,boolean,gp_invoice,bmcrf_invoice_paid__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,need_approval,boolean,gp_invoice,bmcrf_need_approval__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,po_attached,boolean,gp_invoice,bmcrf_po_attached__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,vip_control_done,boolean,gp_invoice,bmcrf_gp_vipcontroldone__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,created_by,uuid,gp_invoice_app,created_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,updated_by,uuid,gp_invoice_app,updated_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,created_at,timestamptz(0),gp_invoice,createddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,updated_at,timestamptz(0),gp_invoice,lastmodifieddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,row_version,integer,gp_invoice_app,row_version,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_invoices,stage,varchar(60),gp_invoice_app,stage,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_gpp_invoices (sheet table + gp_invoice_app)
+gpp_po_imputations,id,uuid,gp_po_entry_imputation_table,id,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,invoice_id,uuid,gp_po_entry_imputation_table,bmcrf_linked_invoice__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,description,varchar(255),gp_po_entry_imputation_table,bmcrf_descripcion__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,asset_id,varchar(255),gp_po_entry_imputation_table,bmcrf_id_activo__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,amount,"numeric(18,2)",gp_po_entry_imputation_table,bmcrf_importe__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,imputation,varchar(255),gp_po_entry_imputation_table,bmcrf_imputacion__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,lm_aux,varchar(255),gp_po_entry_imputation_table,bmcrf_lm_aux__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,observations,varchar(255),gp_po_entry_imputation_table,bmcrf_observaciones__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,linked_invoices,text,gp_po_entry_imputation_table,bmcrf_linked_invoices__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,created_by,uuid,,,no home,D2 inference,app-only column,2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,updated_by,uuid,,,no home,D2 inference,app-only column,2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,created_at,timestamptz(0),gp_po_entry_imputation_table,createddate,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_imputations,updated_at,timestamptz(0),gp_po_entry_imputation_table,lastmodifieddate,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_imputations over the sheet table
+gpp_po_numbers,id,uuid,gp_po_number,id,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,invoice_id,uuid,gp_po_number,bmcrf_linkedinvoice__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,po_number,varchar(255),gp_po_number,bmcrf_po_number__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,po_count,"numeric(16,2)",gp_po_number,bmcrf_po_count__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,po_status,varchar(20),gp_po_number,bmcrf_po_status__c,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,created_by,uuid,,,no home,D2 inference,app-only column,2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,updated_by,uuid,,,no home,D2 inference,app-only column,2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,created_at,timestamptz(0),gp_po_number,createddate,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+gpp_po_numbers,updated_at,timestamptz(0),gp_po_number,lastmodifieddate,moved,D2 inference,matched by the table comment (SF object named in the table file),2026-12-22 user: through view vw_gpp_po_numbers over the sheet table
+invoice_attachments,id,uuid,invoice_attachments,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,app_code,varchar(20),invoice_attachments,app_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,invoice_id,uuid,invoice_attachments,invoice_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,file_name,varchar(255),invoice_attachments,file_name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,title,varchar(255),invoice_attachments,title,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,category,varchar(50),invoice_attachments,category,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,mime_type,varchar(100),invoice_attachments,mime_type,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,size_bytes,bigint,invoice_attachments,size_bytes,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,storage_path,varchar(500),invoice_attachments,storage_path,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,is_primary,boolean,invoice_attachments,is_primary,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,uploaded_at,timestamptz(0),invoice_attachments,uploaded_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,source_email_id,uuid,invoice_attachments,source_email_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,storage_provider,varchar(20),invoice_attachments,storage_provider,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,storage_bucket,varchar(255),invoice_attachments,storage_bucket,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,content_sha256,char(64),invoice_attachments,content_sha256,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_attachments,storage_etag,varchar(200),invoice_attachments,storage_etag,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+invoice_views,id,uuid,invoice_views,id,same,copy,,
+invoice_views,module_id,uuid,invoice_views,module_id,same,copy,,
+invoice_views,name,varchar(100),invoice_views,name,same,copy,,
+invoice_views,is_public,boolean,invoice_views,is_public,same,copy,,
+invoice_views,definition,jsonb,invoice_views,definition,same,copy,,
+invoice_views,created_by,uuid,invoice_views,created_by,same,copy,,
+invoice_views,created_at,timestamptz(0),invoice_views,created_at,same,copy,,
+invoice_views,updated_at,timestamptz(0),invoice_views,updated_at,same,copy,,
+report_entry_options,id,uuid,report_entry_options,id,same,copy,,
+report_entry_options,application_id,uuid,report_entry_options,application_id,same,copy,,
+report_entry_options,entry_key,varchar(40),report_entry_options,entry_key,same,copy,,
+report_entry_options,label,varchar(200),report_entry_options,label,same,copy,,
+report_entry_options,sort_order,integer,report_entry_options,sort_order,same,copy,,
+report_entry_options,visible_to_group_codes,text[],report_entry_options,visible_to_group_codes,same,copy,,
+report_entry_options,folder_id,uuid,report_entry_options,folder_id,same,copy,,
+report_entry_options,is_active,boolean,report_entry_options,is_active,same,copy,,
+report_entry_targets,id,uuid,report_entry_targets,id,same,copy,,
+report_entry_targets,option_id,uuid,report_entry_targets,option_id,same,copy,,
+report_entry_targets,priority,integer,report_entry_targets,priority,same,copy,,
+report_entry_targets,requires_group_codes,text[],report_entry_targets,requires_group_codes,same,copy,,
+report_entry_targets,report_id,uuid,report_entry_targets,report_id,same,copy,,
+report_entry_targets,report_name,varchar(200),report_entry_targets,report_name,same,copy,,
+report_folder_shares,id,uuid,report_folder_shares,id,same,copy,,
+report_folder_shares,folder_id,uuid,report_folder_shares,folder_id,same,copy,,
+report_folder_shares,subject_type,varchar(20),report_folder_shares,subject_type,same,copy,,
+report_folder_shares,team_id,uuid,report_folder_shares,team_id,same,copy,,
+report_folder_shares,user_id,uuid,report_folder_shares,user_id,same,copy,,
+report_folder_shares,access,varchar(10),report_folder_shares,access,same,copy,,
+report_folders,id,uuid,report_folders,id,same,copy,,
+report_folders,application_id,uuid,report_folders,application_id,same,copy,,
+report_folders,name,varchar(200),report_folders,name,same,copy,,
+report_folders,description,varchar(1000),report_folders,description,same,copy,,
+report_folders,sort_order,integer,report_folders,sort_order,same,copy,,
+report_folders,created_by,uuid,report_folders,created_by,same,copy,,
+report_folders,created_at,timestamptz(0),report_folders,created_at,same,copy,,
+report_folders,updated_at,timestamptz(0),report_folders,updated_at,same,copy,,
+report_settings,key,varchar(60),report_settings,key,same,copy,,
+report_settings,value,varchar(100),report_settings,value,same,copy,,
+report_settings,description,varchar(300),report_settings,description,same,copy,,
+report_settings,updated_by,uuid,report_settings,updated_by,same,copy,,
+report_settings,updated_at,timestamptz(0),report_settings,updated_at,same,copy,,
+report_subscriptions,report_id,uuid,report_subscriptions,report_id,same,copy,,
+report_subscriptions,user_id,uuid,report_subscriptions,user_id,same,copy,,
+report_subscriptions,created_at,timestamptz(0),report_subscriptions,created_at,same,copy,,
+report_user_group_rules,id,uuid,report_user_group_rules,id,same,copy,,
+report_user_group_rules,group_id,uuid,report_user_group_rules,group_id,same,copy,,
+report_user_group_rules,rule_kind,varchar(20),report_user_group_rules,rule_kind,same,copy,,
+report_user_group_rules,team_id,uuid,report_user_group_rules,team_id,same,copy,,
+report_user_group_rules,user_id,uuid,report_user_group_rules,user_id,same,copy,,
+report_user_groups,id,uuid,report_user_groups,id,same,copy,,
+report_user_groups,application_id,uuid,report_user_groups,application_id,same,copy,,
+report_user_groups,code,varchar(40),report_user_groups,code,same,copy,,
+report_user_groups,name,varchar(200),report_user_groups,name,same,copy,,
+report_user_groups,description,varchar(1000),report_user_groups,description,same,copy,,
+report_views,report_id,uuid,report_views,report_id,same,copy,,
+report_views,user_id,uuid,report_views,user_id,same,copy,,
+report_views,viewed_at,timestamptz(0),report_views,viewed_at,same,copy,,
+reports,id,uuid,reports,id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,module_id,uuid,reports,module_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,name,varchar(200),reports,name,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,description,varchar(1000),reports,description,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,is_public,boolean,reports,is_public,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,report_type,varchar(20),reports,report_type,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,definition,jsonb,reports,definition,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,status_code,varchar(20),reports,status_code,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,created_by,uuid,reports,created_by,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,created_at,timestamptz(0),reports,created_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,updated_at,timestamptz(0),reports,updated_at,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+reports,folder_id,uuid,reports,folder_id,same,copy,,2026-12-22 user: keep both (sheet table + app table); app uses the app table
+rospbu_invoice_external_refs,id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,invoice_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,source_system,varchar(100),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,external_key,varchar(200),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,integration_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,profile_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,external_doc,jsonb,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,source_changed_at,timestamp(3) with time zone,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,payload_hash,char(64),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,source_state,varchar(20),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,first_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,last_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,first_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_external_refs,last_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: rospbu_invoice_app.ext_* columns, one per invoice (vw_rospbu_invoice_external_refs)"
+rospbu_invoice_line_items,id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,invoice_id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,line_no,integer,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,code,varchar(50),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,description,varchar(500),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,quantity,"numeric(18,3)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,unit_of_measure,varchar(30),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,unit_price,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,discount,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,subtotal,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,vat_rate,"numeric(5,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_line_items,subtotal_with_vat,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from rospbu_code_table (vw_rospbu_invoice_line_items)
+rospbu_invoice_source_emails,id,uuid,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,invoice_id,uuid,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,message_id,varchar(255),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,from_name,varchar(150),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,from_address,varchar(255),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,to_addresses,varchar(1000),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,cc_addresses,varchar(1000),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,subject,varchar(500),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,body_text,text,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,received_at,timestamptz(0),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoice_source_emails,created_at,timestamptz(0),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: rospbu_invoice_app.source_email_id -> app_mailbox_emails (vw_rospbu_invoice_source_emails)
+rospbu_invoices,id,uuid,rospbu_invoice_app,id,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_code,varchar(60),rospbu_invoice,name,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,module_id,uuid,rospbu_invoice_app,module_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,vendor_id,uuid,rospbu_invoice,rospbu_id_fiscal__c,moved,COLUMN-MAP SF field,"also read from: id. type: varchar(18) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,station_id,uuid,rospbu_invoice,rospbu_pais__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_1a,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_2a,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,first_invoice_number,varchar(20),rospbu_invoice,rospbu_n_de_factura__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,second_invoice_number,varchar(20),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_date,date,rospbu_invoice,rospbu_fecha_de_la_factura__c,moved,COLUMN-MAP SF field,"also read from: fecha_de_fc__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,expiry_days,integer,rospbu_invoice,rospbu_expiry_days__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_expiry_date,timestamptz(0),rospbu_invoice,rospb_fecha_de_vencimiento_de_la_factura__c,moved,COLUMN-MAP SF field,"also read from: ros_fecha_de_vencimiento_de_la_factura_f__c, fecha_de_vencimiento__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,support_team,boolean,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,pre_settlement_number,varchar(30),rospbu_invoice,rospbu_settlement_number__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,credit_note,boolean,rospbu_invoice,rospbu_tipo_de_documento__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,currency_code,char(3),rospbu_invoice,rospbu_moneda_de_la_factura__c,moved,COLUMN-MAP SF field,"also read from: moneda_de_la_fc__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,amount,"numeric(18,2)",rospbu_invoice,rospbu_total_de_la_factura__c,moved,COLUMN-MAP SF field,"also read from: bmcrf_inv_total_de_la_fc__c, total_de_la_fc__c. type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_subtotal,"numeric(18,2)",rospbu_invoice,rospbu_subtotal__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,invoice_subtotal_with_tax,"numeric(18,2)",rospbu_invoice,rospbu_total_de_la_factura__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,status,varchar(60),rospbu_invoice,rospbu_estado__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,reception_date,date,rospbu_invoice,rospbu_fecha_de_recibido__c,moved,COLUMN-MAP SF field,"also read from: createddate. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,email_reception_date,timestamptz(0),rospbu_invoice,createddate,moved,COLUMN-MAP SF field,"also read from: rospbu_source__c. type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,process_id,uuid,rospbu_invoice_app,process_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,origin_city_id,uuid,rospbu_invoice_app,origin_city_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,destination_city_id,uuid,rospbu_invoice_app,destination_city_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,team_id,uuid,rospbu_invoice_app,team_id,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,assigned_user_id,uuid,rospbu_invoice_app,assigned_user_id,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,claim_number,"numeric(18,2)",rospbu_invoice_app,claim_number,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,additional_info,varchar(1000),rospbu_invoice,bmcrf_inv_adicional_info__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,filenet_id,varchar(60),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,country_id,uuid,rospbu_invoice,rospbu_pais__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,business_unit_id,uuid,rospbu_invoice,rospbu_bu__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,erp_system_id,uuid,rospbu_invoice,rospbu_erp__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,retencion,varchar(50),rospbu_invoice,rospbu_withholding__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,codigo_imputacion,varchar(255),rospbu_invoice,bmcrf_inv_codigo_imputaci_n__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,nro_ar,varchar(50),rospbu_invoice,bmcrf_inv_nro_ar__c,moved,COLUMN-MAP SF field,"also read from: nro_ar__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,cantidad,"numeric(18,2)",rospbu_invoice,bmcrf_inv_cantidad__c,moved,COLUMN-MAP SF field,"also read from: cantidad__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,producto,varchar(255),rospbu_invoice,bmcrf_inv_producto__c,moved,COLUMN-MAP SF field,"also read from: producto__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,np,varchar(4000),rospbu_invoice,bmcrf_inv_np__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,nro_remito,varchar(50),rospbu_invoice,bmcrf_inv_n_de_remito__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,filial,varchar(100),rospbu_invoice,bmcrf_inv_filial__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,numero_documento,varchar(50),rospbu_invoice,bmcrf_inv_n_mero_de_documento__c,moved,COLUMN-MAP SF field,"also read from: rospbu_n_de_documento__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,general_comment,varchar(1000),rospbu_invoice,rospbu_general_comments__c,moved,COLUMN-MAP SF field,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,centro_emisor,varchar(20),rospbu_invoice,centro_emisor__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,due_date,date,rospbu_invoice,fecha_de_vencimiento__c,moved,COLUMN-MAP SF field,"also read from: rospb_fecha_de_vencimiento_de_la_factura__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,po_number,varchar(50),rospbu_invoice,bmcrf_inv_n_de_oc__c,moved,COLUMN-MAP SF field,"also read from: rospbu_po_number__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,instrumento_pago,varchar(100),rospbu_invoice,instrumento_de_pago__c,moved,COLUMN-MAP SF field,"also read from: rospbu_inst_de_pago__c, rospbu_inst_pago__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,timbrado,varchar(50),rospbu_invoice,timbrado__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,bp_number,varchar(50),rospbu_invoice,bmcrf_inv_bp_number__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,numero_liquidacion,varchar(50),rospbu_invoice,bmcrf_inv_n_mero_de_liquidaci_n__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,branch_plant,varchar(100),rospbu_invoice,bmcrf_inv_branch_plant__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,tipo_operacion,varchar(100),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,created_by,uuid,rospbu_invoice_app,created_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,updated_by,uuid,rospbu_invoice_app,updated_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,created_at,timestamptz(0),rospbu_invoice,createddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,updated_at,timestamptz(0),rospbu_invoice,lastmodifieddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,row_version,integer,rospbu_invoice_app,row_version,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,urgent,boolean,rospbu_invoice,rospbu_urgente__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,is_exception,boolean,rospbu_invoice,rospbu_isexception__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,is_pending_exception,boolean,rospbu_invoice,rospbu_is_pending_exception__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,contains_vat,boolean,rospbu_invoice,rospbu_contiene_iva__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,advance_payment,boolean,rospbu_invoice,rospbu_anticipo__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,coding_user_id,uuid,rospbu_invoice_app,coding_user_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,bu_user_id,uuid,rospbu_invoice,rospbu_usuario_bu__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,user_id,uuid,rospbu_invoice,rospbu_user__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,approver_id,uuid,rospbu_invoice,rospbu_approver__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,ab_number,varchar(255),rospbu_invoice,rospbu_a_b_number__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,cuit_ab_number,varchar(255),rospbu_invoice,rospbu_cuit_ab_number__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,client_email,varchar(255),rospbu_invoice,rospbu_client_email__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,email_subject,varchar(255),rospbu_invoice,rospbu_email_subject__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,receiving_company,varchar(255),rospbu_invoice,rospbu_empresa_receptora__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,service_request_id,varchar(255),rospbu_invoice,rospbu_id_solicitud_de_servicio__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,accounting_account,varchar(255),rospbu_invoice,bmcrf_cuenta_contable__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,authorization_code,varchar(255),rospbu_invoice,rospbu_cod_autorizacion__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,control_code,varchar(255),rospbu_invoice,rospbu_cod_control__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,advance_number,varchar(255),rospbu_invoice,rospbu_number_anticipo__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,exempt_amount,"numeric(18,2)",rospbu_invoice,rospbu_importe_valor_exento__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,discount_amount,"numeric(18,2)",rospbu_invoice,rospbu_importe_valor_descuento__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,exception_comment,text,rospbu_invoice,rospbu_exception_comment__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,pending_exception_comment,text,rospbu_invoice,rospbu_pending_exception_comment__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,approver_comments,text,rospbu_invoice,rospbu_approver_comments__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,reject_reason,text,rospbu_invoice,rospbu_reject_reason__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,record_type,varchar(100),rospbu_invoice,rospbu_tipo_de_registro__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,exception_category,varchar(100),rospbu_invoice,rospbu_categoria_excepcion__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,rejection_category,varchar(100),rospbu_invoice,rospbu_categoria_rechazo__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,document_type,varchar(100),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,sub_process,varchar(100),rospbu_invoice,rospbu_subproceso__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,flow_turn_down,boolean,rospbu_invoice_app,flow_turn_down,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_number,"numeric(18,0)",rospbu_invoice,rospbu_n_de_of__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_1_id,uuid,rospbu_invoice,rospbu_of_approver1__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_2_id,uuid,rospbu_invoice,rospbu_of_approver2__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_3_id,uuid,rospbu_invoice,rospbu_of_approver3__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_4_id,uuid,rospbu_invoice,rospbu_of_approver4__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_5_id,uuid,rospbu_invoice,rospbu_of_approver5__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_6_id,uuid,rospbu_invoice,rospbu_of_approver6__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_7_id,uuid,rospbu_invoice,rospbu_of_approver7__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_8_id,uuid,rospbu_invoice,rospbu_of_approver8__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_9_id,uuid,rospbu_invoice,rospbu_of_approver9__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,of_approver_10_id,uuid,rospbu_invoice,rospbu_of_approver10__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,benef_alternativo,varchar(100),rospbu_invoice,rospbu_benef_alternativo__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,benef_alternativo_name,text,rospbu_invoice,rospbu_benef_alternativo_name__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+rospbu_invoices,payment_term,"numeric(18,0)",rospbu_invoice,rospbu_plazo_de_pago_cuit__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_rospbu_invoices (sheet table + rospbu_invoice_app)
+sjo_erp_systems,id,uuid,sjo_erp_systems,id,same,copy,,
+sjo_erp_systems,code,varchar(30),sjo_erp_systems,code,same,copy,,
+sjo_erp_systems,name,varchar(150),sjo_erp_systems,name,same,copy,,
+sjo_erp_systems,description,varchar(500),sjo_erp_systems,description,same,copy,,
+sjo_erp_systems,sort_order,integer,sjo_erp_systems,sort_order,same,copy,,
+sjo_erp_systems,is_active,boolean,sjo_erp_systems,is_active,same,copy,,
+sjo_erp_systems,created_at,timestamptz(0),sjo_erp_systems,created_at,same,copy,,
+sjo_erp_systems,updated_at,timestamptz(0),sjo_erp_systems,updated_at,same,copy,,
+sjo_invoice_external_refs,id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,invoice_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,source_system,varchar(100),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,external_key,varchar(200),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,integration_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,profile_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,external_doc,jsonb,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,source_changed_at,timestamp(3) with time zone,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,payload_hash,char(64),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,source_state,varchar(20),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,first_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,last_job_id,uuid,,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,first_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_external_refs,last_synced_at,timestamptz(0),,,no home,,app-only (ERP references),"2026-12-22 user: not recreated: sjo_invoice_app.ext_* columns, one per invoice (vw_sjo_invoice_external_refs)"
+sjo_invoice_line_items,id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,invoice_id,uuid,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,line_no,integer,,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,code,varchar(50),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,description,varchar(500),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,quantity,"numeric(18,3)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,unit_of_measure,varchar(30),,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,unit_price,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,discount,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,subtotal,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,vat_rate,"numeric(5,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_line_items,subtotal_with_vat,"numeric(18,2)",,,no home,,"app-only line items; SJO/ROSPBU coding lines are in *_code_table (different shape), GP has none",2026-12-22 user: not recreated: read from sjo_code_table (vw_sjo_invoice_line_items)
+sjo_invoice_source_emails,id,uuid,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,invoice_id,uuid,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,message_id,varchar(255),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,from_name,varchar(150),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,from_address,varchar(255),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,to_addresses,varchar(1000),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,cc_addresses,varchar(1000),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,subject,varchar(500),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,body_text,text,,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,received_at,timestamptz(0),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoice_source_emails,created_at,timestamptz(0),,,no home,,app-only; partly on the invoice row (e.g. rospbu email_subject) but no 1:1 home,2026-12-22 user: not recreated: sjo_invoice_app.source_email_id -> app_mailbox_emails (vw_sjo_invoice_source_emails)
+sjo_invoices,id,uuid,sjo_invoice_app,id,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_code,varchar(60),sjo_invoice,name,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,module_id,uuid,sjo_invoice_app,module_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,vendor_id,uuid,sjo_invoice,sjo_id_fiscal__c,moved,COLUMN-MAP SF field,"type: varchar(18) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,station_id,uuid,sjo_invoice,sjo_pais__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_1a,varchar(30),sjo_invoice,sjo_n_de_factura__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_2a,varchar(30),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,first_invoice_number,varchar(20),sjo_invoice,sjo_n_de_factura__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,second_invoice_number,varchar(20),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_date,date,sjo_invoice,sjo_fecha_de_la_factura__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,expiry_days,integer,sjo_invoice,sjo_expiry_days__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_expiry_date,timestamptz(0),sjo_invoice,sjo_cuit_fecha_de_vencimiento_de_la_fact__c,moved,COLUMN-MAP SF field,"also read from: sjo_fecha_de_vencimiento_de_la_factura_f__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,support_team,boolean,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,pre_settlement_number,varchar(30),sjo_invoice,sjo_settlement_number__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,credit_note,boolean,sjo_invoice,sjo_tipo_de_documento__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,currency_code,char(3),sjo_invoice,sjo_moneda_de_la_factura__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,amount,"numeric(18,2)",sjo_invoice,sjo_total_de_la_factura__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_subtotal,"numeric(18,2)",sjo_invoice,sjo_subtotal__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,invoice_subtotal_with_tax,"numeric(18,2)",sjo_invoice,sjo_total_de_la_factura__c,moved,COLUMN-MAP SF field,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,status,varchar(60),sjo_invoice,sjo_estado__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,reception_date,date,sjo_invoice,sjo_fecha_de_recibido__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,email_reception_date,timestamptz(0),sjo_invoice,createddate,moved,COLUMN-MAP SF field,"also read from: sjo_source__c. type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,process_id,uuid,sjo_invoice,sjo_subproceso__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,origin_city_id,uuid,sjo_invoice_app,origin_city_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,destination_city_id,uuid,sjo_invoice_app,destination_city_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,team_id,uuid,sjo_invoice_app,team_id,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,assigned_user_id,uuid,sjo_invoice_app,assigned_user_id,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,claim_number,"numeric(18,2)",sjo_invoice_app,claim_number,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,additional_info,varchar(1000),sjo_invoice,sjo_general_comments__c,moved,COLUMN-MAP SF field,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,filenet_id,varchar(60),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,country_id,uuid,sjo_invoice,sjo_pais__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,business_unit_id,uuid,sjo_invoice,sjo_bu__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,erp_system_id,uuid,sjo_invoice,sjo_erp__c,moved,COLUMN-MAP SF field,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,id_fiscal,varchar(30),sjo_invoice,sjo_id_fiscal__c,moved,COLUMN-MAP SF field,"also read from: name. type: varchar(18) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,ab_number,varchar(30),sjo_invoice,sjo_a_b_number__c,moved,COLUMN-MAP SF field,"also read from: sjo_cuit_ab_number__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,ab_name,varchar(255),sjo_invoice,sjo_a_b_name__c,moved,COLUMN-MAP SF field,"also read from: sjo_cuit_ab_name__c. type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,flow_turn_down,boolean,sjo_invoice_app,flow_turn_down,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam; app column kept in the companion table (2026-12-22)",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,critical_vendor,boolean,sjo_invoice,sjo_urgente__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,urgent_invoice,boolean,sjo_invoice,sjo_urgent_invoice__c,moved,COLUMN-MAP SF field,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,created_by,uuid,sjo_invoice_app,created_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,updated_by,uuid,sjo_invoice_app,updated_by,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,created_at,timestamptz(0),sjo_invoice,createddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,updated_at,timestamptz(0),sjo_invoice,lastmodifieddate,moved,COLUMN-MAP SF field,"type: timestamptz in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,row_version,integer,sjo_invoice_app,row_version,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,record_type,varchar(100),sjo_invoice,sjo_tipo_de_registro__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,po_number,text,sjo_invoice,sjo_po_number__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,of_number,"numeric(18,0)",sjo_invoice,sjo_n_de_of__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,cuit_due_date,date,,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,numero_documento,varchar(50),sjo_invoice,sjo_n_de_documento__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,general_comment,varchar(1000),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,bu_user_id,uuid,sjo_invoice,sjo_usuario_bulkp__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,exception_comment,text,sjo_invoice,sjo_exception_comment__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,exception_category,varchar(100),sjo_invoice,sjo_categoria_excepcion__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,pending_exception_comment,text,sjo_invoice,pending_exception_comment__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,onbase_folder,varchar(255),sjo_invoice,sjo_carpeta_de_onbase__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,sub_process,varchar(100),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,rejection_category,varchar(100),sjo_invoice,sjo_categoria_rechazo__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_instrument_cuit,varchar(255),sjo_invoice,sjo_inst_pago__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,coding_user_id,uuid,sjo_invoice_app,coding_user_id,moved,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv); app column kept in the companion table (2026-12-22),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,coding_completed,boolean,sjo_invoice,sjo_coding_completed__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,reject_reason,text,sjo_invoice,sjo_reject_reason__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,rfc_receptor,varchar(255),sjo_invoice,sjo_rfc_receptor__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,client_email,varchar(255),sjo_invoice,sjo_client_email__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,instruction,varchar(100),sjo_invoice,sjo_instruction__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,user_id,uuid,sjo_invoice,sjo_user__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,approver_id,uuid,sjo_invoice,sjo_approver__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,document_type,varchar(100),,,no home,,app-only column (no Salesforce field in COLUMN-MAP-V2-V3.csv),2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,folio,varchar(255),sjo_invoice,sjo_folio__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,approver_comments,text,sjo_invoice,sjo_approver_comments__c,moved,D2 inference,"type: text in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,receiving_company,varchar(255),sjo_invoice,sjo_empresa_receptora__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_form,"numeric(18,2)",sjo_invoice,sjo_forma_de_pago__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_method,varchar(255),sjo_invoice,sjo_metodo_de_pago__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,status_ap,varchar(255),sjo_invoice,sjo_status_ap__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,json_request_body,text,sjo_invoice,sjo_json_request_body__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,of_approver_id,uuid,sjo_invoice,sjo_of_approver1__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_term_cuit,"numeric(18,2)",sjo_invoice,sjo_plazo_de_pago_cuit__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_term,"numeric(18,2)",sjo_invoice,sjo_plazo_de_pago__c,moved,D2 inference,"type: numeric(16,2) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,po_completed,boolean,sjo_invoice,sjo_po_completed__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,is_pending_exception,boolean,sjo_invoice,sjo_is_pending_exception__c,moved,D2 inference,"type: boolean in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)
+sjo_invoices,payment_instrument,varchar(255),sjo_invoice,sjo_inst_de_pago__c,moved,D2 inference,"type: varchar(255) in SF mirror, text in latam",2026-12-22 user: app reads/writes it through view vw_sjo_invoices (sheet table + sjo_invoice_app)

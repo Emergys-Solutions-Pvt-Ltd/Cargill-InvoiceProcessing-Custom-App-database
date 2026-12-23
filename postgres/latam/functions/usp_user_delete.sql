@@ -25,9 +25,9 @@ BEGIN
     -- Every app's invoice table (<db_schema>.<db_schema>_invoices): keep the invoices, drop the links
     FOR v_schema IN SELECT DISTINCT db_schema FROM latam.app_applications WHERE db_schema IS NOT NULL
     LOOP
-        EXECUTE format('UPDATE latam.%I SET created_by = NULL WHERE created_by = $1', v_schema || '_invoices') USING p_user_id;
-        EXECUTE format('UPDATE latam.%I SET updated_by = NULL WHERE updated_by = $1', v_schema || '_invoices') USING p_user_id;
-        EXECUTE format('UPDATE latam.%I SET assigned_user_id = NULL WHERE assigned_user_id = $1', v_schema || '_invoices') USING p_user_id;
+        EXECUTE format('UPDATE latam.%I SET created_by = NULL WHERE created_by = $1', 'vw_' || v_schema || '_invoices') USING p_user_id;
+        EXECUTE format('UPDATE latam.%I SET updated_by = NULL WHERE updated_by = $1', 'vw_' || v_schema || '_invoices') USING p_user_id;
+        EXECUTE format('UPDATE latam.%I SET assigned_user_id = NULL WHERE assigned_user_id = $1', 'vw_' || v_schema || '_invoices') USING p_user_id;
     END LOOP;
     UPDATE latam.app_settings     SET updated_by = NULL WHERE updated_by = p_user_id;
     UPDATE latam.app_team_members SET user_id    = NULL WHERE user_id    = p_user_id;

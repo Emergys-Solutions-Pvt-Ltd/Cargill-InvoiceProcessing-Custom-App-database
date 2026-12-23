@@ -10,9 +10,12 @@ AS $$
 DECLARE
     v_invoice jsonb;
 BEGIN
-    EXECUTE format('SELECT to_jsonb(i) FROM latam.%I i WHERE i.id = $1%s',
-                   p_application.db_schema || '_invoices',
-                   CASE WHEN p_lock THEN ' FOR UPDATE' ELSE '' END)
+    IF p_lock THEN   -- latam: lock the companion row (FOR UPDATE is not allowed on the compat view's outer join)
+        EXECUTE format('SELECT 1 FROM latam.%I WHERE id = $1 FOR UPDATE',
+                       CASE p_application.db_schema WHEN 'gpp' THEN 'gp_invoice_app' WHEN 'sjo' THEN 'sjo_invoice_app' WHEN 'rospbu' THEN 'rospbu_invoice_app' END)
+           USING p_invoice_id;
+    END IF;
+    EXECUTE format('SELECT to_jsonb(i) FROM latam.%I i WHERE i.id = $1', 'vw_' || p_application.db_schema || '_invoices')
        INTO v_invoice USING p_invoice_id;
     IF v_invoice IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';

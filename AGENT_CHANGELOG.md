@@ -26,6 +26,54 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-23 — Schema renamed to latam: the Salesforce-shaped design replaces the old latam (Feature: latam-final)
+**Agent:** database-agent (PD) · **Status:** Done locally (not committed when written; hosted untouched) · **Handoffs:** H-PO-ALL-021, H-PD-PO-055
+
+### What changed
+- Local `cargill_dev`: old `latam` backed up and dropped; the working schema renamed to `latam` (`ALTER SCHEMA ... RENAME`); every function / view / type rebuilt by the new `deploy_schema.sql`; no object, default or trigger text names the old working schema; row counts and `pg_dump -s` identical to the pre-rename state.
+- `postgres/latam/` now holds the Salesforce-shaped design: 84 tables (51 app tables + 30 sheet tables, 3 `*_invoice_app` companions), 236 routines, 24 views, 87 types, `seed/dummy_invoices.sql`, `tests/test_latam_app.sql`, `mapping/`, README. The 15 old app invoice tables (`gpp_invoices` ... `gpp_po_imputations`) and their audit triggers are removed; their names live on as views.
+- `postgres/deploy_schema.sql` is the single entry point and creates this `latam` directly (fresh empty database: deploy twice, 0 schema diff against the renamed local one). The separate deploy script for the working schema is gone.
+- Seeds: `seed/seed.sql` no longer loads the old invoice seeds; `seed/seed_<app>_invoices.sql` and `seed_*source_emails.sql` deleted (targeted removed tables).
+- Retired: `tools/generate-app-invoice-sql.cjs` + `tools/templates/` (generated the removed tables); the one-shot generator of this design is archived in `shared/archive/latam-generator-retired/`.
+- Not touched (obsolete, flagged): `migrations/migrate_to_latam_v3.sql`, `tests/test_latam_v3_copy.sql` and the older `tests/test_*.sql` that read the old invoice tables, `reset_schema.sql`.
+
+### Why
+User decision 2026-12-23 (PO chat): no duplicate schema, so no repeat of the latam_v3 clean-up. Layout A chosen by the user in the PD chat.
+
+### Cross-repo impact
+- backend / frontend: `DB_SCHEMA` default `latam`; names of `usp_*` / `udt_*` / views unchanged.
+
+### Still to do / known issues
+- Hosted: old-shape `latam` must be migrated (new tables + data), not renamed: separate brief.
+- Old `tests/test_*.sql` need a port to the sheet tables.
+
+---
+## 2026-12-22 — latam_final: the app on Salesforce-shaped invoice tables, LOCAL (Feature: latam-final)
+**Agent:** database-agent (D2) · **Status:** Done on local branch `feature/latam-final` (not committed when written; not hosted) · **Handoffs:** H-OR-DB-013, H-DB-OR-015, H-DB-BE-013
+
+### What changed
+- `postgres/tools/generate-latam-final.cjs`, `latam-final-compat.cjs`, `latam-final-patches.cjs` — generator: copies every `postgres/latam` object to `postgres/latam_final/` (schema + table names switched, 25 checked patches), writes the compatibility views and `postgres/deploy_latam_final.sql`.
+- `postgres/latam_final/` — companion tables, `app_auth_users` additions, helper functions, fill triggers, generated views / functions / types, dummy seed, app test, mapping snapshots, README.
+- `postgres/deploy_latam_final.sql` — new deploy entry point for schema `latam_final` only.
+
+### Why
+User decisions 2026-12-22 (O2 chat): run the app on `latam_final`, invoice data in the Salesforce sheet tables with the Excel column names, app tables kept, companion tables filled by trigger, no child tables, dummy data. See `postgres/latam_final/README.md`.
+Later the same day (H-OR-DB-015, user in O2 chat): GP invoices point to `ros_cuit` (Salesforce lookup `BMCRF_CUIT__c`), as SJO / ROSPBU to their CUIT sheets: `vw_gpp_vendors`, GP vendor lookup, GP save/create/sync through it; dummy `ros_cuit` rows.
+Typed sheet tables (H-OR-DB-018, user approval in O2 chat): sheet columns get Salesforce types (`shared/database mapping/generate-latam-final.py`, `alter-latam-final-types.sql` for an existing LOCAL schema); compat writes cast to the column type and raise CA400 field errors for over-long values; `APP` sf_user_id for app users; SJO unknown CUIT CA400; dummy seed loads through text staging tables. `usp_*` / `udt_*` / view columns unchanged.
+Field error codes (H-OR-DB-019, user in O2 chat: "Translate them too"): every latam_final CA400 with `fieldErrors` also carries `fieldErrorCodes` {code, params} (helpers `ufn_lf_field_error_code` / `ufn_lf_field_error_detail`; patched in the 3 `usp_*_invoice_update_fields`); catalog `shared/database mapping/FIELD-ERROR-CODES.md`.
+
+### Cross-repo impact
+- backend: call schema `latam_final` locally (`DB_SCHEMA`), `usp_lookup_get_all(p_app)` optional app parameter; all other names, parameters and results unchanged (H-DB-BE-013).
+
+### New env vars / dependencies / commands for the user
+- `node postgres/tools/generate-latam-final.cjs [--check]`; deploy / seed / test commands in `postgres/latam_final/README.md` (local only).
+
+### Still to do / known issues
+- Known differences in `postgres/latam_final/README.md` (saves with no Salesforce field, one external ref per invoice, GP free-text CUIT, CCPP product/status).
+- `postgres/latam` and `deploy_schema.sql` unchanged. Hosted untouched.
+
+---
+
 ## 2026-12-18 — Rename schema `latam_v3` to `latam` (Feature: schema-rename)
 **Agent:** database-agent · **Status:** Partial (repo only; local and hosted databases not changed yet) · **Handoffs:** H-PO-PD-023
 

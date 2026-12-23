@@ -40,3 +40,10 @@ BEGIN
         ALTER TABLE latam.app_auth_users ADD CONSTRAINT ck_users_preferences CHECK (jsonb_typeof(preferences) = 'object');
     END IF;
 END $$;
+
+-- ---- UPGRADES: Salesforce user id + language (user decision 2026-12-22, H-OR-DB-013 answer 7) ----
+-- The Salesforce user id resolves Salesforce user lookups on loaded invoices (owner, assigned user, created by ...); language = the user's language.
+ALTER TABLE latam.app_auth_users ADD COLUMN IF NOT EXISTS sf_user_id varchar(18) NULL;
+ALTER TABLE latam.app_auth_users ADD COLUMN IF NOT EXISTS language varchar(10) NULL;
+-- uq_ prefix as the existing user indexes (uq_users_email); uq_ vs ux_ is still open in DECISIONS.md "To confirm"
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_sf_user_id ON latam.app_auth_users (sf_user_id) WHERE sf_user_id IS NOT NULL;

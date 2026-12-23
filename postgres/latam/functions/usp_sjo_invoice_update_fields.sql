@@ -53,12 +53,12 @@ DECLARE
     v_sql       text;
     v_rows      integer;
 BEGIN
-    SELECT i.id INTO v_id FROM latam.sjo_invoices i WHERE i.invoice_code = p_invoice_code;
+    SELECT i.id INTO v_id FROM latam.vw_sjo_invoices i WHERE i.invoice_code = p_invoice_code;
     IF v_id IS NULL THEN
         RAISE EXCEPTION 'Invoice not found.' USING ERRCODE = 'CA404';
     END IF;
     SELECT a.* INTO v_app
-    FROM latam.sjo_invoices i JOIN latam.app_modules m ON m.id = i.module_id JOIN latam.app_applications a ON a.id = m.application_id
+    FROM latam.vw_sjo_invoices i JOIN latam.app_modules m ON m.id = i.module_id JOIN latam.app_applications a ON a.id = m.application_id
     WHERE i.id = v_id;
     v_inv := latam.ufn_workflow_invoice_get(v_app, v_id, true);        -- locks the row
 
@@ -73,7 +73,7 @@ BEGIN
     SELECT jsonb_object_agg(k, 'Cannot be saved here'::text) INTO v_err FROM jsonb_object_keys(p_fields) k WHERE k <> ALL (c_fields);
     IF v_err IS NOT NULL THEN
         RAISE EXCEPTION '%', (SELECT 'Field ' || string_agg(k, ', ' ORDER BY k) || ' cannot be saved here.' FROM jsonb_object_keys(v_err) k)
-              USING ERRCODE = 'CA400', DETAIL = jsonb_build_object('fieldErrors', v_err)::text;
+              USING ERRCODE = 'CA400', DETAIL = latam.ufn_lf_field_error_detail(v_err)::text;
     END IF;
     v_err := '{}'::jsonb;
 
@@ -86,7 +86,7 @@ BEGIN
             SELECT format_type(a.atttypid, a.atttypmod),
                    CASE WHEN a.atttypid IN ('varchar'::regtype, 'bpchar'::regtype) AND a.atttypmod > 4 THEN a.atttypmod - 4 END
               INTO v_type, v_maxlen
-            FROM pg_attribute a WHERE a.attrelid = 'latam.sjo_invoices'::regclass AND a.attname = v_col AND NOT a.attisdropped;
+            FROM pg_attribute a WHERE a.attrelid = 'latam.vw_sjo_invoices'::regclass AND a.attname = v_col AND NOT a.attisdropped;
 
             IF v_new IS NULL THEN
                 IF v_type = 'boolean' THEN
@@ -172,7 +172,7 @@ BEGIN
     IF v_err <> '{}'::jsonb THEN
         RAISE EXCEPTION '%', (SELECT 'Cannot save: ' || string_agg(key || ' (' || value || ')', ', ' ORDER BY key) || '.'
                               FROM jsonb_each_text(v_err))
-              USING ERRCODE = 'CA400', DETAIL = jsonb_build_object('fieldErrors', v_err)::text;
+              USING ERRCODE = 'CA400', DETAIL = latam.ufn_lf_field_error_detail(v_err)::text;
     END IF;
 
     IF cardinality(v_changed) = 0 THEN
@@ -184,7 +184,7 @@ BEGIN
     SELECT string_agg(format('%I = %s', key, CASE WHEN value ->> 0 IS NULL THEN 'NULL'
                                                   ELSE format('%L::%s', value ->> 0, value ->> 1) END), ', ')
       INTO v_sql FROM jsonb_each(v_set);
-    EXECUTE format('UPDATE latam.sjo_invoices SET %s, row_version = row_version + 1, updated_by = coalesce($2, updated_by), '
+    EXECUTE format('UPDATE latam.vw_sjo_invoices SET %s, row_version = row_version + 1, updated_by = coalesce($2, updated_by), '
                    'updated_at = now() WHERE id = $1', v_sql)
       USING v_id, p_updated_by;
     GET DIAGNOSTICS v_rows = ROW_COUNT;

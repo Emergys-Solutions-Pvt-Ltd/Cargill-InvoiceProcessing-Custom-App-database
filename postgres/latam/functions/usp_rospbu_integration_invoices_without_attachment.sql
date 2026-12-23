@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_integration_invoices_without_attachment.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_rospbu_integration_invoices_without_attachment - sync worker: which of the given ROSPBU
 -- invoices still have no attachment, so the source document (e.g. the OnBase PDF) must be attached.
@@ -11,7 +11,7 @@ LANGUAGE sql
 STABLE
 AS $$
     SELECT ROW(i.invoice_code)::latam.udt_code_result
-    FROM latam.rospbu_invoices i
+    FROM latam.vw_rospbu_invoices i
     WHERE i.invoice_code = ANY (coalesce(p_invoice_codes, ARRAY[]::text[]))
       AND NOT EXISTS (SELECT 1 FROM latam.invoice_attachments a WHERE a.app_code = 'rospbu' AND a.invoice_id = i.id);
 $$;

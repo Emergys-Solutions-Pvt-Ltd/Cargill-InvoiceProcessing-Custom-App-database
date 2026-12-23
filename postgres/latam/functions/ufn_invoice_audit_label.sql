@@ -36,7 +36,7 @@ BEGIN
         WHEN 'user_id'             THEN SELECT name INTO v_label FROM latam.app_auth_users WHERE id = v_id;
         WHEN 'approver_id'         THEN SELECT name INTO v_label FROM latam.app_auth_users WHERE id = v_id;
         WHEN 'of_approver_id'      THEN SELECT name INTO v_label FROM latam.app_auth_users WHERE id = v_id;
-        WHEN 'vendor_id'           THEN SELECT legal_name INTO v_label FROM latam.app_vendors WHERE id = v_id;
+        WHEN 'vendor_id'           THEN SELECT v.legal_name INTO v_label FROM (SELECT id, legal_name FROM latam.vw_gpp_vendors UNION ALL SELECT id, legal_name FROM latam.vw_sjo_vendors UNION ALL SELECT id, legal_name FROM latam.vw_rospbu_vendors) v WHERE v.id = v_id;
         WHEN 'station_id'          THEN SELECT display_name INTO v_label FROM latam.app_country_stations WHERE id = v_id;
         WHEN 'module_id'           THEN SELECT name INTO v_label FROM latam.app_modules WHERE id = v_id;
         WHEN 'country_id'          THEN SELECT name INTO v_label FROM latam.app_countries WHERE id = v_id;

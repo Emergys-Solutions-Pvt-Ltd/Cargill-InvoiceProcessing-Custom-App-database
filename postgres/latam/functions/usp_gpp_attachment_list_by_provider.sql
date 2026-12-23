@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_attachment_list_by_provider.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 CREATE OR REPLACE FUNCTION latam.usp_gpp_attachment_list_by_provider(
     p_storage_provider  text,
     p_after_id          uuid DEFAULT NULL,

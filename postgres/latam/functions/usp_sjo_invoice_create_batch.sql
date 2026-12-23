@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_invoice_create_batch.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.usp_sjo_invoice_create_batch - SJO "Create Invoice" (one row) and "Bulk Upload" (many rows)
 -- Request:  p_module_id (a SJO module), p_created_by (user id), p_invoices = JSON array whose
@@ -154,7 +154,7 @@ BEGIN
     END IF;
 
     SELECT string_agg(i.invoice_code, ', ') INTO v_msg
-    FROM latam.sjo_invoices i JOIN tmp_sjo_invoice_input r ON r.invoice_code = i.invoice_code;
+    FROM latam.vw_sjo_invoices i JOIN tmp_sjo_invoice_input r ON r.invoice_code = i.invoice_code;
     IF v_msg IS NOT NULL THEN
         RAISE EXCEPTION 'Invoice id(s) already exist: %', v_msg USING ERRCODE = 'CA409';
     END IF;
@@ -163,7 +163,7 @@ BEGIN
     SELECT max_invoices_limit INTO v_limit FROM latam.app_settings WHERE module_id = p_module_id FOR UPDATE;
     v_limit := coalesce(v_limit, 100);
     SELECT count(*) INTO v_created_today
-    FROM latam.sjo_invoices
+    FROM latam.vw_sjo_invoices
     WHERE module_id = p_module_id AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC';
     IF v_created_today + v_count > v_limit THEN
         RAISE EXCEPTION 'Daily invoice limit of % would be exceeded (% already created today)', v_limit, v_created_today
@@ -171,12 +171,11 @@ BEGIN
     END IF;
 
     -- Vendors by CUIT (first name in the request wins for new vendors)
-    INSERT INTO latam.app_vendors (legal_name, cuit)
+    INSERT INTO latam.vw_sjo_vendors (legal_name, cuit)   -- existing CUITs are skipped by the view's trigger
     SELECT DISTINCT ON (cuit) vendor_name, cuit
     FROM tmp_sjo_invoice_input
     WHERE cuit IS NOT NULL
-    ORDER BY cuit, row_no
-    ON CONFLICT (cuit) DO NOTHING;
+    ORDER BY cuit, row_no;
 
     -- Stations parsed from "CCC - Station Name"
     INSERT INTO latam.app_country_stations (country_code, station_name)
@@ -186,7 +185,7 @@ BEGIN
     WHERE p.parts IS NOT NULL
     ON CONFLICT (country_code, station_name) DO NOTHING;
 
-    INSERT INTO latam.sjo_invoices
+    INSERT INTO latam.vw_sjo_invoices
         (invoice_code, module_id, vendor_id, station_id, invoice_1a, invoice_2a,
          amount, invoice_subtotal, status, reception_date, email_reception_date, assigned_user_id, created_by,
          country_id, business_unit_id, erp_system_id, id_fiscal, ab_number, ab_name,
@@ -200,7 +199,7 @@ BEGIN
 
     JOIN tmp_sjo_invoice_refs x ON x.row_no = r.row_no
 
-    LEFT JOIN latam.app_vendors v ON v.cuit = r.cuit
+    LEFT JOIN latam.vw_sjo_vendors v ON v.cuit = r.cuit
     CROSS JOIN LATERAL (SELECT regexp_match(r.country_station, '^\s*([A-Za-z]{3})\s*-\s*(.*\S)\s*$') AS parts) p
     LEFT JOIN latam.app_country_stations cs ON cs.country_code = upper(p.parts[1]) AND cs.station_name = p.parts[2]
     ORDER BY r.row_no;

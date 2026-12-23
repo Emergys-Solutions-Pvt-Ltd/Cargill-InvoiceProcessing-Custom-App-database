@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/functions/usp_{{S}}_attachment_add.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- sjo attachment functions - SJO invoice files (latam.invoice_attachments, one table for all apps: rows of this app have app_code = 'sjo')
 --   usp_attachment_add              register a stored file on an invoice (optionally the primary PDF)
@@ -33,7 +33,7 @@ DECLARE
     v_result        latam.udt_attachment_result;
 BEGIN
     SELECT i.id, a.code INTO v_invoice_id, v_app_code
-    FROM latam.sjo_invoices i
+    FROM latam.vw_sjo_invoices i
     JOIN latam.app_modules m  ON m.id = i.module_id
     JOIN latam.app_applications a ON a.id = m.application_id
     WHERE i.invoice_code = p_invoice_code;

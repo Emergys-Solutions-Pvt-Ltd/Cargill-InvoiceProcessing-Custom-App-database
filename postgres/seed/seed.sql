@@ -111,28 +111,17 @@ INSERT INTO latam.app_country_stations (country_code, station_name) VALUES
     ('ARG', 'Rosario Port'), ('ARG', 'Bahía Blanca'), ('BRA', 'Santos Terminal'),
     ('URU', 'Nueva Palmira'), ('PAR', 'Villeta Dock');
 
--- ---------------- Invoices: one table set per app (generated from tools/templates) ----------------
-\ir seed_gpp_invoices.sql
-\ir seed_sjo_invoices.sql
-\ir seed_rospbu_invoices.sql
+-- ---------------- Invoices: not seeded here. The invoice data lives in the Salesforce sheet tables; dummy invoices: latam/seed/dummy_invoices.sql ----------------
 
 COMMIT;
 
 -- Configuration master data (countries, states, cities, BUs, team codes, processes)
 \ir seed_master_data.sql
 
--- Emails the invoice PDFs were received through (Invoice Details > PDF preview > Email)
-\ir seed_source_emails.sql
 
 SELECT 'applications' AS tbl, count(*) AS row_count FROM latam.app_applications
 UNION ALL SELECT 'app_modules', count(*) FROM latam.app_modules
 UNION ALL SELECT 'users', count(*) FROM latam.app_auth_users
-UNION ALL SELECT 'gpp_invoices', count(*) FROM latam.gpp_invoices
-UNION ALL SELECT 'sjo_invoices', count(*) FROM latam.sjo_invoices
-UNION ALL SELECT 'rospbu_invoices', count(*) FROM latam.rospbu_invoices
-UNION ALL SELECT 'invoice_attachments (all apps)', (SELECT count(*) FROM latam.invoice_attachments)
-UNION ALL SELECT 'invoice_ccpps (gpp)', count(*) FROM latam.gpp_invoice_ccpps
-UNION ALL SELECT 'invoice_source_emails (all apps)', (SELECT count(*) FROM latam.gpp_invoice_source_emails) + (SELECT count(*) FROM latam.sjo_invoice_source_emails) + (SELECT count(*) FROM latam.rospbu_invoice_source_emails)
 UNION ALL SELECT 'countries / states / cities', (SELECT count(*) FROM latam.app_countries) + (SELECT count(*) FROM latam.app_states) + (SELECT count(*) FROM latam.app_cities)
 UNION ALL SELECT 'business_units', count(*) FROM latam.app_business_units
 UNION ALL SELECT 'statuses', count(*) FROM latam.app_statuses

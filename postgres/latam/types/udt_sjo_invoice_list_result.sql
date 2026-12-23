@@ -1,4 +1,4 @@
--- GENERATED from tools/templates/types/udt_{{S}}_invoice_list_result.sql.tpl by tools/generate-app-invoice-sql.cjs - do not edit.
+-- Formerly generated from per-app templates (retired 2026-12-23); adapted for the Salesforce sheet tables; edit this file directly.
 -- =====================================================================
 -- latam.udt_sjo_invoice_list_result - RESPONSE type: one page of SJO invoices plus paging metadata
 -- Returned by: latam.usp_sjo_invoice_list. Paging columns repeat on every row; no rows = no matches.
