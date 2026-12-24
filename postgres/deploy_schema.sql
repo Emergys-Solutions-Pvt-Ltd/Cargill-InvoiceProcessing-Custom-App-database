@@ -54,6 +54,8 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA latam REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC
 \ir latam/tables/app_statuses.sql
 \ir latam/tables/app_processes.sql
 \ir latam/tables/app_master_data_entities.sql
+\ir latam/tables/app_picklist_master.sql
+\ir latam/tables/app_picklist_value_master.sql
 
 -- ---- Invoice integrations (Settings > SAP Configuration, background sync) ----
 \ir latam/tables/app_integrations.sql
@@ -429,6 +431,7 @@ END $$;
 \ir seed/field_access_visibility_sjo.sql
 \ir seed/field_access_reference_rospbu.sql
 \ir seed/field_access_visibility_rospbu.sql
+\ir seed/picklist_reference.sql
 \ir latam/triggers/trg_workflow_config_audit.sql
 
 -- ---- Reports tab, invoice list views, invoice audit (copied from feature/database-devops-pgschema) ----

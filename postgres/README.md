@@ -173,6 +173,12 @@ with members, a status used by invoices) raises `CA409`; deactivate it instead.
 replacing the old fixed CHECK list. Invoice functions accept any active status, matched
 case-insensitively. The four core statuses are created by `latam/tables/app_statuses.sql`.
 
+**Picklists** (`app_picklist_master`, `app_picklist_value_master`; seed `seed/picklist_reference.sql`): the fixed value lists of
+the Salesforce fields, per application. A picklist is identified by application + Salesforce object + field API name
+(for example GP + `GP-Invoice` + `BMCRF_Status__c`); invoice columns store the plain value text, there is no foreign key to them.
+`LOOKUP_MASTER` picklists name another master in `domain_code` (COUNTRY, BUSINESS_UNIT, ERP, CURRENCY) and have no value rows.
+Deleting a picklist deletes its values; an application with picklists cannot be deleted. Tests: `tests/test_picklists.sql`.
+
 **Errors**: functions `RAISE` with custom SQLSTATEs `CA400`, `CA404` and `CA409`. The backend
 maps them to HTTP 400/404/409 and returns the message, which is written to be shown to users.
 Emails, usernames and search text are compared case-insensitively.

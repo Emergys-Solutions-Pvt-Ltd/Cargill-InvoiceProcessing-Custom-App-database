@@ -26,6 +26,29 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-24 — Picklist tables brought back from LATAM_V2 into latam (Feature: picklists)
+**Agent:** database-agent (PD) · **Status:** Done on LOCAL `cargill_dev` (not committed; hosted `latam` untouched) · **Handoffs:** none yet
+
+### What changed
+- `postgres/latam/tables/app_picklist_master.sql` (new) — was `LATAM_V2.picklist_master`: one row per Salesforce field with a fixed value list, per application. FK `application_id` -> `app_applications(id)` (RESTRICT), unique (application, object, field), check on `value_source_type` (`ADMIN_MANAGED_PICKLIST` | `LOOKUP_MASTER`).
+- `postgres/latam/tables/app_picklist_value_master.sql` (new) — was `LATAM_V2.picklist_value_master`: the values. FK `picklist_id` -> `app_picklist_master(id)` (CASCADE), FK `application_id` -> `app_applications(id)` (RESTRICT), unique (picklist, `display_order`); `value_code` deliberately not unique (GP Invoice Type repeats 'Controlador Fiscal').
+- `postgres/seed/picklist_reference.sql` (new, included by `deploy_schema.sql`) — 83 picklists + 1,373 values (GP 29/1,015, rospbu 30/201, sjo 24/157), exported from hosted `LATAM_V2`; insert-only, keyed by application code + object + field (no ids); skipped for an application that does not exist yet.
+- `postgres/tests/test_picklists.sql` (new) — seed loaded, no orphans, constraints, RESTRICT/CASCADE, seed re-run adds nothing.
+- `postgres/deploy_schema.sql` — two `\ir` for the tables (after `app_master_data_entities`), one for the seed (after the workflow reference seeds).
+- Renames vs LATAM_V2: `app_id` -> `application_id`, `picklist_id`/`picklist_value_id` -> `id`, `SF_*` -> `sf_*`, `admin_added_flag` -> `is_admin_added`; audit columns `created_at` / `updated_at` (the hosted LATAM_V2 had none).
+
+### Why
+User request 2026-12-24 (PD chat): the picklists got lost when LATAM_V2 became latam_v3 -> latam. The picklist link to invoices is by text (object + field API name), so no invoice table changes.
+
+### Cross-repo impact
+- backend / frontend: none yet (new tables only; no `usp_*` / `udt_*` change). A picklist read API would be a separate request.
+
+### Still to do / known issues
+- Hosted `latam`: apply after the user approves the local result.
+- The 12 foreign keys between the Salesforce sheet tables that LATAM_V2 had are NOT added (user decision: later, per application).
+- Currency, ERP and the BU/country differences between LATAM_V2 and latam masters are not handled here.
+
+---
 ## 2026-12-23 — Schema renamed to latam: the Salesforce-shaped design replaces the old latam (Feature: latam-final)
 **Agent:** database-agent (PD) · **Status:** Done locally (not committed when written; hosted untouched) · **Handoffs:** H-PO-ALL-021, H-PD-PO-055
 
